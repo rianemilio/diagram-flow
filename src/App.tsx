@@ -1,4 +1,4 @@
-import { ReactFlow, Background, Controls, MiniMap } from "@xyflow/react";
+import { ReactFlow, Background } from "@xyflow/react";
 import { useDiagramStore } from "./hooks/useDiagramStore";
 import { ZoneNode } from "./components/nodes/ZoneNode";
 import { ServiceNode } from "./components/nodes/ServiceNode";
@@ -16,7 +16,7 @@ function App() {
     <div className="w-screen h-screen bg-[#121212] flex flex-col">
       <header className="w-full h-14 border-b border-gray-800 bg-[#18181B] flex items-center px-6 z-10 shrink-0">
         <h1 className="text-white font-bold tracking-widest text-sm">
-          Diagram Flow
+          DIAGRAM FLOW
         </h1>
       </header>
 
@@ -30,10 +30,9 @@ function App() {
           nodeTypes={nodeTypes}
           fitView
           colorMode="dark"
+          proOptions={{ hideAttribution: true }}
         >
           <Background color="#555" gap={20} size={1} />
-          <Controls />
-          <MiniMap />
         </ReactFlow>
       </div>
     </div>

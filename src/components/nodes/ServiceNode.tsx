@@ -1,10 +1,11 @@
 import { memo } from "react";
 import { Handle, Position, type NodeProps } from "@xyflow/react";
 import { SiPostgresql, SiRedis } from "react-icons/si";
+import { FaAws } from "react-icons/fa";
 import type { ServiceNodeType } from "../../types/diagram";
 
 const iconMap: Record<string, React.ReactNode> = {
-  SiAmazonapigateway: <SiPostgresql className="text-pink-500 w-8 h-8" />,
+  FaAws: <FaAws className="text-[#FF9900] w-8 h-8" />,
   SiPostgresql: <SiPostgresql className="text-blue-400 w-8 h-8" />,
   SiRedis: <SiRedis className="text-red-500 w-8 h-8" />,
 };

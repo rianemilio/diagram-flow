@@ -39,7 +39,7 @@ const initialNodes: AppNode[] = [
     id: "api-gateway",
     type: "service",
     position: { x: 40, y: 80 },
-    data: { label: "API Gateway", icon: "SiAmazonapigateway" },
+    data: { label: "API Gateway", icon: "FaAws" },
     parentId: "zone-backend",
     extent: "parent",
   },
