@@ -1,0 +1,11 @@
+services:
+  app:
+    build: .
+    container_name: diagram-flow-dev
+    ports:
+      - "5173:5173"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    environment:
+      - NODE_ENV=development
