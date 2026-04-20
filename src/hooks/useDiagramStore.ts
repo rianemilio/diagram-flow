@@ -18,6 +18,7 @@ type DiagramState = {
   onNodesChange: OnNodesChange<AppNode>;
   onEdgesChange: OnEdgesChange;
   onConnect: OnConnect;
+  addNode: (node: AppNode) => void;
 };
 
 const initialNodes: AppNode[] = [
@@ -79,6 +80,11 @@ export const useDiagramStore = create<DiagramState>((set, get) => ({
   onConnect: (connection: Connection) => {
     set({
       edges: addEdge(connection, get().edges),
+    });
+  },
+  addNode: (node: AppNode) => {
+    set({
+      nodes: [...get().nodes, node],
     });
   },
 }));
