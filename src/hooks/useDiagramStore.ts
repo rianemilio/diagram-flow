@@ -1,0 +1,84 @@
+import { create } from "zustand";
+import {
+  addEdge,
+  applyNodeChanges,
+  applyEdgeChanges,
+  type Connection,
+  type EdgeChange,
+  type NodeChange,
+  type OnNodesChange,
+  type OnEdgesChange,
+  type OnConnect,
+} from "@xyflow/react";
+import type { AppNode, AppEdge } from "../types/diagram";
+
+type DiagramState = {
+  nodes: AppNode[];
+  edges: AppEdge[];
+  onNodesChange: OnNodesChange<AppNode>;
+  onEdgesChange: OnEdgesChange;
+  onConnect: OnConnect;
+};
+
+const initialNodes: AppNode[] = [
+  {
+    id: "zone-backend",
+    type: "zone",
+    position: { x: 250, y: 100 },
+    data: { label: "BACKEND SERVICES", color: "#D69E2E" },
+    style: { width: 400, height: 250 },
+  },
+  {
+    id: "zone-data",
+    type: "zone",
+    position: { x: 700, y: 100 },
+    data: { label: "DATA LAYER", color: "#38A169" },
+    style: { width: 300, height: 250 },
+  },
+  {
+    id: "api-gateway",
+    type: "service",
+    position: { x: 40, y: 80 },
+    data: { label: "API Gateway", icon: "SiAmazonapigateway" },
+    parentId: "zone-backend",
+    extent: "parent",
+  },
+  {
+    id: "postgres",
+    type: "service",
+    position: { x: 80, y: 80 },
+    data: { label: "PostgreSQL", icon: "SiPostgresql" },
+    parentId: "zone-data",
+    extent: "parent",
+  },
+];
+
+const initialEdges: AppEdge[] = [
+  {
+    id: "e1",
+    source: "api-gateway",
+    target: "postgres",
+    animated: true,
+    style: { stroke: "#a1a1aa" },
+  },
+];
+
+export const useDiagramStore = create<DiagramState>((set, get) => ({
+  nodes: initialNodes,
+  edges: initialEdges,
+  onNodesChange: (changes: NodeChange<AppNode>[]) => {
+    set({
+      nodes: applyNodeChanges(changes, get().nodes) as AppNode[],
+    });
+  },
+  onEdgesChange: (changes: EdgeChange[]) => {
+    set({
+      edges: applyEdgeChanges(changes, get().edges),
+    });
+  },
+  onConnect: (connection: Connection) => {
+    set({
+      edges: addEdge(connection, get().edges),
+    });
+  },
+}));
