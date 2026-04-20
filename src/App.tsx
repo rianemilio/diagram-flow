@@ -1,12 +1,13 @@
-import { useCallback, useState, useRef } from "react";
+import { useCallback, useState } from "react";
 import {
   ReactFlow,
   Background,
   useReactFlow,
   ReactFlowProvider,
-  type Node,
+  getNodesBounds,
+  getViewportForBounds,
 } from "@xyflow/react";
-import { toBlob } from "html-to-image";
+import { toBlob, toPng } from "html-to-image";
 import { useDiagramStore } from "./hooks/useDiagramStore";
 import { ZoneNode } from "./components/nodes/ZoneNode";
 import { ServiceNode } from "./components/nodes/ServiceNode";
@@ -21,13 +22,96 @@ const nodeTypes = {
 function FlowEditor() {
   const { nodes, edges, onNodesChange, onEdgesChange, onConnect, addNode } =
     useDiagramStore();
-  const { screenToFlowPosition, getNode } = useReactFlow();
-
-  // Estado para o Menu de Contexto
+  const { screenToFlowPosition, getNodes } = useReactFlow();
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
-  const ref = useRef<HTMLDivElement>(null);
 
-  // --- LÓGICA DE DROP (PARENT/CHILD) ---
+  const getFullDiagramImage = useCallback(
+    async (format: "blob" | "png") => {
+      const allNodes = getNodes();
+      if (allNodes.length === 0) return null;
+
+      const nodesWithAbsolutePositions = allNodes.map((node) => {
+        if (!node.parentId) return node;
+
+        const parent = allNodes.find((n) => n.id === node.parentId);
+        if (!parent) return node;
+
+        return {
+          ...node,
+          position: {
+            x: node.position.x + parent.position.x,
+            y: node.position.y + parent.position.y,
+          },
+        };
+      });
+
+      const bounds = getNodesBounds(nodesWithAbsolutePositions);
+      const padding = 40;
+
+      const viewportElement = document.querySelector(
+        ".react-flow__viewport",
+      ) as HTMLElement;
+      if (!viewportElement) return null;
+
+      const width = bounds.width + padding * 2;
+      const height = bounds.height + padding * 2;
+
+      const options = {
+        backgroundColor: "#121212",
+        width: width,
+        height: height,
+        pixelRatio: 2,
+        style: {
+          width: `${width}px`,
+          height: `${height}px`,
+          transform: `translate(${-bounds.x + padding}px, ${-bounds.y + padding}px) scale(1)`,
+        },
+      };
+
+      try {
+        return format === "blob"
+          ? await toBlob(viewportElement, options)
+          : await toPng(viewportElement, options);
+      } catch (error) {
+        console.error("Erro na captura:", error);
+        return null;
+      }
+    },
+    [getNodes],
+  );
+
+  const handleCopy = useCallback(async () => {
+    setMenu(null);
+
+    setTimeout(async () => {
+      try {
+        const blob = await getFullDiagramImage("blob");
+        if (blob instanceof Blob) {
+          await navigator.clipboard.write([
+            new ClipboardItem({ "image/png": blob }),
+          ]);
+          console.log("Copiado!");
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }, 50);
+  }, [getFullDiagramImage]);
+
+  const exportAsPNG = useCallback(async () => {
+    try {
+      const dataUrl = await getFullDiagramImage("png");
+      if (typeof dataUrl === "string") {
+        const a = document.createElement("a");
+        a.href = dataUrl;
+        a.download = "full-architecture.png";
+        a.click();
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  }, [getFullDiagramImage]);
+
   const onDragOver = useCallback((event: React.DragEvent) => {
     event.preventDefault();
     event.dataTransfer.dropEffect = "move";
@@ -45,7 +129,6 @@ function FlowEditor() {
         y: event.clientY,
       });
 
-      // Encontrar se soltamos em cima de uma zona existente
       const targetZone = nodes.find((n) => {
         if (n.type !== "zone") return false;
         const w = n.measured?.width ?? n.style?.width ?? 0;
@@ -58,9 +141,6 @@ function FlowEditor() {
         );
       });
 
-      const newNodeId = `${nodeType}-${Date.now()}`;
-
-      // Se houver uma zona, calculamos a posição RELATIVA a ela
       const nodePosition = targetZone
         ? {
             x: position.x - targetZone.position.x,
@@ -68,61 +148,39 @@ function FlowEditor() {
           }
         : position;
 
-      const newNode = {
-        id: newNodeId,
+      addNode({
+        id: `${nodeType}-${Date.now()}`,
         type: nodeType,
         position: nodePosition,
         data: { label, icon, color: color || "#D69E2E" },
-        parentId: targetZone?.id, // Define o pai
-        extent: targetZone ? "parent" : undefined, // Prende dentro do pai
+        parentId: targetZone?.id,
+        extent: targetZone ? "parent" : undefined,
         ...(nodeType === "zone" ? { style: { width: 300, height: 200 } } : {}),
-      };
-
-      addNode(newNode as any);
+      } as any);
     },
     [screenToFlowPosition, addNode, nodes],
   );
 
-  // --- LÓGICA DE COPIAR IMAGEM ---
-  const handleCopy = useCallback(async () => {
-    setMenu(null);
-    const flowElement = document.querySelector(".react-flow") as HTMLElement;
-    if (!flowElement) return;
-
-    try {
-      const blob = await toBlob(flowElement, {
-        backgroundColor: "#121212",
-        style: { transform: "scale(1)" },
-      });
-      if (blob) {
-        await navigator.clipboard.write([
-          new ClipboardItem({ "image/png": blob }),
-        ]);
-        alert("Copiado para a área de transferência!");
-      }
-    } catch (err) {
-      console.error(err);
-      alert("Erro ao copiar. Tente usar o botão de Exportar.");
-    }
-  }, []);
-
-  // Abrir menu de contexto
-  const onContextMenu = useCallback((event: React.MouseEvent) => {
-    event.preventDefault();
-    setMenu({ x: event.clientX, y: event.clientY });
-  }, []);
-
-  const closeMenu = useCallback(() => setMenu(null), []);
+  const onContextMenu = (e: React.MouseEvent) => {
+    e.preventDefault();
+    setMenu({ x: e.clientX, y: e.clientY });
+  };
 
   return (
     <div
       className="w-screen h-screen bg-[#121212] flex flex-col select-none"
-      onClick={closeMenu}
+      onClick={() => setMenu(null)}
     >
       <header className="w-full h-14 border-b border-gray-800 bg-[#18181B] flex items-center justify-between px-6 z-10 shrink-0">
         <h1 className="text-white font-bold tracking-widest text-sm text-blue-500 uppercase">
           Diagram Flow
         </h1>
+        <button
+          onClick={exportAsPNG}
+          className="flex items-center gap-2 bg-[#252525] text-gray-200 px-4 py-1.5 rounded-md border border-gray-700 text-sm hover:bg-[#333]"
+        >
+          <FaDownload /> Exportar PNG
+        </button>
       </header>
 
       <div className="flex flex-grow overflow-hidden">
@@ -147,7 +205,6 @@ function FlowEditor() {
             <Background color="#222" gap={20} />
           </ReactFlow>
 
-          {/* CUSTOM CONTEXT MENU */}
           {menu && (
             <div
               style={{ top: menu.y, left: menu.x }}
@@ -155,9 +212,9 @@ function FlowEditor() {
             >
               <button
                 onClick={handleCopy}
-                className="w-full px-4 py-2 text-left text-sm text-gray-200 hover:bg-blue-600 flex items-center gap-3 transition-colors"
+                className="w-full px-4 py-2 text-left text-sm text-gray-200 hover:bg-blue-600 flex items-center gap-3"
               >
-                <FaCopy /> Copiar Diagrama (PNG)
+                <FaCopy /> Copiar Tudo (PNG)
               </button>
             </div>
           )}
