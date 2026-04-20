@@ -134,18 +134,18 @@ function FlowEditor() {
       const newParentId = targetZone?.id;
 
       if (currentParentId !== newParentId) {
+        const zAbsX =
+          targetZone?.positionAbsolute?.x ?? targetZone?.position.x ?? 0;
+        const zAbsY =
+          targetZone?.positionAbsolute?.y ?? targetZone?.position.y ?? 0;
+
         const newPosition = targetZone
-          ? {
-              x:
-                absX -
-                (targetZone.positionAbsolute?.x ?? targetZone.position.x),
-              y:
-                absY -
-                (targetZone.positionAbsolute?.y ?? targetZone.position.y),
-            }
+          ? { x: absX - zAbsX, y: absY - zAbsY }
           : { x: absX, y: absY };
 
-        updateNodeParent(node.id, newParentId, newPosition);
+        setTimeout(() => {
+          updateNodeParent(node.id, newParentId, newPosition);
+        }, 10);
       }
     },
     [getNodes, updateNodeParent],
