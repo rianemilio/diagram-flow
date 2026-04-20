@@ -5,14 +5,13 @@ import {
   useReactFlow,
   ReactFlowProvider,
   getNodesBounds,
-  getViewportForBounds,
 } from "@xyflow/react";
 import { toBlob, toPng } from "html-to-image";
 import { useDiagramStore } from "./hooks/useDiagramStore";
 import { ZoneNode } from "./components/nodes/ZoneNode";
 import { ServiceNode } from "./components/nodes/ServiceNode";
 import { Sidebar } from "./components/sidebar/Sidebar";
-import { FaDownload, FaCopy } from "react-icons/fa";
+import { FaDownload, FaCopy, FaTrash } from "react-icons/fa";
 
 const nodeTypes = {
   zone: ZoneNode,
@@ -20,22 +19,33 @@ const nodeTypes = {
 };
 
 function FlowEditor() {
-  const { nodes, edges, onNodesChange, onEdgesChange, onConnect, addNode } =
-    useDiagramStore();
+  const {
+    nodes,
+    edges,
+    onNodesChange,
+    onEdgesChange,
+    onConnect,
+    addNode,
+    deleteNode,
+    updateNodeParent,
+  } = useDiagramStore();
   const { screenToFlowPosition, getNodes } = useReactFlow();
-  const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
+
+  const [menu, setMenu] = useState<{
+    x: number;
+    y: number;
+    type: "pane" | "node";
+    id?: string;
+  } | null>(null);
 
   const getFullDiagramImage = useCallback(
     async (format: "blob" | "png") => {
       const allNodes = getNodes();
       if (allNodes.length === 0) return null;
-
-      const nodesWithAbsolutePositions = allNodes.map((node) => {
+      const nodesWithAbs = allNodes.map((node) => {
         if (!node.parentId) return node;
-
         const parent = allNodes.find((n) => n.id === node.parentId);
         if (!parent) return node;
-
         return {
           ...node,
           position: {
@@ -45,9 +55,8 @@ function FlowEditor() {
         };
       });
 
-      const bounds = getNodesBounds(nodesWithAbsolutePositions);
+      const bounds = getNodesBounds(nodesWithAbs);
       const padding = 40;
-
       const viewportElement = document.querySelector(
         ".react-flow__viewport",
       ) as HTMLElement;
@@ -55,11 +64,10 @@ function FlowEditor() {
 
       const width = bounds.width + padding * 2;
       const height = bounds.height + padding * 2;
-
       const options = {
         backgroundColor: "#121212",
-        width: width,
-        height: height,
+        width,
+        height,
         pixelRatio: 2,
         style: {
           width: `${width}px`,
@@ -68,55 +76,85 @@ function FlowEditor() {
         },
       };
 
-      try {
-        return format === "blob"
-          ? await toBlob(viewportElement, options)
-          : await toPng(viewportElement, options);
-      } catch (error) {
-        console.error("Erro na captura:", error);
-        return null;
-      }
+      return format === "blob"
+        ? await toBlob(viewportElement, options)
+        : await toPng(viewportElement, options);
     },
     [getNodes],
   );
 
   const handleCopy = useCallback(async () => {
     setMenu(null);
-
     setTimeout(async () => {
-      try {
-        const blob = await getFullDiagramImage("blob");
-        if (blob instanceof Blob) {
-          await navigator.clipboard.write([
-            new ClipboardItem({ "image/png": blob }),
-          ]);
-          console.log("Copiado!");
-        }
-      } catch (err) {
-        console.error(err);
+      const blob = await getFullDiagramImage("blob");
+      if (blob instanceof Blob) {
+        await navigator.clipboard.write([
+          new ClipboardItem({ "image/png": blob }),
+        ]);
+        console.log("Copiado!");
       }
     }, 50);
   }, [getFullDiagramImage]);
 
   const exportAsPNG = useCallback(async () => {
-    try {
-      const dataUrl = await getFullDiagramImage("png");
-      if (typeof dataUrl === "string") {
-        const a = document.createElement("a");
-        a.href = dataUrl;
-        a.download = "full-architecture.png";
-        a.click();
-      }
-    } catch (err) {
-      console.error(err);
+    const dataUrl = await getFullDiagramImage("png");
+    if (typeof dataUrl === "string") {
+      const a = document.createElement("a");
+      a.href = dataUrl;
+      a.download = "architecture.png";
+      a.click();
     }
   }, [getFullDiagramImage]);
 
-  const onDragOver = useCallback((event: React.DragEvent) => {
-    event.preventDefault();
-    event.dataTransfer.dropEffect = "move";
-  }, []);
+  const onNodeDragStop = useCallback(
+    (event: React.MouseEvent, node: any) => {
+      if (node.type === "zone") return;
 
+      const allNodes = getNodes();
+
+      const absX = node.positionAbsolute?.x ?? node.position.x;
+      const absY = node.positionAbsolute?.y ?? node.position.y;
+
+      const targetZone = allNodes.find((n) => {
+        if (n.type !== "zone") return false;
+        const w = Number(n.measured?.width ?? n.style?.width ?? 0);
+        const h = Number(n.measured?.height ?? n.style?.height ?? 0);
+        const zAbsX = n.positionAbsolute?.x ?? n.position.x;
+        const zAbsY = n.positionAbsolute?.y ?? n.position.y;
+
+        return (
+          absX >= zAbsX &&
+          absX <= zAbsX + w &&
+          absY >= zAbsY &&
+          absY <= zAbsY + h
+        );
+      });
+
+      const currentParentId = node.parentId;
+      const newParentId = targetZone?.id;
+
+      if (currentParentId !== newParentId) {
+        const newPosition = targetZone
+          ? {
+              x:
+                absX -
+                (targetZone.positionAbsolute?.x ?? targetZone.position.x),
+              y:
+                absY -
+                (targetZone.positionAbsolute?.y ?? targetZone.position.y),
+            }
+          : { x: absX, y: absY };
+
+        updateNodeParent(node.id, newParentId, newPosition);
+      }
+    },
+    [getNodes, updateNodeParent],
+  );
+
+  const onDragOver = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "move";
+  }, []);
   const onDrop = useCallback(
     (event: React.DragEvent) => {
       event.preventDefault();
@@ -154,16 +192,25 @@ function FlowEditor() {
         position: nodePosition,
         data: { label, icon, color: color || "#D69E2E" },
         parentId: targetZone?.id,
-        extent: targetZone ? "parent" : undefined,
         ...(nodeType === "zone" ? { style: { width: 300, height: 200 } } : {}),
       } as any);
     },
     [screenToFlowPosition, addNode, nodes],
   );
 
-  const onContextMenu = (e: React.MouseEvent) => {
+  const onPaneContextMenu = useCallback((e: React.MouseEvent) => {
     e.preventDefault();
-    setMenu({ x: e.clientX, y: e.clientY });
+    setMenu({ x: e.clientX, y: e.clientY, type: "pane" });
+  }, []);
+
+  const onNodeContextMenu = useCallback((e: React.MouseEvent, node: any) => {
+    e.preventDefault();
+    setMenu({ x: e.clientX, y: e.clientY, type: "node", id: node.id });
+  }, []);
+
+  const handleDelete = () => {
+    if (menu?.id) deleteNode(menu.id);
+    setMenu(null);
   };
 
   return (
@@ -185,10 +232,7 @@ function FlowEditor() {
 
       <div className="flex flex-grow overflow-hidden">
         <Sidebar />
-        <div
-          className="flex-grow h-full relative"
-          onContextMenu={onContextMenu}
-        >
+        <div className="flex-grow h-full relative">
           <ReactFlow
             nodes={nodes}
             edges={edges}
@@ -198,6 +242,9 @@ function FlowEditor() {
             nodeTypes={nodeTypes}
             onDragOver={onDragOver}
             onDrop={onDrop}
+            onNodeDragStop={onNodeDragStop}
+            onPaneContextMenu={onPaneContextMenu}
+            onNodeContextMenu={onNodeContextMenu}
             fitView
             colorMode="dark"
             proOptions={{ hideAttribution: true }}
@@ -208,14 +255,25 @@ function FlowEditor() {
           {menu && (
             <div
               style={{ top: menu.y, left: menu.x }}
-              className="fixed z-50 bg-[#1e1e1e] border border-gray-700 shadow-2xl rounded-lg py-2 min-w-[160px]"
+              className="fixed z-50 bg-[#1e1e1e] border border-gray-700 shadow-2xl rounded-lg py-1.5 min-w-[180px]"
             >
-              <button
-                onClick={handleCopy}
-                className="w-full px-4 py-2 text-left text-sm text-gray-200 hover:bg-blue-600 flex items-center gap-3"
-              >
-                <FaCopy /> Copiar Tudo (PNG)
-              </button>
+              {menu.type === "pane" && (
+                <button
+                  onClick={handleCopy}
+                  className="w-full px-4 py-2 text-left text-sm text-gray-200 hover:bg-blue-600 flex items-center gap-3"
+                >
+                  <FaCopy /> Copiar Tudo (PNG)
+                </button>
+              )}
+
+              {menu.type === "node" && (
+                <button
+                  onClick={handleDelete}
+                  className="w-full px-4 py-2 text-left text-sm text-red-400 hover:bg-red-500 hover:text-white flex items-center gap-3"
+                >
+                  <FaTrash /> Deletar Elemento
+                </button>
+              )}
             </div>
           )}
         </div>

@@ -19,6 +19,12 @@ type DiagramState = {
   onEdgesChange: OnEdgesChange;
   onConnect: OnConnect;
   addNode: (node: AppNode) => void;
+  deleteNode: (id: string) => void;
+  updateNodeParent: (
+    id: string,
+    newParentId?: string,
+    newPosition?: { x: number; y: number },
+  ) => void;
 };
 
 const initialNodes: AppNode[] = [
@@ -42,7 +48,6 @@ const initialNodes: AppNode[] = [
     position: { x: 40, y: 80 },
     data: { label: "API Gateway", icon: "FaAws" },
     parentId: "zone-backend",
-    extent: "parent",
   },
   {
     id: "postgres",
@@ -50,7 +55,6 @@ const initialNodes: AppNode[] = [
     position: { x: 80, y: 80 },
     data: { label: "PostgreSQL", icon: "SiPostgresql" },
     parentId: "zone-data",
-    extent: "parent",
   },
 ];
 
@@ -68,23 +72,37 @@ export const useDiagramStore = create<DiagramState>((set, get) => ({
   nodes: initialNodes,
   edges: initialEdges,
   onNodesChange: (changes: NodeChange<AppNode>[]) => {
-    set({
-      nodes: applyNodeChanges(changes, get().nodes) as AppNode[],
-    });
+    set({ nodes: applyNodeChanges(changes, get().nodes) as AppNode[] });
   },
   onEdgesChange: (changes: EdgeChange[]) => {
-    set({
-      edges: applyEdgeChanges(changes, get().edges),
-    });
+    set({ edges: applyEdgeChanges(changes, get().edges) });
   },
   onConnect: (connection: Connection) => {
-    set({
-      edges: addEdge(connection, get().edges),
-    });
+    set({ edges: addEdge(connection, get().edges) });
   },
   addNode: (node: AppNode) => {
-    set({
-      nodes: [...get().nodes, node],
-    });
+    set({ nodes: [...get().nodes, node] });
+  },
+
+  deleteNode: (id: string) => {
+    set((state) => ({
+      nodes: state.nodes.filter((n) => n.id !== id),
+      edges: state.edges.filter((e) => e.source !== id && e.target !== id),
+    }));
+  },
+
+  updateNodeParent: (id, newParentId, newPosition) => {
+    set((state) => ({
+      nodes: state.nodes.map((n) => {
+        if (n.id === id) {
+          return {
+            ...n,
+            parentId: newParentId,
+            position: newPosition || n.position,
+          };
+        }
+        return n;
+      }),
+    }));
   },
 }));
