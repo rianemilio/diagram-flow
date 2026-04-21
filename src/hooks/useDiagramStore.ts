@@ -27,46 +27,9 @@ type DiagramState = {
   ) => void;
 };
 
-const initialNodes: AppNode[] = [
-  {
-    id: "zone-backend",
-    type: "zone",
-    position: { x: 250, y: 100 },
-    data: { label: "BACKEND SERVICES", color: "#D69E2E" },
-    style: { width: 400, height: 250 },
-  },
-  {
-    id: "zone-data",
-    type: "zone",
-    position: { x: 700, y: 100 },
-    data: { label: "DATA LAYER", color: "#38A169" },
-    style: { width: 300, height: 250 },
-  },
-  {
-    id: "api-gateway",
-    type: "service",
-    position: { x: 40, y: 80 },
-    data: { label: "API Gateway", icon: "FaAws" },
-    parentId: "zone-backend",
-  },
-  {
-    id: "postgres",
-    type: "service",
-    position: { x: 80, y: 80 },
-    data: { label: "PostgreSQL", icon: "SiPostgresql" },
-    parentId: "zone-data",
-  },
-];
+const initialNodes: AppNode[] = [];
 
-const initialEdges: AppEdge[] = [
-  {
-    id: "e1",
-    source: "api-gateway",
-    target: "postgres",
-    animated: true,
-    style: { stroke: "#a1a1aa" },
-  },
-];
+const initialEdges: AppEdge[] = [];
 
 export const useDiagramStore = create<DiagramState>((set, get) => ({
   nodes: initialNodes,
