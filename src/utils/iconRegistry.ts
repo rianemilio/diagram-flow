@@ -18,6 +18,14 @@ export type CloudIcon = {
 const registry: Record<string, CloudIcon> = {};
 
 for (const path in awsModules) {
+  if (
+    path.includes("Resource-Icons") ||
+    path.includes("Category-Icons") ||
+    path.includes("Architecture-Group-Icons")
+  ) {
+    continue;
+  }
+
   const url = awsModules[path] as string;
   const filename = path.split("/").pop() || "";
 
@@ -27,6 +35,10 @@ for (const path in awsModules) {
     .replace(/\.svg$/i, "")
     .replace(/[-_]/g, " ")
     .replace(/\s+/g, " ")
+    .replace(/Amazon Simple Storage Service/i, "Amazon S3")
+    .replace(/Amazon Elastic Compute Cloud/i, "Amazon EC2")
+    .replace(/Amazon Kubernetes Service/i, "Amazon EKS")
+    .replace(/Amazon Relational Database Service/i, "Amazon RDS")
     .trim();
 
   registry[cleanName] = { id: cleanName, provider: "AWS", url };
