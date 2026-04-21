@@ -112,40 +112,39 @@ function FlowEditor() {
 
       const allNodes = getNodes();
 
-      const absX = node.positionAbsolute?.x ?? node.position.x;
-      const absY = node.positionAbsolute?.y ?? node.position.y;
+      let absX = node.position.x;
+      let absY = node.position.y;
+
+      if (node.parentId) {
+        const parent = allNodes.find((p) => p.id === node.parentId);
+        if (parent) {
+          absX += parent.position.x;
+          absY += parent.position.y;
+        }
+      }
 
       const targetZone = allNodes.find((n) => {
         if (n.type !== "zone") return false;
+
         const w = Number(n.measured?.width ?? n.style?.width ?? 0);
         const h = Number(n.measured?.height ?? n.style?.height ?? 0);
-        const zAbsX = n.positionAbsolute?.x ?? n.position.x;
-        const zAbsY = n.positionAbsolute?.y ?? n.position.y;
+        const zX = n.position.x;
+        const zY = n.position.y;
 
-        return (
-          absX >= zAbsX &&
-          absX <= zAbsX + w &&
-          absY >= zAbsY &&
-          absY <= zAbsY + h
-        );
+        return absX >= zX && absX <= zX + w && absY >= zY && absY <= zY + h;
       });
 
       const currentParentId = node.parentId;
       const newParentId = targetZone?.id;
 
       if (currentParentId !== newParentId) {
-        const zAbsX =
-          targetZone?.positionAbsolute?.x ?? targetZone?.position.x ?? 0;
-        const zAbsY =
-          targetZone?.positionAbsolute?.y ?? targetZone?.position.y ?? 0;
-
         const newPosition = targetZone
-          ? { x: absX - zAbsX, y: absY - zAbsY }
+          ? { x: absX - targetZone.position.x, y: absY - targetZone.position.y }
           : { x: absX, y: absY };
 
         setTimeout(() => {
           updateNodeParent(node.id, newParentId, newPosition);
-        }, 10);
+        }, 0);
       }
     },
     [getNodes, updateNodeParent],
