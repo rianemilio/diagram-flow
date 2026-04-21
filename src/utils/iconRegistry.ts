@@ -12,6 +12,7 @@ const gcpModules = import.meta.glob("../assets/gcp/**/*.svg", {
 export type CloudIcon = {
   id: string;
   provider: "AWS" | "GCP";
+  category: string;
   url: string;
 };
 
@@ -29,6 +30,12 @@ for (const path in awsModules) {
   const url = awsModules[path] as string;
   const filename = path.split("/").pop() || "";
 
+  let category = "Outros";
+  const categoryMatch = path.match(/Arch_([a-zA-Z0-9-]+)/i);
+  if (categoryMatch && categoryMatch[1]) {
+    category = categoryMatch[1].replace(/-/g, " ");
+  }
+
   let cleanName = filename
     .replace(/^(Arch|Res|Category)_/i, "")
     .replace(/_(16|32|48|64)(\_Light|\_Dark)?\.svg$/i, "")
@@ -41,7 +48,7 @@ for (const path in awsModules) {
     .replace(/Amazon Relational Database Service/i, "Amazon RDS")
     .trim();
 
-  registry[cleanName] = { id: cleanName, provider: "AWS", url };
+  registry[cleanName] = { id: cleanName, provider: "AWS", category, url };
 }
 
 for (const path in gcpModules) {
@@ -55,7 +62,15 @@ for (const path in gcpModules) {
     .replace(/\s+/g, " ")
     .trim();
 
-  registry[cleanName] = { id: cleanName, provider: "GCP", url };
+  const parts = path.split("/");
+  const gcpCategory = parts.length > 3 ? parts[parts.length - 3] : "Geral";
+
+  registry[cleanName] = {
+    id: cleanName,
+    provider: "GCP",
+    category: gcpCategory,
+    url,
+  };
 }
 
 export const iconRegistry = registry;
