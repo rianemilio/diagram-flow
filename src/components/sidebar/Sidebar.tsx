@@ -6,13 +6,20 @@ import {
   FaSearch,
 } from "react-icons/fa";
 import { getIconList } from "../../utils/iconRegistry";
-
+const GENERIC_ICONS = [
+  { id: "FaMobileAlt", label: "App Mobile", category: "Client" },
+  { id: "FaLaptop", label: "Web App", category: "Client" },
+  { id: "FaUser", label: "Usuário", category: "Client" },
+  { id: "FaGlobe", label: "Internet", category: "Network" },
+  { id: "FaServer", label: "Servidor genérico", category: "Compute" },
+  { id: "FaDatabase", label: "Banco genérico", category: "Storage" },
+];
 const ALL_ICONS = getIconList();
 
 export const Sidebar = () => {
   const [isOpen, setIsOpen] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
-  const [activeTab, setActiveTab] = useState<"AWS" | "GCP">("AWS");
+  const [activeTab, setActiveTab] = useState<"AWS" | "GCP" | "Geral">("Geral");
   const [selectedCategory, setSelectedCategory] = useState<string>("Todas");
 
   useEffect(() => {
@@ -28,17 +35,19 @@ export const Sidebar = () => {
   }, [activeTab]);
 
   const filteredIcons = useMemo(() => {
-    return ALL_ICONS.filter((icon) => {
-      if (icon.provider !== activeTab) return false;
+    // Se a aba for 'Geral', usa a lista de genéricos. Se não, usa a lista da Cloud
+    const listToUse = activeTab === "Geral" ? GENERIC_ICONS : ALL_ICONS;
 
+    return listToUse.filter((icon) => {
+      if (activeTab !== "Geral" && icon.provider !== activeTab) return false;
       if (selectedCategory !== "Todas" && icon.category !== selectedCategory)
         return false;
 
       const term = searchTerm.toLowerCase();
-      const matchesName = icon.id.toLowerCase().includes(term);
-      const matchesCategory = icon.category.toLowerCase().includes(term);
-
-      return matchesName || matchesCategory;
+      return (
+        icon.id.toLowerCase().includes(term) ||
+        icon.category.toLowerCase().includes(term)
+      );
     });
   }, [searchTerm, activeTab, selectedCategory]);
 
@@ -83,6 +92,12 @@ export const Sidebar = () => {
 
           <div className="flex bg-[#121212] p-1 rounded-md border border-gray-800">
             <button
+              onClick={() => setActiveTab("Geral")}
+              className={`flex-1 py-1.5 text-xs font-bold rounded ${activeTab === "Geral" ? "bg-[#252525] text-white" : "text-gray-500 hover:text-gray-300"}`}
+            >
+              Geral
+            </button>
+            <button
               onClick={() => setActiveTab("AWS")}
               className={`flex-1 py-1.5 text-xs font-bold rounded ${activeTab === "AWS" ? "bg-[#252525] text-[#FF9900]" : "text-gray-500 hover:text-gray-300"}`}
             >
@@ -95,7 +110,6 @@ export const Sidebar = () => {
               GCP
             </button>
           </div>
-
           <div className="flex flex-col gap-2">
             <div className="relative">
               <FaSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 text-xs" />

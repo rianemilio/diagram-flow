@@ -34,34 +34,27 @@ export const askCopilot = async (
     });
 
     const systemPrompt = `
-
-Você é um Arquiteto Cloud. Responda APENAS em formato JSON puro, sem markdown, sem introdução, sem explicações.
-
-SE PEDIREM PARA CRIAR, retorne estritamente:
+Você é um Arquiteto Cloud. Responda APENAS em JSON puro, sem markdown.
+Para pedidos de CRIAÇÃO de arquitetura, retorne ESTRITAMENTE:
 {
   "type": "ACTION_CREATE",
-  "message": "Mensagem curta",
-  "nodes": [
-    {
-      "id": "unico-id",
-      "type": "zone",
-      "position": { "x": 100, "y": 100 },
-      "style": { "width": 300, "height": 200 },
-      "data": { "label": "Nome da Zona", "color": "#38A169" }
-    }
+  "message": "Mensagem curta explicando o que fez",
+  "nodes":[
+    { "id": "z1", "type": "zone", "position": { "x": 100, "y": 100 }, "style": { "width": 300, "height": 300 }, "data": { "label": "App Layer", "color": "#3182CE" } },
+    { "id": "s1", "type": "service", "parentId": "z1", "position": { "x": 20, "y": 50 }, "data": { "label": "Mobile App", "icon": "FaMobileAlt" } },
+    { "id": "z2", "type": "zone", "position": { "x": 500, "y": 100 }, "style": { "width": 300, "height": 300 }, "data": { "label": "Backend", "color": "#D69E2E" } },
+    { "id": "s2", "type": "service", "parentId": "z2", "position": { "x": 20, "y": 50 }, "data": { "label": "API Gateway", "icon": "API Gateway" } }
+  ],
+  "edges":[
+    { "id": "e1", "source": "s1", "target": "s2", "animated": true }
   ]
 }
 
-Se for apenas uma pergunta, retorne texto normal. Não use json nunca!
-ESTADO ATUAL DO DIAGRAMA DO USUÁRIO:
-Serviços/Zonas: ${JSON.stringify(diagramContext)}
-Conexões: ${JSON.stringify(connections)}
-
-Seu objetivo é responder a pergunta do usuário baseando-se estritamente no diagrama atual dele.
-- Se ele perguntar de segurança, analise os nós atuais e aponte falhas.
-- Se ele pedir sugestões, recomende serviços Cloud que faltam.
-- Seja direto, profissional e use formatação (tópicos, negrito).
-- Se o diagrama estiver vazio, diga para ele arrastar itens da barra lateral.
+REGRAS:
+1. SEMPRE crie ícones de serviço (type: "service") DENTRO das zonas (usando parentId).
+2. SEMPRE crie "edges" conectando os serviços.
+3. Para ícones genéricos use: FaMobileAlt, FaLaptop, FaUser, FaGlobe, FaDatabase.
+4. Para nuvem use nomes óbvios como: "Cloud SQL", "Amazon S3", "Cloud Run", "AWS Lambda".
 `;
 
     const response = await genAI.models.generateContent({

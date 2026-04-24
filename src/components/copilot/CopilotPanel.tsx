@@ -13,7 +13,7 @@ export const CopilotPanel = ({
   isOpen: boolean;
   onClose: () => void;
 }) => {
-  const { nodes, edges, addNode } = useDiagramStore(); // O Copilot "enxerga" o diagrama global
+  const { nodes, edges, addNode, addEdges } = useDiagramStore();
   const [messages, setMessages] = useState<Message[]>([
     {
       role: "ai",
@@ -49,21 +49,33 @@ export const CopilotPanel = ({
       const json = JSON.parse(jsonString);
 
       if (json.type === "ACTION_CREATE") {
-        // Adiciona cada nó retornado pela IA
         json.nodes.forEach((n: any) => {
-          // Garantimos que o nó tenha o formato correto do React Flow
           addNode({
             ...n,
             data: {
-              label: n.name || n.data?.label, // Corrige caso a IA mande 'name'
-              icon: n.icon || "FaAws",
-              color: n.color || "#D69E2E",
+              label: n.name || n.data?.label || "Nó",
+              icon: n.icon || n.data?.icon || "FaGlobe",
+              color: n.color || n.data?.color || "#D69E2E",
             },
-          });
+          } as any);
         });
+
+        // INJETA AS LINHAS (EDGES) AQUI 👇
+        if (json.edges && json.edges.length > 0) {
+          // Formata as arestas para o padrão do React Flow
+          const formattedEdges = json.edges.map((e: any) => ({
+            id: e.id || `edge-${Date.now()}-${Math.random()}`,
+            source: e.source,
+            target: e.target,
+            animated: e.animated !== false,
+            style: { stroke: "#888", strokeWidth: 2 },
+          }));
+          addEdges(formattedEdges);
+        }
+
         setMessages((prev) => [
           ...prev,
-          { role: "ai", text: json.message || "Diagrama atualizado!" },
+          { role: "ai", text: json.message || "Pronto!" },
         ]);
       } else {
         setMessages((prev) => [...prev, { role: "ai", text: rawResponse }]);
