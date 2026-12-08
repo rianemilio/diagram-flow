@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import {
   ReactFlow,
   Background,
+  ConnectionMode,
   Controls,
   MiniMap,
   useReactFlow,
@@ -15,6 +16,7 @@ import { useClipboard } from "./hooks/useClipboard";
 import type { AppNode } from "./types/diagram";
 import { ZoneNode } from "./components/nodes/ZoneNode";
 import { ServiceNode } from "./components/nodes/ServiceNode";
+import { DiagramEdge } from "./components/edges/DiagramEdge";
 import { Sidebar } from "./components/sidebar/Sidebar";
 import { Header } from "./components/layout/Header";
 import {
@@ -23,6 +25,7 @@ import {
 } from "./components/canvas/ContextMenu";
 
 const nodeTypes = { zone: ZoneNode, service: ServiceNode };
+const edgeTypes = { diagram: DiagramEdge };
 
 function FlowEditor() {
   const {
@@ -88,6 +91,8 @@ function FlowEditor() {
             onEdgesChange={onEdgesChange}
             onConnect={onConnect}
             nodeTypes={nodeTypes}
+            edgeTypes={edgeTypes}
+            connectionMode={ConnectionMode.Loose}
             onDragOver={(e) => e.preventDefault()}
             onDrop={onDrop}
             onNodeDragStart={takeSnapshot}

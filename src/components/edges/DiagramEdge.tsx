@@ -1,0 +1,79 @@
+import { memo, useState } from "react";
+import {
+  BaseEdge,
+  EdgeLabelRenderer,
+  getBezierPath,
+  getSmoothStepPath,
+  getStraightPath,
+  type EdgeProps,
+} from "@xyflow/react";
+import type { AppEdge, EdgePath } from "../../types/diagram";
+import { DEFAULT_EDGE_COLOR } from "../../utils/edgeStyle";
+import { useUpdateEdgeData } from "../../hooks/useUpdateEdgeData";
+import { InlineLabel } from "../nodes/InlineLabel";
+
+type PathParams = Parameters<typeof getSmoothStepPath>[0];
+
+const PATHS: Record<EdgePath, (p: PathParams) => [string, number, number]> = {
+  elbow: (p) => {
+    const [path, x, y] = getSmoothStepPath({ ...p, borderRadius: 8 });
+    return [path, x, y];
+  },
+  straight: (p) => {
+    const [path, x, y] = getStraightPath(p);
+    return [path, x, y];
+  },
+  arc: (p) => {
+    const [path, x, y] = getBezierPath(p);
+    return [path, x, y];
+  },
+};
+
+export const DiagramEdge = memo((props: EdgeProps<AppEdge>) => {
+  const { id, data, selected, markerStart, markerEnd } = props;
+  const update = useUpdateEdgeData(id);
+  const [addingLabel, setAddingLabel] = useState(false);
+
+  const [path, labelX, labelY] = PATHS[data?.path ?? "elbow"](props);
+  const color = selected ? "#3b82f6" : (data?.color ?? DEFAULT_EDGE_COLOR);
+  const label = data?.label ?? "";
+  const showLabel = label !== "" || addingLabel;
+
+  return (
+    <>
+      <g onDoubleClick={() => setAddingLabel(true)}>
+        <BaseEdge
+          path={path}
+          markerStart={markerStart}
+          markerEnd={markerEnd}
+          interactionWidth={16}
+          style={{
+            stroke: color,
+            strokeWidth: 1.5,
+            strokeDasharray: data?.dashed ? "6 4" : undefined,
+          }}
+        />
+      </g>
+      {showLabel && (
+        <EdgeLabelRenderer>
+          <div
+            className="nodrag nopan absolute pointer-events-auto px-1.5 py-0.5 rounded bg-[#18181B] border border-gray-700 text-[11px] text-gray-200"
+            style={{
+              transform: `translate(-50%, -50%) translate(${labelX}px, ${labelY}px)`,
+            }}
+          >
+            <InlineLabel
+              // Remount so a double-click on the line also edits an existing label.
+              key={String(addingLabel)}
+              value={label}
+              onCommit={(next) => update({ label: next })}
+              startEditing={addingLabel}
+              onClose={() => setAddingLabel(false)}
+              inputClassName="text-[11px] text-white text-center"
+            />
+          </div>
+        </EdgeLabelRenderer>
+      )}
+    </>
+  );
+});

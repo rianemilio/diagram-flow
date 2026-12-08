@@ -5,6 +5,9 @@ type Props = {
   onCommit: (value: string) => void;
   className?: string;
   inputClassName?: string;
+  // Open straight in edit mode, e.g. to add a label that does not exist yet.
+  startEditing?: boolean;
+  onClose?: () => void;
 };
 
 // Double-click to edit; Enter or blur saves, Escape cancels. Only a real
@@ -14,12 +17,21 @@ export const InlineLabel = ({
   onCommit,
   className = "",
   inputClassName = "",
+  startEditing = false,
+  onClose,
 }: Props) => {
-  const [draft, setDraft] = useState<string | null>(null);
+  const [draft, setDraft] = useState<string | null>(
+    startEditing ? value : null,
+  );
+
+  const close = () => {
+    setDraft(null);
+    onClose?.();
+  };
 
   const finish = () => {
     const next = draft?.trim();
-    setDraft(null);
+    close();
     if (next && next !== value) onCommit(next);
   };
 
@@ -43,7 +55,7 @@ export const InlineLabel = ({
       onBlur={finish}
       onKeyDown={(e) => {
         if (e.key === "Enter") finish();
-        if (e.key === "Escape") setDraft(null);
+        if (e.key === "Escape") close();
       }}
       className={`nodrag bg-transparent border-none outline-none ${inputClassName}`}
     />
