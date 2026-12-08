@@ -9,25 +9,17 @@ import { genericIconById } from "./genericIcons";
 import { TECH_ICONS } from "./techIcons";
 import type { Theme } from "../hooks/useTheme";
 
-const awsModules = import.meta.glob<string>(
-  "../assets/aws/Architecture-Service-Icons/**/*_64.svg",
-  { eager: true, query: "?url", import: "default" },
-);
-const gcpModules = import.meta.glob<string>("../assets/gcp/*/SVG/*.svg", {
-  eager: true,
-  query: "?url",
-  import: "default",
-});
-// Google only redraws its core products; the rest keep the older style.
-const gcpLegacyModules = import.meta.glob<string>(
-  "../assets/gcp-legacy/*.svg",
-  { eager: true, query: "?url", import: "default" },
-);
-const azureModules = import.meta.glob<string>("../assets/azure/*/*.svg", {
-  eager: true,
-  query: "?url",
-  import: "default",
-});
+import manifest from "virtual:icon-manifest";
+
+// Icons are plain files in public/icons; the manifest lists them.
+const publicUrl = (provider: string, file: string) =>
+  encodeURI(`${import.meta.env.BASE_URL}icons/${provider}/${file}`);
+
+const filesOf = (provider: string) =>
+  (manifest[provider] ?? []).map((file) => ({
+    file,
+    url: publicUrl(provider, file),
+  }));
 
 export type CloudIcon = IconName & {
   id: string;
@@ -44,30 +36,30 @@ const register = (icon: Omit<CloudIcon, "id">) => {
   registry[icon.slug] ??= { ...icon, id: icon.slug };
 };
 
-for (const [path, url] of Object.entries(awsModules)) {
-  const filename = path.split("/").pop() ?? "";
+// aws/<Arch_Category>/<icon>.svg
+for (const { file, url } of filesOf("aws")) {
+  const [folder, filename] = file.split("/");
   if (filename.includes("_Dark_")) continue;
-  const category = path.match(/Arch_([\w-]+)\//)?.[1].replace(/-/g, " ") ?? "Outros";
+  const category = folder.replace(/^Arch_/, "").replace(/-/g, " ");
   register({ ...awsIconName(filename), provider: "AWS", category, url });
 }
 
-for (const [path, url] of Object.entries(gcpModules)) {
-  const productFolder = path.split("/").at(-3) ?? "";
-  register({ ...gcpIconName(productFolder), provider: "GCP", category: "Geral", url });
+// gcp/<Product>.svg
+for (const { file, url } of filesOf("gcp")) {
+  const name = gcpIconName(file.replace(/\.svg$/, ""));
+  register({ ...name, provider: "GCP", category: "Geral", url });
 }
 
-// After the core set, so a product in both keeps its current icon.
-for (const [path, url] of Object.entries(gcpLegacyModules)) {
-  const folder = path
-    .split("/")
-    .pop()!
-    .replace(/\.svg$/, "");
-  const name = gcpLegacyIconName(folder);
+// Google only redraws its core products; the rest keep the older style.
+// Registered after the core set, so a product in both keeps its new icon.
+for (const { file, url } of filesOf("gcp-legacy")) {
+  const name = gcpLegacyIconName(file.replace(/\.svg$/, ""));
   register({ ...name, provider: "GCP", category: "Mais produtos", url });
 }
 
-for (const [path, url] of Object.entries(azureModules)) {
-  const [folder, filename] = path.split("/").slice(-2);
+// azure/<category>/<icon>.svg
+for (const { file, url } of filesOf("azure")) {
+  const [folder, filename] = file.split("/");
   const category = folder
     .replace(/-/g, " ")
     .replace(/^\w/, (c) => c.toUpperCase());
