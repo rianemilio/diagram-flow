@@ -16,8 +16,8 @@ export const ZoneNode = memo(
     const takeSnapshot = useDiagramStore((s) => s.takeSnapshot);
     const update = useUpdateNodeData<ZoneNodeData>(id);
     const codeMode = useIsCodeMode();
-    const colorMode = useDiagramStore((s) => s.style.colorMode);
-    const colors = zoneColors(data.color, colorMode);
+    const style = useDiagramStore((s) => s.style);
+    const colors = zoneColors(data.color, style);
     const rough = useIsRough();
 
     return (
@@ -38,7 +38,7 @@ export const ZoneNode = memo(
             className="w-full h-full rounded-lg relative overflow-hidden"
             style={{
               border: `1.5px solid ${rough ? "transparent" : data.color}`,
-              backgroundColor: colors.fill,
+              background: colors.fill,
             }}
           >
             <div

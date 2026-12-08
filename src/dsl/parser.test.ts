@@ -177,8 +177,11 @@ describe("parse: diagram statements", () => {
   });
 
   it("reports unsupported style values", () => {
-    expect(parse("styleMode watercolor").errors).toEqual([
-      { line: 1, message: 'Unknown styleMode "watercolor": use shadow, plain' },
+    expect(parse("styleMode sketch").errors).toEqual([
+      {
+        line: 1,
+        message: 'Unknown styleMode "sketch": use shadow, plain, watercolor',
+      },
     ]);
   });
 });

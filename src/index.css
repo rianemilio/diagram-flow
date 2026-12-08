@@ -53,7 +53,8 @@
 [data-typeface="rough"] .react-flow {
   font-family: "Kalam", cursive;
 }
-[data-style-mode="plain"] .react-flow .node-surface {
+[data-style-mode="plain"] .react-flow .node-surface,
+[data-style-mode="watercolor"] .react-flow .node-surface {
   box-shadow: none;
 }
 

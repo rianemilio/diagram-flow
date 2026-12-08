@@ -9,7 +9,7 @@ export const DEFAULT_STYLE: DiagramStyle = {
 // Statement keyword (lower case) -> style key and its allowed values.
 const OPTIONS: Record<string, [keyof DiagramStyle, readonly string[]]> = {
   colormode: ["colorMode", ["pastel", "bold", "outline"]],
-  stylemode: ["styleMode", ["shadow", "plain"]],
+  stylemode: ["styleMode", ["shadow", "plain", "watercolor"]],
   typeface: ["typeface", ["clean", "mono", "rough"]],
 };
 

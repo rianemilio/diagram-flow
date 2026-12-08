@@ -39,7 +39,7 @@ export type EditorMode = "freeform" | "code";
 
 // Eraser's diagram-wide styling statements.
 export type ColorMode = "pastel" | "bold" | "outline";
-export type StyleMode = "shadow" | "plain";
+export type StyleMode = "shadow" | "plain" | "watercolor";
 export type Typeface = "clean" | "mono" | "rough";
 export type DiagramStyle = {
   colorMode: ColorMode;
