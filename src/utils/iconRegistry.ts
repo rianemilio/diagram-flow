@@ -1,15 +1,16 @@
-const awsModules = import.meta.glob("../assets/aws/Architecture-Service-Icons/**/*_64.svg", {
-  eager: true,
-  query: "?url",
-  import: "default",
-});
-const gcpModules = import.meta.glob("../assets/gcp/*/SVG/*.svg", {
+import { awsIconName, gcpIconName, type IconName } from "./iconNaming";
+
+const awsModules = import.meta.glob<string>(
+  "../assets/aws/Architecture-Service-Icons/**/*_64.svg",
+  { eager: true, query: "?url", import: "default" },
+);
+const gcpModules = import.meta.glob<string>("../assets/gcp/*/SVG/*.svg", {
   eager: true,
   query: "?url",
   import: "default",
 });
 
-export type CloudIcon = {
+export type CloudIcon = IconName & {
   id: string;
   provider: "AWS" | "GCP";
   category: string;
@@ -18,53 +19,23 @@ export type CloudIcon = {
 
 const registry: Record<string, CloudIcon> = {};
 
-for (const path in awsModules) {
-  const url = awsModules[path] as string;
-  const filename = path.split("/").pop() || "";
+// Some icons appear under two categories; the first one wins.
+const register = (icon: Omit<CloudIcon, "id">) => {
+  registry[icon.slug] ??= { ...icon, id: icon.slug };
+};
 
-  let category = "Outros";
-  const categoryMatch = path.match(/Arch_([a-zA-Z0-9-]+)/i);
-  if (categoryMatch && categoryMatch[1]) {
-    category = categoryMatch[1].replace(/-/g, " ");
-  }
-
-  const cleanName = filename
-    .replace(/^(Arch|Res|Category)_/i, "")
-    .replace(/_(16|32|48|64)(_Light|_Dark)?\.svg$/i, "")
-    .replace(/\.svg$/i, "")
-    .replace(/[-_]/g, " ")
-    .replace(/\s+/g, " ")
-    .replace(/Amazon Simple Storage Service/i, "Amazon S3")
-    .replace(/Amazon Elastic Compute Cloud/i, "Amazon EC2")
-    .replace(/Amazon Kubernetes Service/i, "Amazon EKS")
-    .replace(/Amazon Relational Database Service/i, "Amazon RDS")
-    .trim();
-
-  registry[cleanName] = { id: cleanName, provider: "AWS", category, url };
+for (const [path, url] of Object.entries(awsModules)) {
+  const filename = path.split("/").pop() ?? "";
+  if (filename.includes("_Dark_")) continue;
+  const category = path.match(/Arch_([\w-]+)\//)?.[1].replace(/-/g, " ") ?? "Outros";
+  register({ ...awsIconName(filename), provider: "AWS", category, url });
 }
 
-for (const path in gcpModules) {
-  const url = gcpModules[path] as string;
-  const filename = path.split("/").pop() || "";
-
-  const cleanName = filename
-    .replace(/-512-color\.svg$/i, "")
-    .replace(/\.svg$/i, "")
-    .replace(/[-_]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-
-  const parts = path.split("/");
-  const gcpCategory = parts.length > 3 ? parts[parts.length - 3] : "Geral";
-
-  registry[cleanName] = {
-    id: cleanName,
-    provider: "GCP",
-    category: gcpCategory,
-    url,
-  };
+for (const [path, url] of Object.entries(gcpModules)) {
+  const productFolder = path.split("/").at(-3) ?? "";
+  register({ ...gcpIconName(productFolder), provider: "GCP", category: "Geral", url });
 }
 
 export const iconRegistry = registry;
 export const getIconList = () =>
-  Object.values(registry).sort((a, b) => a.id.localeCompare(b.id));
+  Object.values(registry).sort((a, b) => a.label.localeCompare(b.label));

@@ -14,8 +14,6 @@ type PaletteIcon = CloudIcon | GenericIcon;
 
 const ALL_ICONS = getIconList();
 
-const iconLabel = (icon: PaletteIcon) => ("label" in icon ? icon.label : icon.id);
-
 const onDragStart = (event: React.DragEvent, payload: DragPayload) => {
   event.dataTransfer.setData("application/reactflow", JSON.stringify(payload));
   event.dataTransfer.effectAllowed = "move";
@@ -51,7 +49,7 @@ export const Sidebar = () => {
     return tabIcons.filter(
       (icon) =>
         (selectedCategory === "Todas" || icon.category === selectedCategory) &&
-        (iconLabel(icon).toLowerCase().includes(term) ||
+        (icon.label.toLowerCase().includes(term) ||
           icon.category.toLowerCase().includes(term)),
     );
   }, [tabIcons, searchTerm, selectedCategory]);
@@ -145,7 +143,7 @@ export const Sidebar = () => {
                   onDragStart={(e) =>
                     onDragStart(e, {
                       nodeType: "service",
-                      label: iconLabel(icon),
+                      label: icon.label,
                       icon: icon.id,
                     })
                   }
@@ -170,7 +168,7 @@ export const Sidebar = () => {
                     )}
                   </div>
                   <span className="text-[9px] text-center text-gray-400 group-hover:text-gray-200 truncate w-full leading-tight">
-                    {iconLabel(icon)}
+                    {icon.label}
                   </span>
                 </div>
               ))}
