@@ -1,10 +1,13 @@
 import { memo } from "react";
 import { Handle, Position, type NodeProps } from "@xyflow/react";
-import type { ServiceNodeType } from "../../types/diagram";
+import type { ServiceNodeData, ServiceNodeType } from "../../types/diagram";
+import { useUpdateNodeData } from "../../hooks/useUpdateNodeData";
+import { InlineLabel } from "./InlineLabel";
 import { iconRegistry } from "../../utils/iconRegistry";
 import { genericIconById } from "../../utils/genericIcons";
 
-export const ServiceNode = memo(({ data }: NodeProps<ServiceNodeType>) => {
+export const ServiceNode = memo(({ id, data }: NodeProps<ServiceNodeType>) => {
+  const update = useUpdateNodeData<ServiceNodeData>(id);
   const iconData = iconRegistry[data.icon];
   const generic = genericIconById[data.icon];
 
@@ -32,9 +35,12 @@ export const ServiceNode = memo(({ data }: NodeProps<ServiceNodeType>) => {
         )}
       </div>
 
-      <span className="text-xs text-gray-300 font-medium whitespace-nowrap">
-        {data.label}
-      </span>
+      <InlineLabel
+        value={data.label}
+        onCommit={(label) => update({ label })}
+        className="text-xs text-gray-300 font-medium whitespace-nowrap"
+        inputClassName="text-xs text-white text-center"
+      />
 
       <Handle
         type="source"
