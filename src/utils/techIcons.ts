@@ -164,3 +164,17 @@ export const TECH_ICONS: TechIcon[] = CURATED.map(([slug, icon, category]) => ({
   url: toUrl(icon.path, `#${icon.hex}`),
   darkUrl: isNearBlack(icon.hex) ? toUrl(icon.path, "#E5E7EB") : undefined,
 }));
+
+// Brands that asked Simple Icons to remove their logos. These come from
+// devicon (MIT, see public/icons/tech) as files named by slug; `dark`
+// marks a <slug>-dark.svg variant for the dark canvas.
+export const FILE_LOGOS: Record<
+  string,
+  { label: string; category: string; dark?: boolean }
+> = {
+  // Its wordmark is white in devicon, so the light-theme file darkens it.
+  grpc: { label: "gRPC", category: "APIs", dark: true },
+  heroku: { label: "Heroku", category: "Hosting" },
+  slack: { label: "Slack", category: "SaaS" },
+  twilio: { label: "Twilio", category: "SaaS" },
+};

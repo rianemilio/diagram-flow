@@ -6,7 +6,7 @@ import {
   type IconName,
 } from "./iconNaming";
 import { genericIconById } from "./genericIcons";
-import { TECH_ICONS } from "./techIcons";
+import { FILE_LOGOS, TECH_ICONS } from "./techIcons";
 import type { Theme } from "../hooks/useTheme";
 
 import manifest from "virtual:icon-manifest";
@@ -67,6 +67,16 @@ for (const { file, url } of filesOf("azure")) {
 }
 
 for (const icon of TECH_ICONS) register({ ...icon, provider: "Tech" });
+
+// tech/<slug>.svg, for the logos listed in FILE_LOGOS
+for (const { file, url } of filesOf("tech")) {
+  const slug = file.replace(/\.svg$/, "");
+  const logo = FILE_LOGOS[slug];
+  if (!logo) continue;
+  const { label, category, dark } = logo;
+  const darkUrl = dark ? publicUrl("tech", `${slug}-dark.svg`) : undefined;
+  register({ slug, label, category, provider: "Tech", url, darkUrl });
+}
 
 export const iconRegistry = registry;
 export const getIconList = () =>

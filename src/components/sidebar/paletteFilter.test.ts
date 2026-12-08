@@ -11,6 +11,7 @@ describe("paletteFilter", () => {
     const slugs = iconsForTab("Geral").map((i) => i.slug);
     expect(slugs).toContain("user");
     expect(slugs).toContain("docker");
+    expect(slugs).toContain("slack");
     expect(slugs).not.toContain("aws-lambda");
   });
 
