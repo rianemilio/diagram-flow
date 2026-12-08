@@ -1,0 +1,67 @@
+import type { ElkExtendedEdge, ElkNode } from "elkjs/lib/elk-api";
+import type { Direction, DslDiagram, DslNode } from "./types";
+
+export const nodeId = (name: string) => `dsl:${name}`;
+
+export const labelOf = (node: DslNode) => node.props.label ?? node.name;
+
+// Rough text metrics for the 12px node labels: ELK only needs sizes to
+// space things out, React Flow measures the real nodes afterwards.
+const textWidth = (text: string, charWidth = 7) => text.length * charWidth;
+
+export function nodeSize(node: DslNode) {
+  const label = labelOf(node);
+  if (node.props.icon)
+    return { width: Math.max(72, textWidth(label) + 8), height: 76 };
+  return { width: Math.max(80, textWidth(label) + 32), height: 40 };
+}
+
+const ELK_DIRECTIONS: Record<Direction, string> = {
+  right: "RIGHT",
+  down: "DOWN",
+  left: "LEFT",
+  up: "UP",
+};
+
+// Room for the zone's label tab at the top.
+const GROUP_PADDING = "[top=48,left=24,bottom=24,right=24]";
+
+export function buildElkGraph(diagram: DslDiagram): ElkNode {
+  const childrenOf = (parent?: string): ElkNode[] =>
+    diagram.nodes
+      .filter((n) => n.parent === parent)
+      .map((n) =>
+        n.isGroup
+          ? {
+              id: nodeId(n.name),
+              layoutOptions: { "elk.padding": GROUP_PADDING },
+              children: childrenOf(n.name),
+            }
+          : { id: nodeId(n.name), ...nodeSize(n) },
+      );
+
+  const edges: ElkExtendedEdge[] = diagram.edges.map((e, i) => ({
+    id: `e${i}`,
+    sources: [nodeId(e.from)],
+    targets: [nodeId(e.to)],
+    labels: e.label
+      ? [{ text: e.label, width: textWidth(e.label, 6.5) + 12, height: 18 }]
+      : undefined,
+  }));
+
+  return {
+    id: "root",
+    layoutOptions: {
+      "elk.algorithm": "layered",
+      "elk.direction": ELK_DIRECTIONS[diagram.direction],
+      "elk.hierarchyHandling": "INCLUDE_CHILDREN",
+      "elk.edgeRouting": "ORTHOGONAL",
+      "elk.spacing.nodeNode": "40",
+      "elk.layered.spacing.nodeNodeBetweenLayers": "70",
+      "elk.spacing.edgeNode": "24",
+      "elk.layered.nodePlacement.strategy": "BRANDES_KOEPF",
+    },
+    children: childrenOf(undefined),
+    edges,
+  };
+}
