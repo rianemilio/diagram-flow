@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   ReactFlow,
   Background,
@@ -8,6 +8,7 @@ import {
 import { useDiagramStore } from "./hooks/useDiagramStore";
 import { useImageExport } from "./hooks/useImageExport";
 import { useCanvasDrop } from "./hooks/useCanvasDrop";
+import { useKeyboardShortcuts } from "./hooks/useKeyboardShortcuts";
 import { ZoneNode } from "./components/nodes/ZoneNode";
 import { ServiceNode } from "./components/nodes/ServiceNode";
 import { Sidebar } from "./components/sidebar/Sidebar";
@@ -20,19 +21,40 @@ import {
 const nodeTypes = { zone: ZoneNode, service: ServiceNode };
 
 function FlowEditor() {
-  const { nodes, edges, onNodesChange, onEdgesChange, onConnect } =
-    useDiagramStore();
+  const {
+    nodes,
+    edges,
+    onNodesChange,
+    onEdgesChange,
+    onConnect,
+    history,
+    takeSnapshot,
+    undo,
+    redo,
+  } = useDiagramStore();
   const { deleteElements } = useReactFlow();
   const { copyImage, downloadImage } = useImageExport();
   const { onDrop, onNodeDragStop } = useCanvasDrop();
   const [menu, setMenu] = useState<ContextMenuState | null>(null);
+
+  const shortcuts = useMemo(
+    () => ({ "mod+z": undo, "mod+shift+z": redo, "mod+y": redo }),
+    [undo, redo],
+  );
+  useKeyboardShortcuts(shortcuts);
 
   return (
     <div
       className="w-screen h-screen bg-[#121212] flex flex-col select-none overflow-hidden"
       onClick={() => setMenu(null)}
     >
-      <Header onExport={downloadImage} />
+      <Header
+        onExport={downloadImage}
+        onUndo={undo}
+        onRedo={redo}
+        canUndo={history.past.length > 0}
+        canRedo={history.future.length > 0}
+      />
 
       <div className="flex flex-grow relative overflow-hidden">
         <Sidebar />
@@ -53,7 +75,14 @@ function FlowEditor() {
             nodeTypes={nodeTypes}
             onDragOver={(e) => e.preventDefault()}
             onDrop={onDrop}
+            onNodeDragStart={takeSnapshot}
+            onSelectionDragStart={takeSnapshot}
             onNodeDragStop={onNodeDragStop}
+            onBeforeDelete={async ({ nodes, edges }) => {
+              if (nodes.length > 0 || edges.length > 0) takeSnapshot();
+              return true;
+            }}
+            deleteKeyCode={["Backspace", "Delete"]}
             onNodeContextMenu={(e, n) => {
               e.preventDefault();
               setMenu({ x: e.clientX, y: e.clientY, type: "node", id: n.id });

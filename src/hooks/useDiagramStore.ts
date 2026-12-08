@@ -12,6 +12,9 @@ import {
 } from "@xyflow/react";
 import type { AppNode, AppEdge } from "../types/diagram";
 import { sortParentsFirst } from "../utils/nodeOrder";
+import * as hist from "../utils/history";
+
+type Snapshot = { nodes: AppNode[]; edges: AppEdge[] };
 
 type DiagramState = {
   nodes: AppNode[];
@@ -26,6 +29,11 @@ type DiagramState = {
     newPosition?: { x: number; y: number },
   ) => void;
   setDiagram: (nodes: AppNode[], edges: AppEdge[]) => void;
+  history: hist.History<Snapshot>;
+  // Call right before a user action so it can be undone as one step.
+  takeSnapshot: () => void;
+  undo: () => void;
+  redo: () => void;
 };
 
 const initialNodes: AppNode[] = [];
@@ -42,9 +50,11 @@ export const useDiagramStore = create<DiagramState>((set, get) => ({
     set({ edges: applyEdgeChanges(changes, get().edges) });
   },
   onConnect: (connection: Connection) => {
+    get().takeSnapshot();
     set({ edges: addEdge(connection, get().edges) });
   },
   addNode: (node: AppNode) => {
+    get().takeSnapshot();
     set({ nodes: [...get().nodes, node] });
   },
 
@@ -66,5 +76,21 @@ export const useDiagramStore = create<DiagramState>((set, get) => ({
   },
   setDiagram: (nodes, edges) => {
     set({ nodes, edges });
+  },
+
+  history: hist.emptyHistory(),
+  takeSnapshot: () => {
+    const { nodes, edges, history } = get();
+    set({ history: hist.record(history, { nodes, edges }) });
+  },
+  undo: () => {
+    const { nodes, edges, history } = get();
+    const result = hist.undo(history, { nodes, edges });
+    if (result) set({ ...result.state, history: result.history });
+  },
+  redo: () => {
+    const { nodes, edges, history } = get();
+    const result = hist.redo(history, { nodes, edges });
+    if (result) set({ ...result.state, history: result.history });
   },
 }));

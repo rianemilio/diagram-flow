@@ -7,12 +7,14 @@ import {
   useReactFlow,
 } from "@xyflow/react";
 import type { ZoneNodeType } from "../../types/diagram";
+import { useDiagramStore } from "../../hooks/useDiagramStore";
 
 const ZONE_COLORS = ["#D69E2E", "#38A169", "#3182CE", "#E53E3E", "#805AD5"];
 
 export const ZoneNode = memo(
   ({ id, data, selected }: NodeProps<ZoneNodeType>) => {
     const { updateNodeData } = useReactFlow();
+    const takeSnapshot = useDiagramStore((s) => s.takeSnapshot);
     const [isEditing, setIsEditing] = useState(false);
     const inputRef = useRef<HTMLInputElement>(null);
 
@@ -26,6 +28,7 @@ export const ZoneNode = memo(
           isVisible={selected}
           minWidth={100}
           minHeight={100}
+          onResizeStart={takeSnapshot}
           lineClassName="border-blue-500"
           handleClassName="h-3 w-3 bg-blue-500 border-2 border-white rounded"
         />
@@ -47,7 +50,10 @@ export const ZoneNode = memo(
             }}
           >
             <div
-              onDoubleClick={() => setIsEditing(true)}
+              onDoubleClick={() => {
+                takeSnapshot();
+                setIsEditing(true);
+              }}
               className="cursor-pointer"
             >
               {isEditing ? (
@@ -73,7 +79,10 @@ export const ZoneNode = memo(
                     key={color}
                     className={`w-3 h-3 rounded-full border border-gray-600 hover:scale-125 transition-transform ${data.color === color ? "ring-1 ring-white" : ""}`}
                     style={{ backgroundColor: color }}
-                    onClick={() => updateNodeData(id, { ...data, color })}
+                    onClick={() => {
+                      takeSnapshot();
+                      updateNodeData(id, { ...data, color });
+                    }}
                   />
                 ))}
               </div>
