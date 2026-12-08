@@ -52,6 +52,8 @@ export function useCodeSync() {
 
   return {
     errors: parsed.errors,
+    title: parsed.diagram.title,
+    legend: parsed.diagram.legend,
     resetLayout: () => setResets((n) => n + 1),
   };
 }

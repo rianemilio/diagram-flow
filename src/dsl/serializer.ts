@@ -15,7 +15,7 @@ const OPERATORS: Record<string, string> = {
 };
 
 const KEYWORD_START =
-  /^(title|direction|connectorstyle|colormode|stylemode|typeface|textsize|layout|wrap)\b/i;
+  /^(title|legend|direction|connectorstyle|colormode|stylemode|typeface|textsize|layout|wrap)\b/i;
 
 // Names with reserved characters, or read as a statement, must be quoted.
 // The parser has no escapes, so inner double quotes become single ones.

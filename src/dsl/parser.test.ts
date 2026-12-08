@@ -196,3 +196,52 @@ describe("parse: errors", () => {
     expect(parse("A > ").errors[0].line).toBe(1);
   });
 });
+
+describe("parse: legend", () => {
+  it("reads the position and every kind of item", () => {
+    const { diagram, errors } = parse(`
+      legend [position: bottom-left] {
+        [connection: -->, color: orange, label: Async]
+        [icon: aws-lambda, label: Lambda]
+        [shape: diamond, label: Decision]
+      }
+      A > B`);
+    expect(errors).toEqual([]);
+    expect(diagram.legend).toEqual({
+      position: "bottom-left",
+      items: [
+        {
+          label: "Async",
+          color: "orange",
+          connection: { arrow: "forward", dashed: true },
+        },
+        { label: "Lambda", icon: "aws-lambda" },
+        { label: "Decision", shape: "diamond" },
+      ],
+    });
+    expect(diagram.nodes.map((n) => n.name)).toEqual(["A", "B"]);
+  });
+
+  it("defaults to the top right", () => {
+    const { diagram } = parse("legend {\n[color: red, label: Error]\n}");
+    expect(diagram.legend?.position).toBe("top-right");
+  });
+
+  it("reports bad items without turning them into nodes", () => {
+    const { diagram, errors } = parse(`legend [position: middle] {
+      [label: Nothing]
+      Server
+    }`);
+    expect(errors.map((e) => e.line)).toEqual([1, 2, 3]);
+    expect(diagram.nodes).toEqual([]);
+  });
+
+  it("reports a legend that is never closed", () => {
+    const { errors } = parse("legend {\n[color: red, label: Error]");
+    expect(errors).toEqual([{ line: 1, message: "The legend is never closed" }]);
+  });
+
+  it("still reads a node named legend when quoted", () => {
+    expect(nodesOf('"legend" {\n}')[0]?.name).toBe("legend");
+  });
+});

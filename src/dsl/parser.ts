@@ -1,10 +1,10 @@
-import type { ArrowDirection } from "../types/diagram";
 import type {
   Direction,
   DslEdge,
   DslError,
   DslNode,
   DslProps,
+  DslLegend,
   ParseResult,
 } from "./types";
 import {
@@ -14,17 +14,8 @@ import {
   stripComment,
 } from "./scan";
 import { parseNameAndProps, splitTrailingProps, unquote } from "./props";
-
-const ARROWS: Record<string, { arrow: ArrowDirection; dashed: boolean }> = {
-  ">": { arrow: "forward", dashed: false },
-  "<": { arrow: "backward", dashed: false },
-  "<>": { arrow: "both", dashed: false },
-  "-": { arrow: "none", dashed: false },
-  "--": { arrow: "none", dashed: true },
-  "-->": { arrow: "forward", dashed: true },
-  "<--": { arrow: "backward", dashed: true },
-  "<-->": { arrow: "both", dashed: true },
-};
+import { ARROWS } from "./arrows";
+import { parseLegendItem, parseLegendStart } from "./legend";
 
 // Eraser's diagram-level statements; the ones not supported yet are ignored.
 const KEYWORDS = new Set([
@@ -49,6 +40,9 @@ export function parse(source: string): ParseResult {
   let title: string | undefined;
   let direction: Direction = "right";
   let connectorStyle: string | undefined;
+  let legend: DslLegend | undefined;
+  // Line of the legend block being read, if one is open.
+  let legendLine: number | undefined;
   let line = 0;
 
   const fail = (message: string) => errors.push({ line, message });
@@ -125,7 +119,28 @@ export function parse(source: string): ParseResult {
     });
   };
 
+  const legendStatement = (text: string) => {
+    if (text === "}") {
+      legendLine = undefined;
+      return;
+    }
+    const { value, error } = parseLegendItem(text);
+    if (error) fail(error);
+    if (value) legend?.items.push(value);
+  };
+
+  const openLegend = (opened: { value?: DslLegend; error?: string }) => {
+    if (legend) fail("Only one legend is allowed");
+    if (opened.error) fail(opened.error);
+    // Even a bad legend opens a block, so its items are not read as nodes.
+    legend ??= opened.value;
+    legendLine = line;
+  };
+
   const statement = (text: string) => {
+    if (legendLine !== undefined) return legendStatement(text);
+    const opened = parseLegendStart(text);
+    if (opened) return openLegend(opened);
     if (text === "}") {
       if (!groups.pop()) fail('Unexpected "}" with no open group');
       return;
@@ -177,8 +192,11 @@ export function parse(source: string): ParseResult {
       message: `Group "${group.name}" is never closed`,
     });
 
+  if (legendLine !== undefined)
+    errors.push({ line: legendLine, message: "The legend is never closed" });
+
   return {
-    diagram: { title, direction, nodes: [...nodes.values()], edges },
+    diagram: { title, legend, direction, nodes: [...nodes.values()], edges },
     errors,
   };
 }

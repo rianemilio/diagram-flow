@@ -16,13 +16,21 @@ import { ServiceNode } from "../nodes/ServiceNode";
 import { DiagramEdge } from "../edges/DiagramEdge";
 import { PropertiesPanel } from "../panel/PropertiesPanel";
 import { ContextMenu, type ContextMenuState } from "./ContextMenu";
+import { DiagramAnnotations } from "../annotations/DiagramAnnotations";
+import type { DslLegend } from "../../dsl/types";
+
+type Props = {
+  codeMode: boolean;
+  // Title and legend only exist in diagram code.
+  annotations?: { title?: string; legend?: DslLegend };
+};
 
 const nodeTypes = { zone: ZoneNode, service: ServiceNode };
 const edgeTypes = { diagram: DiagramEdge };
 
 // In code mode the canvas only moves and resizes things: structure and
 // content come from the code.
-export function DiagramCanvas({ codeMode }: { codeMode: boolean }) {
+export function DiagramCanvas({ codeMode, annotations }: Props) {
   const {
     nodes,
     edges,
@@ -85,6 +93,7 @@ export function DiagramCanvas({ codeMode }: { codeMode: boolean }) {
         proOptions={{ hideAttribution: true }}
       >
         <Background color="#222" gap={20} />
+        {annotations && <DiagramAnnotations {...annotations} />}
         <Controls showInteractive={false} />
         <MiniMap<AppNode>
           pannable

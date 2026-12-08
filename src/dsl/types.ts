@@ -1,4 +1,5 @@
 import type { ArrowDirection } from "../types/diagram";
+import type { ConnectionStyle } from "./arrows";
 
 export type Direction = "right" | "down" | "left" | "up";
 
@@ -22,8 +23,34 @@ export type DslEdge = {
   props: DslProps;
 };
 
+export const LEGEND_POSITIONS = [
+  "top-left",
+  "top-right",
+  "bottom-left",
+  "bottom-right",
+  "top",
+  "bottom",
+  "left",
+  "right",
+] as const;
+export type LegendPosition = (typeof LEGEND_POSITIONS)[number];
+
+export type LegendShape = "rectangle" | "oval" | "diamond";
+
+// A sample next to its label; it is not tied to any element.
+export type LegendItem = {
+  label: string;
+  color?: string;
+  icon?: string;
+  shape?: LegendShape;
+  connection?: ConnectionStyle;
+};
+
+export type DslLegend = { position: LegendPosition; items: LegendItem[] };
+
 export type DslDiagram = {
   title?: string;
+  legend?: DslLegend;
   direction: Direction;
   nodes: DslNode[];
   edges: DslEdge[];

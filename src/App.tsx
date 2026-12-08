@@ -17,7 +17,7 @@ const CodePanel = lazy(() =>
 function FlowEditor() {
   const { history, undo, redo, clearDiagram, mode } = useDiagramStore();
   const { downloadImage } = useImageExport();
-  const { errors, resetLayout } = useCodeSync();
+  const { errors, resetLayout, title, legend } = useCodeSync();
   const codeMode = mode === "code";
 
   const clipboard = useClipboard();
@@ -63,7 +63,10 @@ function FlowEditor() {
             <CodePanel errors={errors} />
           </Suspense>
         )}
-        <DiagramCanvas codeMode={codeMode} />
+        <DiagramCanvas
+          codeMode={codeMode}
+          annotations={codeMode ? { title, legend } : undefined}
+        />
       </div>
     </div>
   );
