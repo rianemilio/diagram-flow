@@ -14,6 +14,7 @@ import { InlineLabel } from "../nodes/InlineLabel";
 import { useIsCodeMode } from "../../hooks/useIsCodeMode";
 import { useIsRough } from "../../hooks/useIsRough";
 import { roughPath, seedOf } from "../../utils/rough";
+import { EDGE_LABEL_ATTR } from "../../utils/exportSelection";
 
 type PathParams = Parameters<typeof getSmoothStepPath>[0];
 
@@ -68,6 +69,7 @@ export const DiagramEdge = memo((props: EdgeProps<AppEdge>) => {
       {showLabel && (
         <EdgeLabelRenderer>
           <div
+            {...{ [EDGE_LABEL_ATTR]: id }}
             className="nodrag nopan absolute pointer-events-auto px-1.5 py-0.5 rounded bg-panel border border-line-strong text-[11px] text-fg"
             style={{
               transform: `translate(-50%, -50%) translate(${labelX}px, ${labelY}px)`,
