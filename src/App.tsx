@@ -2,6 +2,8 @@ import { useMemo, useState } from "react";
 import {
   ReactFlow,
   Background,
+  Controls,
+  MiniMap,
   useReactFlow,
   ReactFlowProvider,
 } from "@xyflow/react";
@@ -10,6 +12,7 @@ import { useImageExport } from "./hooks/useImageExport";
 import { useCanvasDrop } from "./hooks/useCanvasDrop";
 import { useKeyboardShortcuts } from "./hooks/useKeyboardShortcuts";
 import { useClipboard } from "./hooks/useClipboard";
+import type { AppNode } from "./types/diagram";
 import { ZoneNode } from "./components/nodes/ZoneNode";
 import { ServiceNode } from "./components/nodes/ServiceNode";
 import { Sidebar } from "./components/sidebar/Sidebar";
@@ -100,10 +103,20 @@ function FlowEditor() {
               setMenu({ x: e.clientX, y: e.clientY, type: "node", id: n.id });
             }}
             fitView
+            fitViewOptions={{ maxZoom: 1, padding: 0.2 }}
+            snapToGrid
+            snapGrid={[10, 10]}
             colorMode="dark"
             proOptions={{ hideAttribution: true }}
           >
             <Background color="#222" gap={20} />
+            <Controls showInteractive={false} />
+            <MiniMap<AppNode>
+              pannable
+              zoomable
+              nodeColor={(n) => (n.type === "zone" ? n.data.color : "#666")}
+              nodeStrokeWidth={0}
+            />
           </ReactFlow>
 
           {menu && (
