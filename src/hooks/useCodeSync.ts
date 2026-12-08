@@ -2,7 +2,12 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useDiagramStore } from "./useDiagramStore";
 import { parse } from "../dsl/parser";
 import { layoutDiagram } from "../dsl/layout";
-import { keepPlacement, structureKey } from "../dsl/structure";
+import {
+  keepPlacement,
+  keepUserPlacement,
+  memoOf,
+  structureKey,
+} from "../dsl/structure";
 
 // Wait for a pause in typing before laying the diagram out again.
 const DEBOUNCE_MS = 300;
@@ -30,15 +35,17 @@ export function useCodeSync() {
       // A newer edit started while ELK was busy: its result wins.
       if (run !== latestRun.current) return;
 
-      const { nodes, edges } = useDiagramStore.getState();
+      const { nodes, edges, layoutMemo } = useDiagramStore.getState();
+      const current = { nodes, edges };
       const forced = lastResets.current !== resets;
       lastResets.current = resets;
-      const same =
-        !forced && structureKey({ nodes, edges }) === structureKey(next);
-      replaceFromCode(
-        same ? keepPlacement({ nodes, edges }, next) : next,
-        !same,
-      );
+      const same = !forced && structureKey(current) === structureKey(next);
+      const placed = same
+        ? keepPlacement(current, next)
+        : forced
+          ? next
+          : keepUserPlacement(current, layoutMemo, next);
+      replaceFromCode(placed, !same, memoOf(next));
     }, DEBOUNCE_MS);
     return () => clearTimeout(timer);
   }, [mode, parsed, resets, replaceFromCode]);

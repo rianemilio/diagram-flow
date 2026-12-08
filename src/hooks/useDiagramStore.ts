@@ -16,6 +16,7 @@ import { sortParentsFirst } from "../utils/nodeOrder";
 import * as hist from "../utils/history";
 import { withEdgeData } from "../utils/edgeStyle";
 import { toDsl } from "../dsl/serializer";
+import type { LayoutMemo } from "../dsl/structure";
 
 type Snapshot = { nodes: AppNode[]; edges: AppEdge[] };
 
@@ -39,7 +40,13 @@ type DiagramState = {
   switchMode: (mode: EditorMode) => void;
   // Applies a diagram generated from code; a new structure makes the
   // canvas undo history meaningless, so it is dropped.
-  replaceFromCode: (graph: Snapshot, resetHistory: boolean) => void;
+  replaceFromCode: (
+    graph: Snapshot,
+    resetHistory: boolean,
+    layoutMemo: LayoutMemo,
+  ) => void;
+  // The last automatic layout, to tell user placement apart from it.
+  layoutMemo: LayoutMemo;
   history: hist.History<Snapshot>;
   // Call right before a user action so it can be undone as one step.
   takeSnapshot: () => void;
@@ -105,6 +112,7 @@ export const useDiagramStore = create<DiagramState>()(
           return set({
             mode,
             source: nodes.length ? toDsl(nodes, edges) : source,
+            layoutMemo: {},
           });
         // Code mode grows groups around dragged nodes; freeform re-parents.
         set({
@@ -112,8 +120,13 @@ export const useDiagramStore = create<DiagramState>()(
           nodes: nodes.map((n) => ({ ...n, expandParent: undefined })),
         });
       },
-      replaceFromCode: (graph, resetHistory) =>
-        set(resetHistory ? { ...graph, history: hist.emptyHistory() } : graph),
+      layoutMemo: {},
+      replaceFromCode: (graph, resetHistory, layoutMemo) =>
+        set({
+          ...graph,
+          layoutMemo,
+          ...(resetHistory && { history: hist.emptyHistory() }),
+        }),
 
       history: hist.emptyHistory(),
       takeSnapshot: () => {
@@ -135,11 +148,12 @@ export const useDiagramStore = create<DiagramState>()(
       // Only the diagram is saved; undo history starts fresh on reload.
       name: "diagram-flow:diagram",
       version: 2,
-      partialize: ({ nodes, edges, mode, source }) => ({
+      partialize: ({ nodes, edges, mode, source, layoutMemo }) => ({
         nodes,
         edges,
         mode,
         source,
+        layoutMemo,
       }),
       // v1 edges were plain React Flow edges without style data.
       migrate: (persisted, version) => {
