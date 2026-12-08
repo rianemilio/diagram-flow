@@ -7,6 +7,8 @@ import { InlineLabel } from "./InlineLabel";
 import { NodeHandles } from "./NodeHandles";
 import { PALETTE } from "../../utils/palette";
 import { zoneColors } from "../../utils/zoneColors";
+import { RoughBox } from "./RoughBox";
+import { useIsRough } from "../../hooks/useIsRough";
 import { useIsCodeMode } from "../../hooks/useIsCodeMode";
 
 export const ZoneNode = memo(
@@ -16,6 +18,7 @@ export const ZoneNode = memo(
     const codeMode = useIsCodeMode();
     const colorMode = useDiagramStore((s) => s.style.colorMode);
     const colors = zoneColors(data.color, colorMode);
+    const rough = useIsRough();
 
     return (
       <>
@@ -28,11 +31,13 @@ export const ZoneNode = memo(
           handleClassName="h-3 w-3 bg-blue-500 border-2 border-white rounded"
         />
 
-        <div className="group w-full h-full">
+        <div className="group w-full h-full relative">
+          {/* Outside the clipped box, so the sketchy strokes are not cut off. */}
+          {rough && <RoughBox id={id} color={data.color} />}
           <div
             className="w-full h-full rounded-lg relative overflow-hidden"
             style={{
-              border: `1.5px solid ${data.color}`,
+              border: `1.5px solid ${rough ? "transparent" : data.color}`,
               backgroundColor: colors.fill,
             }}
           >

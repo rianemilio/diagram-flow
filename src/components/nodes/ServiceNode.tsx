@@ -5,6 +5,8 @@ import { useUpdateNodeData } from "../../hooks/useUpdateNodeData";
 import { InlineLabel } from "./InlineLabel";
 import { NodeHandles } from "./NodeHandles";
 import { ServiceIcon } from "./ServiceIcon";
+import { RoughBox } from "./RoughBox";
+import { useIsRough } from "../../hooks/useIsRough";
 import { isKnownIcon } from "../../utils/iconRegistry";
 import { useIsCodeMode } from "../../hooks/useIsCodeMode";
 
@@ -12,6 +14,10 @@ export const ServiceNode = memo(
   ({ id, data, isConnectable }: NodeProps<ServiceNodeType>) => {
     const update = useUpdateNodeData<ServiceNodeData>(id);
     const codeMode = useIsCodeMode();
+    const rough = useIsRough();
+    // A hand-drawn outline replaces the border when the style is rough.
+    const surface = `rounded-md bg-card border node-surface shadow-lg transition-all ${rough ? "border-transparent" : "border-line-strong"}`;
+    const outline = rough && <RoughBox id={id} color="var(--color-fg-muted)" />;
     const label = (
       <InlineLabel
         value={data.label}
@@ -26,7 +32,10 @@ export const ServiceNode = memo(
     // name in diagram code.
     if (!isKnownIcon(data.icon))
       return (
-        <div className="relative px-4 py-2.5 rounded-md bg-card border border-line-strong node-surface shadow-lg group hover:border-blue-500 transition-all">
+        <div
+          className={`relative px-4 py-2.5 group hover:border-blue-500 ${surface}`}
+        >
+          {outline}
           {label}
           <NodeHandles connectable={isConnectable} />
         </div>
@@ -34,7 +43,10 @@ export const ServiceNode = memo(
 
     return (
       <div className="relative flex flex-col items-center justify-center gap-2 group">
-        <div className="p-2 rounded-md bg-card border border-line-strong node-surface shadow-lg group-hover:border-blue-500 transition-all cursor-pointer flex items-center justify-center w-12 h-12">
+        <div
+          className={`relative p-2 group-hover:border-blue-500 cursor-pointer flex items-center justify-center w-12 h-12 ${surface}`}
+        >
+          {outline}
           <ServiceIcon icon={data.icon} label={data.label} />
         </div>
         {label}

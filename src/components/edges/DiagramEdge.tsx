@@ -1,4 +1,4 @@
-import { memo, useState } from "react";
+import { memo, useMemo, useState } from "react";
 import {
   BaseEdge,
   EdgeLabelRenderer,
@@ -12,6 +12,8 @@ import { DEFAULT_EDGE_COLOR } from "../../utils/edgeStyle";
 import { useUpdateEdgeData } from "../../hooks/useUpdateEdgeData";
 import { InlineLabel } from "../nodes/InlineLabel";
 import { useIsCodeMode } from "../../hooks/useIsCodeMode";
+import { useIsRough } from "../../hooks/useIsRough";
+import { roughPath, seedOf } from "../../utils/rough";
 
 type PathParams = Parameters<typeof getSmoothStepPath>[0];
 
@@ -36,7 +38,12 @@ export const DiagramEdge = memo((props: EdgeProps<AppEdge>) => {
   const codeMode = useIsCodeMode();
   const [addingLabel, setAddingLabel] = useState(false);
 
-  const [path, labelX, labelY] = PATHS[data?.path ?? "elbow"](props);
+  const rough = useIsRough();
+  const [smooth, labelX, labelY] = PATHS[data?.path ?? "elbow"](props);
+  const path = useMemo(
+    () => (rough ? roughPath(smooth, seedOf(id)) : smooth),
+    [rough, smooth, id],
+  );
   const color = data?.color ?? DEFAULT_EDGE_COLOR;
   const label = data?.label ?? "";
   const showLabel = label !== "" || addingLabel;
