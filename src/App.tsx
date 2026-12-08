@@ -9,6 +9,7 @@ import { useDiagramStore } from "./hooks/useDiagramStore";
 import { useImageExport } from "./hooks/useImageExport";
 import { useCanvasDrop } from "./hooks/useCanvasDrop";
 import { useKeyboardShortcuts } from "./hooks/useKeyboardShortcuts";
+import { useClipboard } from "./hooks/useClipboard";
 import { ZoneNode } from "./components/nodes/ZoneNode";
 import { ServiceNode } from "./components/nodes/ServiceNode";
 import { Sidebar } from "./components/sidebar/Sidebar";
@@ -38,9 +39,18 @@ function FlowEditor() {
   const { onDrop, onNodeDragStop } = useCanvasDrop();
   const [menu, setMenu] = useState<ContextMenuState | null>(null);
 
+  const clipboard = useClipboard();
   const shortcuts = useMemo(
-    () => ({ "mod+z": undo, "mod+shift+z": redo, "mod+y": redo }),
-    [undo, redo],
+    () => ({
+      "mod+z": undo,
+      "mod+shift+z": redo,
+      "mod+y": redo,
+      "mod+c": clipboard.copy,
+      "mod+v": clipboard.paste,
+      "mod+d": clipboard.duplicate,
+      "mod+a": clipboard.selectAll,
+    }),
+    [undo, redo, clipboard],
   );
   useKeyboardShortcuts(shortcuts);
 
