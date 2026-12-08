@@ -165,10 +165,21 @@ describe("parse: diagram statements", () => {
     ]);
   });
 
-  it("ignores style statements it does not support yet", () => {
-    const { diagram, errors } = parse("colorMode bold\ntypeface clean");
+  it("reads the diagram style, defaulting what is not set", () => {
+    const { diagram, errors } = parse("colorMode bold\ntypeface rough");
     expect(errors).toEqual([]);
     expect(diagram.nodes).toEqual([]);
+    expect(diagram.style).toEqual({
+      colorMode: "bold",
+      styleMode: "shadow",
+      typeface: "rough",
+    });
+  });
+
+  it("reports unsupported style values", () => {
+    expect(parse("styleMode watercolor").errors).toEqual([
+      { line: 1, message: 'Unknown styleMode "watercolor": use shadow, plain' },
+    ]);
   });
 });
 

@@ -1,6 +1,7 @@
 import { FaCode, FaPen, FaSyncAlt } from "react-icons/fa";
 import { useDiagramStore } from "../../hooks/useDiagramStore";
 import type { EditorMode } from "../../types/diagram";
+import { TypefaceSelect } from "./TypefaceSelect";
 
 const MODES: {
   value: EditorMode;
@@ -44,7 +45,7 @@ export const ModeSwitch = ({
           </button>
         ))}
       </div>
-      {mode === "code" && (
+      {mode === "code" ? (
         <button
           onClick={onResetLayout}
           title="Descartar posições ajustadas à mão e refazer o layout automático"
@@ -52,6 +53,8 @@ export const ModeSwitch = ({
         >
           <FaSyncAlt size={10} /> Reset layout
         </button>
+      ) : (
+        <TypefaceSelect />
       )}
     </div>
   );

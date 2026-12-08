@@ -36,3 +36,13 @@ export type AppEdge = Edge<DiagramEdgeData, "diagram">;
 // Freeform: the canvas is the source of truth. Code: the diagram code is,
 // and the canvas only adds placement on top of the automatic layout.
 export type EditorMode = "freeform" | "code";
+
+// Eraser's diagram-wide styling statements.
+export type ColorMode = "pastel" | "bold" | "outline";
+export type StyleMode = "shadow" | "plain";
+export type Typeface = "clean" | "mono" | "rough";
+export type DiagramStyle = {
+  colorMode: ColorMode;
+  styleMode: StyleMode;
+  typeface: Typeface;
+};

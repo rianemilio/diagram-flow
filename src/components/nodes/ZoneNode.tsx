@@ -6,6 +6,7 @@ import { useUpdateNodeData } from "../../hooks/useUpdateNodeData";
 import { InlineLabel } from "./InlineLabel";
 import { NodeHandles } from "./NodeHandles";
 import { PALETTE } from "../../utils/palette";
+import { zoneColors } from "../../utils/zoneColors";
 import { useIsCodeMode } from "../../hooks/useIsCodeMode";
 
 export const ZoneNode = memo(
@@ -13,6 +14,8 @@ export const ZoneNode = memo(
     const takeSnapshot = useDiagramStore((s) => s.takeSnapshot);
     const update = useUpdateNodeData<ZoneNodeData>(id);
     const codeMode = useIsCodeMode();
+    const colorMode = useDiagramStore((s) => s.style.colorMode);
+    const colors = zoneColors(data.color, colorMode);
 
     return (
       <>
@@ -30,14 +33,14 @@ export const ZoneNode = memo(
             className="w-full h-full rounded-lg relative overflow-hidden"
             style={{
               border: `1.5px solid ${data.color}`,
-              backgroundColor: `${data.color}15`,
+              backgroundColor: colors.fill,
             }}
           >
             <div
               className="absolute top-0 left-0 px-3 py-1 rounded-br-lg text-xs font-semibold flex items-center gap-3"
               style={{
-                backgroundColor: "var(--color-panel)",
-                color: "var(--color-fg)",
+                backgroundColor: colors.tabBackground,
+                color: colors.tabText,
                 borderRight: `1px solid ${data.color}`,
                 borderBottom: `1px solid ${data.color}`,
               }}
@@ -46,7 +49,7 @@ export const ZoneNode = memo(
                 value={data.label}
                 onCommit={(label) => update({ label })}
                 editable={!codeMode}
-                inputClassName="text-fg"
+                inputClassName="text-inherit"
               />
 
               {selected && !codeMode && (

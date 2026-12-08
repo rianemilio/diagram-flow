@@ -45,6 +45,18 @@
   --color-selection: #1e3a5f;
 }
 
+/* Diagram style statements (typeface, styleMode), set as data attributes
+   on the canvas so every node, label, title and legend follows them. */
+[data-typeface="mono"] .react-flow {
+  font-family: var(--font-mono);
+}
+[data-typeface="rough"] .react-flow {
+  font-family: "Kalam", cursive;
+}
+[data-style-mode="plain"] .react-flow .node-surface {
+  box-shadow: none;
+}
+
 body {
   margin: 0;
   padding: 0;

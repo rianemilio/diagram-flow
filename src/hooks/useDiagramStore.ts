@@ -11,12 +11,18 @@ import {
   type OnEdgesChange,
   type OnConnect,
 } from "@xyflow/react";
-import type { AppNode, AppEdge, EditorMode } from "../types/diagram";
+import type {
+  AppNode,
+  AppEdge,
+  DiagramStyle,
+  EditorMode,
+} from "../types/diagram";
 import { sortParentsFirst } from "../utils/nodeOrder";
 import * as hist from "../utils/history";
 import { withEdgeData } from "../utils/edgeStyle";
 import { toDsl } from "../dsl/serializer";
 import type { LayoutMemo } from "../dsl/structure";
+import { DEFAULT_STYLE } from "../dsl/style";
 
 type Snapshot = { nodes: AppNode[]; edges: AppEdge[] };
 
@@ -47,6 +53,9 @@ type DiagramState = {
   ) => void;
   // The last automatic layout, to tell user placement apart from it.
   layoutMemo: LayoutMemo;
+  // In code mode it follows the code's style statements.
+  style: DiagramStyle;
+  setStyle: (style: DiagramStyle) => void;
   history: hist.History<Snapshot>;
   // Call right before a user action so it can be undone as one step.
   takeSnapshot: () => void;
@@ -107,11 +116,11 @@ export const useDiagramStore = create<DiagramState>()(
       source: "",
       setSource: (source) => set({ source }),
       switchMode: (mode) => {
-        const { nodes, edges, source } = get();
+        const { nodes, edges, source, style } = get();
         if (mode === "code")
           return set({
             mode,
-            source: nodes.length ? toDsl(nodes, edges) : source,
+            source: nodes.length ? toDsl(nodes, edges, style) : source,
             layoutMemo: {},
           });
         // Code mode grows groups around dragged nodes; freeform re-parents.
@@ -121,6 +130,8 @@ export const useDiagramStore = create<DiagramState>()(
         });
       },
       layoutMemo: {},
+      style: DEFAULT_STYLE,
+      setStyle: (style) => set({ style }),
       replaceFromCode: (graph, resetHistory, layoutMemo) =>
         set({
           ...graph,
@@ -148,12 +159,13 @@ export const useDiagramStore = create<DiagramState>()(
       // Only the diagram is saved; undo history starts fresh on reload.
       name: "diagram-flow:diagram",
       version: 2,
-      partialize: ({ nodes, edges, mode, source, layoutMemo }) => ({
+      partialize: ({ nodes, edges, mode, source, layoutMemo, style }) => ({
         nodes,
         edges,
         mode,
         source,
         layoutMemo,
+        style,
       }),
       // v1 edges were plain React Flow edges without style data.
       migrate: (persisted, version) => {

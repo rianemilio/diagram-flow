@@ -17,10 +17,17 @@ export function useCodeSync() {
   const mode = useDiagramStore((s) => s.mode);
   const source = useDiagramStore((s) => s.source);
   const replaceFromCode = useDiagramStore((s) => s.replaceFromCode);
+  const setStyle = useDiagramStore((s) => s.setStyle);
   const parsed = useMemo(() => parse(source), [source]);
   const [resets, setResets] = useState(0);
   const lastResets = useRef(resets);
   const latestRun = useRef(0);
+
+  // Style needs no layout, so it applies at once.
+  const { style } = parsed.diagram;
+  useEffect(() => {
+    if (mode === "code") setStyle(style);
+  }, [mode, style, setStyle]);
 
   useEffect(() => {
     if (mode !== "code") return;

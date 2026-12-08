@@ -1,4 +1,4 @@
-import type { ArrowDirection } from "../types/diagram";
+import type { ArrowDirection, DiagramStyle } from "../types/diagram";
 import type { ConnectionStyle } from "./arrows";
 
 export type Direction = "right" | "down" | "left" | "up";
@@ -51,6 +51,7 @@ export type DslLegend = { position: LegendPosition; items: LegendItem[] };
 export type DslDiagram = {
   title?: string;
   legend?: DslLegend;
+  style: DiagramStyle;
   direction: Direction;
   nodes: DslNode[];
   edges: DslEdge[];

@@ -45,6 +45,7 @@ export function DiagramCanvas({ codeMode, annotations }: Props) {
   const { onDrop, onNodeDragStop } = useCanvasDrop();
   const [menu, setMenu] = useState<ContextMenuState | null>(null);
   const theme = useTheme((s) => s.theme);
+  const style = useDiagramStore((s) => s.style);
 
   // Any click, anywhere on the page, closes the context menu.
   useEffect(() => {
@@ -57,6 +58,8 @@ export function DiagramCanvas({ codeMode, annotations }: Props) {
   return (
     <div
       className="flex-grow h-full relative"
+      data-typeface={style.typeface}
+      data-style-mode={style.styleMode}
       onContextMenu={(e) => {
         e.preventDefault();
         setMenu({ x: e.clientX, y: e.clientY, type: "pane" });

@@ -1,7 +1,13 @@
-import type { AppEdge, AppNode, DiagramEdgeData } from "../types/diagram";
+import type {
+  AppEdge,
+  AppNode,
+  DiagramEdgeData,
+  DiagramStyle,
+} from "../types/diagram";
 import { DEFAULT_EDGE_DATA } from "../utils/edgeStyle";
 import { colorToName } from "./colors";
 import { iconToCode } from "../utils/genericIcons";
+import { DEFAULT_STYLE, styleLines } from "./style";
 
 const OPERATORS: Record<string, string> = {
   "forward:false": ">",
@@ -61,9 +67,14 @@ function edgeLine(edge: AppEdge, names: Map<string, string>) {
   return `${ends}: ${`${label}${props}`.trim()}`;
 }
 
-export function toDsl(nodes: AppNode[], edges: AppEdge[]): string {
+export function toDsl(
+  nodes: AppNode[],
+  edges: AppEdge[],
+  style: DiagramStyle = DEFAULT_STYLE,
+): string {
   const names = uniqueNames(nodes);
-  const lines: string[] = [];
+  const lines: string[] = styleLines(style);
+  if (lines.length > 0) lines.push("");
 
   const write = (node: AppNode, depth: number) => {
     const name = names.get(node.id)!;

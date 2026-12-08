@@ -16,6 +16,7 @@ import {
 import { parseNameAndProps, splitTrailingProps, unquote } from "./props";
 import { ARROWS } from "./arrows";
 import { parseLegendItem, parseLegendStart } from "./legend";
+import { DEFAULT_STYLE, applyStyle, isStyleKeyword } from "./style";
 
 // Eraser's diagram-level statements; the ones not supported yet are ignored.
 const KEYWORDS = new Set([
@@ -40,6 +41,7 @@ export function parse(source: string): ParseResult {
   let title: string | undefined;
   let direction: Direction = "right";
   let connectorStyle: string | undefined;
+  const style = { ...DEFAULT_STYLE };
   let legend: DslLegend | undefined;
   // Line of the legend block being read, if one is open.
   let legendLine: number | undefined;
@@ -76,6 +78,10 @@ export function parse(source: string): ParseResult {
   };
 
   const directive = (keyword: string, value: string) => {
+    if (isStyleKeyword(keyword)) {
+      const error = applyStyle(style, keyword, value);
+      if (error) fail(error);
+    }
     if (keyword === "title") title = unquote(value);
     if (keyword === "direction") {
       if (DIRECTIONS.has(value as Direction)) direction = value as Direction;
@@ -196,7 +202,14 @@ export function parse(source: string): ParseResult {
     errors.push({ line: legendLine, message: "The legend is never closed" });
 
   return {
-    diagram: { title, legend, direction, nodes: [...nodes.values()], edges },
+    diagram: {
+      title,
+      legend,
+      style,
+      direction,
+      nodes: [...nodes.values()],
+      edges,
+    },
     errors,
   };
 }
