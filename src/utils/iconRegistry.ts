@@ -1,4 +1,5 @@
 import { awsIconName, gcpIconName, type IconName } from "./iconNaming";
+import { genericIconById } from "./genericIcons";
 
 const awsModules = import.meta.glob<string>(
   "../assets/aws/Architecture-Service-Icons/**/*_64.svg",
@@ -39,3 +40,6 @@ for (const [path, url] of Object.entries(gcpModules)) {
 export const iconRegistry = registry;
 export const getIconList = () =>
   Object.values(registry).sort((a, b) => a.label.localeCompare(b.label));
+
+export const isKnownIcon = (icon: string) =>
+  Boolean(registry[icon] || genericIconById[icon]);
