@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { awsIconName, gcpIconName } from "./iconNaming";
+import { awsIconName, azureIconName, gcpIconName } from "./iconNaming";
 
 describe("awsIconName", () => {
   it.each([
@@ -35,5 +35,18 @@ describe("awsIconName", () => {
 describe("gcpIconName", () => {
   it("uses the product folder name", () => {
     expect(gcpIconName("Cloud Run")).toEqual({ label: "Cloud Run", slug: "gcp-cloud-run" });
+  });
+});
+
+describe("azureIconName", () => {
+  it("drops the file number and a leading Azure from the slug", () => {
+    expect(azureIconName("10021-icon-service-Virtual-Machine.svg")).toEqual({
+      label: "Virtual Machine",
+      slug: "azure-virtual-machine",
+    });
+    expect(azureIconName("10370-icon-service-Azure-Spring-Apps.svg")).toEqual({
+      label: "Azure Spring Apps",
+      slug: "azure-spring-apps",
+    });
   });
 });

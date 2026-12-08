@@ -25,7 +25,7 @@ export const toKebab = (text: string) =>
 // "Amazon API Gateway" -> "API Gateway", for places that already show the
 // provider, like the sidebar's AWS tab.
 export const withoutVendorPrefix = (label: string) =>
-  label.replace(/^(Amazon|AWS) /, "");
+  label.replace(/^(Amazon|AWS|Azure) /, "");
 
 // "Arch_Amazon-Simple-Storage-Service_64.svg" -> Amazon S3 / aws-s3
 export function awsIconName(filename: string): IconName {
@@ -39,6 +39,16 @@ export function awsIconName(filename: string): IconName {
     words,
   );
   return { label, slug: `aws-${toKebab(withoutVendorPrefix(label))}` };
+}
+
+// "10021-icon-service-Virtual-Machine.svg" -> Virtual Machine / azure-virtual-machine
+export function azureIconName(filename: string): IconName {
+  const label = filename
+    .replace(/^\d+-icon-service-/, "")
+    .replace(/\.svg$/, "")
+    .replace(/[-_]+/g, " ")
+    .trim();
+  return { label, slug: `azure-${toKebab(withoutVendorPrefix(label))}` };
 }
 
 // GCP icons live in one folder per product, named after it: "Cloud Run".

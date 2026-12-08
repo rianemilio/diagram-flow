@@ -1,4 +1,9 @@
-import { awsIconName, gcpIconName, type IconName } from "./iconNaming";
+import {
+  awsIconName,
+  azureIconName,
+  gcpIconName,
+  type IconName,
+} from "./iconNaming";
 import { genericIconById } from "./genericIcons";
 
 const awsModules = import.meta.glob<string>(
@@ -10,10 +15,15 @@ const gcpModules = import.meta.glob<string>("../assets/gcp/*/SVG/*.svg", {
   query: "?url",
   import: "default",
 });
+const azureModules = import.meta.glob<string>("../assets/azure/*/*.svg", {
+  eager: true,
+  query: "?url",
+  import: "default",
+});
 
 export type CloudIcon = IconName & {
   id: string;
-  provider: "AWS" | "GCP";
+  provider: "AWS" | "GCP" | "Azure";
   category: string;
   url: string;
 };
@@ -35,6 +45,14 @@ for (const [path, url] of Object.entries(awsModules)) {
 for (const [path, url] of Object.entries(gcpModules)) {
   const productFolder = path.split("/").at(-3) ?? "";
   register({ ...gcpIconName(productFolder), provider: "GCP", category: "Geral", url });
+}
+
+for (const [path, url] of Object.entries(azureModules)) {
+  const [folder, filename] = path.split("/").slice(-2);
+  const category = folder
+    .replace(/-/g, " ")
+    .replace(/^\w/, (c) => c.toUpperCase());
+  register({ ...azureIconName(filename), provider: "Azure", category, url });
 }
 
 export const iconRegistry = registry;

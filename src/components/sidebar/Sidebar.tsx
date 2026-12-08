@@ -14,7 +14,16 @@ import { useIsCodeMode } from "../../hooks/useIsCodeMode";
 import { appendNode } from "../../dsl/insert";
 import type { DragPayload } from "../../types/diagram";
 
-type Tab = "AWS" | "GCP" | "Geral";
+type Tab = "Geral" | "AWS" | "Azure" | "GCP";
+
+// Each provider's tab is highlighted in its brand color.
+const TABS: { id: Tab; activeClass: string }[] = [
+  { id: "Geral", activeClass: "text-white" },
+  { id: "AWS", activeClass: "text-[#FF9900]" },
+  { id: "Azure", activeClass: "text-[#0089D6]" },
+  { id: "GCP", activeClass: "text-[#4285F4]" },
+];
+
 type PaletteIcon = CloudIcon | GenericIcon;
 
 const ALL_ICONS = getIconList();
@@ -110,24 +119,15 @@ export const Sidebar = () => {
           <hr className="border-gray-800" />
 
           <div className="flex bg-[#121212] p-1 rounded-md border border-gray-800">
-            <button
-              onClick={() => selectTab("Geral")}
-              className={`flex-1 py-1.5 text-xs font-bold rounded ${activeTab === "Geral" ? "bg-[#252525] text-white" : "text-gray-500 hover:text-gray-300"}`}
-            >
-              Geral
-            </button>
-            <button
-              onClick={() => selectTab("AWS")}
-              className={`flex-1 py-1.5 text-xs font-bold rounded ${activeTab === "AWS" ? "bg-[#252525] text-[#FF9900]" : "text-gray-500 hover:text-gray-300"}`}
-            >
-              AWS
-            </button>
-            <button
-              onClick={() => selectTab("GCP")}
-              className={`flex-1 py-1.5 text-xs font-bold rounded ${activeTab === "GCP" ? "bg-[#252525] text-[#4285F4]" : "text-gray-500 hover:text-gray-300"}`}
-            >
-              GCP
-            </button>
+            {TABS.map(({ id, activeClass }) => (
+              <button
+                key={id}
+                onClick={() => selectTab(id)}
+                className={`flex-1 py-1.5 text-xs font-bold rounded ${activeTab === id ? `bg-[#252525] ${activeClass}` : "text-gray-500 hover:text-gray-300"}`}
+              >
+                {id}
+              </button>
+            ))}
           </div>
           <div className="flex flex-col gap-2">
             <div className="relative">
@@ -180,7 +180,7 @@ export const Sidebar = () => {
                       <img
                         src={icon.url}
                         alt={icon.id}
-                        className="max-w-[32px] max-h-[32px] object-contain group-hover:scale-110 transition-transform"
+                        className="w-8 h-8 object-contain group-hover:scale-110 transition-transform"
                       />
                     ) : (
                       <icon.Icon
