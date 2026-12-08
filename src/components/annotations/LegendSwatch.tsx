@@ -1,7 +1,8 @@
 import type { ConnectionStyle } from "../../dsl/arrows";
 import type { LegendItem, LegendShape } from "../../dsl/types";
 import { colorToHex } from "../../dsl/colors";
-import { DEFAULT_EDGE_COLOR } from "../../utils/edgeStyle";
+import { DEFAULT_EDGE_COLORS } from "../../utils/edgeStyle";
+import { useTheme } from "../../hooks/useTheme";
 import { iconFromCode } from "../../utils/genericIcons";
 import { ServiceIcon } from "../nodes/ServiceIcon";
 
@@ -43,12 +44,14 @@ function ConnectionSample({
 
 // The sample drawn next to a legend label.
 export function LegendSwatch({ item }: { item: LegendItem }) {
+  const theme = useTheme((s) => s.theme);
   const color = item.color ? colorToHex(item.color) : undefined;
+  const fallback = DEFAULT_EDGE_COLORS[theme];
   if (item.connection)
     return (
       <ConnectionSample
         style={item.connection}
-        color={color ?? DEFAULT_EDGE_COLOR}
+        color={color ?? fallback}
       />
     );
   if (item.icon)
@@ -61,7 +64,7 @@ export function LegendSwatch({ item }: { item: LegendItem }) {
     return (
       <span
         className={`border-2 ${SHAPE_CLASS[item.shape]}`}
-        style={{ borderColor: color ?? DEFAULT_EDGE_COLOR }}
+        style={{ borderColor: color ?? fallback }}
       />
     );
   return (

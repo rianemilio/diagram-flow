@@ -1,7 +1,14 @@
 import { MarkerType, type Edge, type EdgeMarker } from "@xyflow/react";
 import type { AppEdge, DiagramEdgeData } from "../types/diagram";
+import type { Theme } from "../hooks/useTheme";
 
-export const DEFAULT_EDGE_COLOR = "#9ca3af";
+// Connections without a color of their own follow the theme. A real hex,
+// not a CSS variable: image export copies edge SVGs as they are, where
+// variables no longer resolve.
+export const DEFAULT_EDGE_COLORS: Record<Theme, string> = {
+  light: "#6b7280",
+  dark: "#9ca3af",
+};
 
 export const DEFAULT_EDGE_DATA: DiagramEdgeData = {
   arrow: "forward",
@@ -13,9 +20,12 @@ export const DEFAULT_EDGE_DATA: DiagramEdgeData = {
 // visible and clickable instead of sitting under the zone's fill.
 const EDGE_Z_INDEX = 1000;
 
-const marker = (color: string): EdgeMarker => ({
+// Without a color, React Flow paints the arrowhead with the canvas's
+// defaultMarkerColor, so default arrows follow the theme too. The key must
+// be absent, not undefined, or it would override that default.
+const marker = (color?: string): EdgeMarker => ({
   type: MarkerType.ArrowClosed,
-  color,
+  ...(color && { color }),
   width: 18,
   height: 18,
 });
@@ -31,7 +41,7 @@ export function withEdgeData(
     ...(edge.data as Partial<DiagramEdgeData> | undefined),
     ...patch,
   };
-  const head = marker(data.color ?? DEFAULT_EDGE_COLOR);
+  const head = marker(data.color);
   const { arrow } = data;
   return {
     ...edge,

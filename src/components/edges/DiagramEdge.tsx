@@ -8,7 +8,8 @@ import {
   type EdgeProps,
 } from "@xyflow/react";
 import type { AppEdge, EdgePath } from "../../types/diagram";
-import { DEFAULT_EDGE_COLOR } from "../../utils/edgeStyle";
+import { DEFAULT_EDGE_COLORS } from "../../utils/edgeStyle";
+import { useTheme } from "../../hooks/useTheme";
 import { useUpdateEdgeData } from "../../hooks/useUpdateEdgeData";
 import { InlineLabel } from "../nodes/InlineLabel";
 import { useIsCodeMode } from "../../hooks/useIsCodeMode";
@@ -45,7 +46,8 @@ export const DiagramEdge = memo((props: EdgeProps<AppEdge>) => {
     () => (rough ? roughPath(smooth, seedOf(id)) : smooth),
     [rough, smooth, id],
   );
-  const color = data?.color ?? DEFAULT_EDGE_COLOR;
+  const theme = useTheme((s) => s.theme);
+  const color = data?.color ?? DEFAULT_EDGE_COLORS[theme];
   const label = data?.label ?? "";
   const showLabel = label !== "" || addingLabel;
 

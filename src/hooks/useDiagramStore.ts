@@ -158,7 +158,7 @@ export const useDiagramStore = create<DiagramState>()(
     {
       // Only the diagram is saved; undo history starts fresh on reload.
       name: "diagram-flow:diagram",
-      version: 2,
+      version: 3,
       partialize: ({ nodes, edges, mode, source, layoutMemo, style }) => ({
         nodes,
         edges,
@@ -167,10 +167,12 @@ export const useDiagramStore = create<DiagramState>()(
         layoutMemo,
         style,
       }),
-      // v1 edges were plain React Flow edges without style data.
+      // v1 edges were plain React Flow edges without style data; v2 ones
+      // baked the old default color into their arrowheads. Both are fixed
+      // by deriving the markers again.
       migrate: (persisted, version) => {
         const state = persisted as Snapshot;
-        if (version < 2) state.edges = state.edges.map((e) => withEdgeData(e));
+        if (version < 3) state.edges = state.edges.map((e) => withEdgeData(e));
         return state;
       },
     },

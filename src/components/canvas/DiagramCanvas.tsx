@@ -10,6 +10,7 @@ import {
 import { useDiagramStore } from "../../hooks/useDiagramStore";
 import { useExport } from "../../hooks/useExport";
 import { useTheme } from "../../hooks/useTheme";
+import { DEFAULT_EDGE_COLORS } from "../../utils/edgeStyle";
 import { useCanvasDrop } from "../../hooks/useCanvasDrop";
 import type { AppNode } from "../../types/diagram";
 import { ZoneNode } from "../nodes/ZoneNode";
@@ -95,6 +96,7 @@ export function DiagramCanvas({ codeMode, annotations }: Props) {
         snapToGrid
         snapGrid={[10, 10]}
         colorMode={theme}
+        defaultMarkerColor={DEFAULT_EDGE_COLORS[theme]}
         proOptions={{ hideAttribution: true }}
       >
         <Background color="var(--color-grid)" gap={20} />

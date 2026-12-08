@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_EDGE_COLOR, withEdgeData } from "./edgeStyle";
+import { withEdgeData } from "./edgeStyle";
 
 const raw = { id: "e1", source: "a", target: "b" };
 
@@ -13,7 +13,8 @@ describe("withEdgeData", () => {
       path: "elbow",
       dashed: false,
     });
-    expect(edge.markerEnd).toMatchObject({ color: DEFAULT_EDGE_COLOR });
+    // No color of its own, so the arrowhead takes the theme default.
+    expect(edge.markerEnd).not.toHaveProperty("color");
     expect(edge.markerStart).toBeUndefined();
   });
 
@@ -37,5 +38,10 @@ describe("withEdgeData", () => {
       color: "#ff0000",
     });
     expect(edge.markerEnd).toMatchObject({ color: "#ff0000" });
+  });
+
+  it("colors the arrowhead only for colored connections", () => {
+    const edge = withEdgeData(raw, { color: "#E53E3E" });
+    expect(edge.markerEnd).toMatchObject({ color: "#E53E3E" });
   });
 });
