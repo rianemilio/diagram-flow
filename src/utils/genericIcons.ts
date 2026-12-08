@@ -25,7 +25,7 @@ export const GENERIC_ICONS: GenericIcon[] = [
     label: "App Mobile",
     category: "Client",
     Icon: FaMobileAlt,
-    colorClass: "text-gray-300",
+    colorClass: "text-fg-muted",
   },
   {
     id: "FaLaptop",
@@ -33,7 +33,7 @@ export const GENERIC_ICONS: GenericIcon[] = [
     label: "Web App",
     category: "Client",
     Icon: FaLaptop,
-    colorClass: "text-gray-300",
+    colorClass: "text-fg-muted",
   },
   {
     id: "FaUser",
@@ -41,7 +41,7 @@ export const GENERIC_ICONS: GenericIcon[] = [
     label: "Usuário",
     category: "Client",
     Icon: FaUser,
-    colorClass: "text-gray-300",
+    colorClass: "text-fg-muted",
   },
   {
     id: "FaGlobe",
@@ -57,7 +57,7 @@ export const GENERIC_ICONS: GenericIcon[] = [
     label: "Servidor genérico",
     category: "Compute",
     Icon: FaServer,
-    colorClass: "text-gray-300",
+    colorClass: "text-fg-muted",
   },
   {
     id: "FaDatabase",

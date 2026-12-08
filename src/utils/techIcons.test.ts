@@ -1,10 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { TECH_ICONS, visibleColor } from "./techIcons";
+import { TECH_ICONS, isNearBlack } from "./techIcons";
 
-describe("visibleColor", () => {
-  it("keeps brand colors but lightens near-black ones", () => {
-    expect(visibleColor("2496ED")).toBe("#2496ED");
-    expect(visibleColor("181717")).toBe("#E5E7EB");
+describe("isNearBlack", () => {
+  it("flags only logos too dark for the dark canvas", () => {
+    expect(isNearBlack("2496ED")).toBe(false);
+    expect(isNearBlack("181717")).toBe(true);
+  });
+
+  it("gives exactly those logos a dark-theme variant", () => {
+    const github = TECH_ICONS.find((i) => i.slug === "github")!;
+    const docker = TECH_ICONS.find((i) => i.slug === "docker")!;
+    expect(github.darkUrl).toBeDefined();
+    expect(docker.darkUrl).toBeUndefined();
   });
 });
 

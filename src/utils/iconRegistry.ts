@@ -7,6 +7,7 @@ import {
 } from "./iconNaming";
 import { genericIconById } from "./genericIcons";
 import { TECH_ICONS } from "./techIcons";
+import type { Theme } from "../hooks/useTheme";
 
 const awsModules = import.meta.glob<string>(
   "../assets/aws/Architecture-Service-Icons/**/*_64.svg",
@@ -33,6 +34,7 @@ export type CloudIcon = IconName & {
   provider: "AWS" | "GCP" | "Azure" | "Tech";
   category: string;
   url: string;
+  darkUrl?: string;
 };
 
 const registry: Record<string, CloudIcon> = {};
@@ -72,8 +74,7 @@ for (const [path, url] of Object.entries(azureModules)) {
   register({ ...azureIconName(filename), provider: "Azure", category, url });
 }
 
-for (const { slug, label, category, url } of TECH_ICONS)
-  register({ slug, label, category, url, provider: "Tech" });
+for (const icon of TECH_ICONS) register({ ...icon, provider: "Tech" });
 
 export const iconRegistry = registry;
 export const getIconList = () =>
@@ -81,3 +82,6 @@ export const getIconList = () =>
 
 export const isKnownIcon = (icon: string) =>
   Boolean(registry[icon] || genericIconById[icon]);
+
+export const iconUrl = (icon: CloudIcon, theme: Theme) =>
+  (theme === "dark" && icon.darkUrl) || icon.url;

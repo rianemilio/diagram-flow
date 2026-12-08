@@ -7,6 +7,8 @@ export type TechIcon = {
   label: string;
   category: string;
   url: string;
+  // Only for logos too dark to see on the dark canvas.
+  darkUrl?: string;
 };
 
 // Curated logos, written in code by an Eraser-style slug. Only the icons
@@ -144,21 +146,21 @@ const CURATED: [slug: string, icon: SimpleIcon, category: string][] = [
 ];
 
 // Near-black logos (GitHub, Next.js...) vanish on the dark canvas, so
-// they are drawn light instead.
-export function visibleColor(hex: string) {
+// they get a light variant for it.
+export function isNearBlack(hex: string) {
   const [r, g, b] = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16));
-  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-  return luminance < 0.25 ? "#E5E7EB" : `#${hex}`;
+  return (0.299 * r + 0.587 * g + 0.114 * b) / 255 < 0.25;
 }
 
-const toUrl = ({ hex, path }: SimpleIcon) =>
+const toUrl = (path: string, color: string) =>
   `data:image/svg+xml,${encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="${visibleColor(hex)}" d="${path}"/></svg>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="${color}" d="${path}"/></svg>`,
   )}`;
 
 export const TECH_ICONS: TechIcon[] = CURATED.map(([slug, icon, category]) => ({
   slug,
   label: icon.title,
   category,
-  url: toUrl(icon),
+  url: toUrl(icon.path, `#${icon.hex}`),
+  darkUrl: isNearBlack(icon.hex) ? toUrl(icon.path, "#E5E7EB") : undefined,
 }));

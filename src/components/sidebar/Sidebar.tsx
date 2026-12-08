@@ -5,7 +5,12 @@ import {
   FaChevronRight,
   FaSearch,
 } from "react-icons/fa";
-import { getIconList, type CloudIcon } from "../../utils/iconRegistry";
+import {
+  getIconList,
+  iconUrl,
+  type CloudIcon,
+} from "../../utils/iconRegistry";
+import { useTheme } from "../../hooks/useTheme";
 import { GENERIC_ICONS, type GenericIcon } from "../../utils/genericIcons";
 import { withoutVendorPrefix } from "../../utils/iconNaming";
 import { iconToCode } from "../../utils/genericIcons";
@@ -44,6 +49,7 @@ const addToCode = (icon: PaletteIcon) => {
 
 export const Sidebar = () => {
   const codeMode = useIsCodeMode();
+  const theme = useTheme((s) => s.theme);
   const [isOpen, setIsOpen] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [activeTab, setActiveTab] = useState<Tab>("Geral");
@@ -178,7 +184,7 @@ export const Sidebar = () => {
                   <div className="flex-1 flex items-center justify-center w-full">
                     {"url" in icon ? (
                       <img
-                        src={icon.url}
+                        src={iconUrl(icon, theme)}
                         alt={icon.id}
                         className="w-8 h-8 object-contain group-hover:scale-110 transition-transform"
                       />
