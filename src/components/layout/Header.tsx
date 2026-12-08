@@ -1,6 +1,7 @@
-import { FaDownload, FaRedo, FaUndo } from "react-icons/fa";
+import { FaDownload, FaFile, FaRedo, FaUndo } from "react-icons/fa";
 
 type Props = {
+  onNew: () => void;
   onExport: () => void;
   onUndo: () => void;
   onRedo: () => void;
@@ -12,6 +13,7 @@ const iconButton =
   "p-2 rounded text-gray-300 hover:bg-[#333] disabled:opacity-30 disabled:hover:bg-transparent";
 
 export const Header = ({
+  onNew,
   onExport,
   onUndo,
   onRedo,
@@ -25,6 +27,13 @@ export const Header = ({
 
     <div className="flex items-center gap-3">
       <div className="flex gap-1">
+        <button
+          onClick={onNew}
+          className={iconButton}
+          title="Novo diagrama (Ctrl+Z desfaz)"
+        >
+          <FaFile size={12} />
+        </button>
         <button
           onClick={onUndo}
           disabled={!canUndo}

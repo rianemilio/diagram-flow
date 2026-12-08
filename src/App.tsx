@@ -31,6 +31,7 @@ function FlowEditor() {
     takeSnapshot,
     undo,
     redo,
+    clearDiagram,
   } = useDiagramStore();
   const { deleteElements } = useReactFlow();
   const { copyImage, downloadImage } = useImageExport();
@@ -49,6 +50,7 @@ function FlowEditor() {
       onClick={() => setMenu(null)}
     >
       <Header
+        onNew={clearDiagram}
         onExport={downloadImage}
         onUndo={undo}
         onRedo={redo}
