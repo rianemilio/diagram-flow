@@ -8,6 +8,8 @@ type Props = {
   // Open straight in edit mode, e.g. to add a label that does not exist yet.
   startEditing?: boolean;
   onClose?: () => void;
+  // Off in code mode, where the code is the only way to rename things.
+  editable?: boolean;
 };
 
 // Double-click to edit; Enter or blur saves, Escape cancels. Only a real
@@ -19,6 +21,7 @@ export const InlineLabel = ({
   inputClassName = "",
   startEditing = false,
   onClose,
+  editable = true,
 }: Props) => {
   const [draft, setDraft] = useState<string | null>(
     startEditing ? value : null,
@@ -38,8 +41,8 @@ export const InlineLabel = ({
   if (draft === null)
     return (
       <span
-        className={`cursor-text ${className}`}
-        onDoubleClick={() => setDraft(value)}
+        className={`${editable ? "cursor-text" : ""} ${className}`}
+        onDoubleClick={editable ? () => setDraft(value) : undefined}
       >
         {value}
       </span>

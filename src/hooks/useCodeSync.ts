@@ -1,0 +1,50 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useDiagramStore } from "./useDiagramStore";
+import { parse } from "../dsl/parser";
+import { layoutDiagram } from "../dsl/layout";
+import { keepPlacement, structureKey } from "../dsl/structure";
+
+// Wait for a pause in typing before laying the diagram out again.
+const DEBOUNCE_MS = 300;
+
+// In code mode, keeps the canvas in step with the diagram code.
+export function useCodeSync() {
+  const mode = useDiagramStore((s) => s.mode);
+  const source = useDiagramStore((s) => s.source);
+  const replaceFromCode = useDiagramStore((s) => s.replaceFromCode);
+  const parsed = useMemo(() => parse(source), [source]);
+  const [resets, setResets] = useState(0);
+  const lastResets = useRef(resets);
+  const latestRun = useRef(0);
+
+  useEffect(() => {
+    if (mode !== "code") return;
+    const run = ++latestRun.current;
+    const timer = setTimeout(async () => {
+      const next = await layoutDiagram(parsed.diagram).catch((error) => {
+        // Keep the last good canvas; the code itself is still valid.
+        console.error("Diagram layout failed", error);
+        return null;
+      });
+      if (!next) return;
+      // A newer edit started while ELK was busy: its result wins.
+      if (run !== latestRun.current) return;
+
+      const { nodes, edges } = useDiagramStore.getState();
+      const forced = lastResets.current !== resets;
+      lastResets.current = resets;
+      const same =
+        !forced && structureKey({ nodes, edges }) === structureKey(next);
+      replaceFromCode(
+        same ? keepPlacement({ nodes, edges }, next) : next,
+        !same,
+      );
+    }, DEBOUNCE_MS);
+    return () => clearTimeout(timer);
+  }, [mode, parsed, resets, replaceFromCode]);
+
+  return {
+    errors: parsed.errors,
+    resetLayout: () => setResets((n) => n + 1),
+  };
+}

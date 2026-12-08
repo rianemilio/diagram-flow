@@ -6,11 +6,13 @@ type Props = {
   // Vertical position of the left/right handles, e.g. the icon's center
   // when a label hangs below it. Defaults to the middle of the node.
   sideY?: number;
+  // From the node's props: false when the canvas disallows connecting.
+  connectable: boolean;
 };
 
 // One handle per side. The canvas uses ConnectionMode.Loose, so each one
 // can start or end a connection and the arrow direction lives on the edge.
-export const NodeHandles = ({ sideY }: Props) => (
+export const NodeHandles = ({ sideY, connectable }: Props) => (
   <>
     {SIDES.map((side) => (
       <Handle
@@ -18,6 +20,7 @@ export const NodeHandles = ({ sideY }: Props) => (
         id={side}
         type="source"
         position={side}
+        isConnectable={connectable}
         style={
           sideY !== undefined &&
           (side === Position.Left || side === Position.Right)

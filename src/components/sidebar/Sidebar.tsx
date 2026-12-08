@@ -8,6 +8,10 @@ import {
 import { getIconList, type CloudIcon } from "../../utils/iconRegistry";
 import { GENERIC_ICONS, type GenericIcon } from "../../utils/genericIcons";
 import { withoutVendorPrefix } from "../../utils/iconNaming";
+import { iconToCode } from "../../utils/genericIcons";
+import { useDiagramStore } from "../../hooks/useDiagramStore";
+import { useIsCodeMode } from "../../hooks/useIsCodeMode";
+import { appendNode } from "../../dsl/insert";
 import type { DragPayload } from "../../types/diagram";
 
 type Tab = "AWS" | "GCP" | "Geral";
@@ -20,7 +24,17 @@ const onDragStart = (event: React.DragEvent, payload: DragPayload) => {
   event.dataTransfer.effectAllowed = "move";
 };
 
+// In code mode an icon is added by writing it, so a click appends its
+// declaration to the code instead of dragging a node onto the canvas.
+const addToCode = (icon: PaletteIcon) => {
+  const { source, setSource } = useDiagramStore.getState();
+  setSource(
+    appendNode(source, withoutVendorPrefix(icon.label), iconToCode(icon.id)),
+  );
+};
+
 export const Sidebar = () => {
+  const codeMode = useIsCodeMode();
   const [isOpen, setIsOpen] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [activeTab, setActiveTab] = useState<Tab>("Geral");
@@ -41,7 +55,10 @@ export const Sidebar = () => {
   );
 
   const categories = useMemo(
-    () => ["Todas", ...Array.from(new Set(tabIcons.map((i) => i.category))).sort()],
+    () => [
+      "Todas",
+      ...Array.from(new Set(tabIcons.map((i) => i.category))).sort(),
+    ],
     [tabIcons],
   );
 
@@ -73,20 +90,22 @@ export const Sidebar = () => {
             Componentes
           </h2>
 
-          <div
-            draggable
-            onDragStart={(e) =>
-              onDragStart(e, {
-                nodeType: "zone",
-                label: "NOVA ZONA",
-                color: "#3b82f6",
-              })
-            }
-            className="flex items-center gap-3 p-3 rounded-lg bg-blue-500/10 border border-blue-500/30 cursor-grab hover:bg-blue-500/20 transition-all text-blue-400"
-          >
-            <FaRegSquare className="text-xl" />
-            <span className="text-xs font-bold">Criar Nova Zona</span>
-          </div>
+          {!codeMode && (
+            <div
+              draggable
+              onDragStart={(e) =>
+                onDragStart(e, {
+                  nodeType: "zone",
+                  label: "NOVA ZONA",
+                  color: "#3b82f6",
+                })
+              }
+              className="flex items-center gap-3 p-3 rounded-lg bg-blue-500/10 border border-blue-500/30 cursor-grab hover:bg-blue-500/20 transition-all text-blue-400"
+            >
+              <FaRegSquare className="text-xl" />
+              <span className="text-xs font-bold">Criar Nova Zona</span>
+            </div>
+          )}
 
           <hr className="border-gray-800" />
 
@@ -140,7 +159,8 @@ export const Sidebar = () => {
               {filteredIcons.map((icon) => (
                 <div
                   key={icon.id}
-                  draggable
+                  draggable={!codeMode}
+                  onClick={codeMode ? () => addToCode(icon) : undefined}
                   onDragStart={(e) =>
                     onDragStart(e, {
                       nodeType: "service",
@@ -148,8 +168,12 @@ export const Sidebar = () => {
                       icon: icon.id,
                     })
                   }
-                  className="flex flex-col items-center justify-between px-1 py-2 h-24 rounded-lg bg-[#252525] border border-gray-800 cursor-grab hover:border-blue-500 hover:bg-[#2A2A2D] transition-all gap-1 group overflow-hidden relative"
-                  title={`${icon.label} (${icon.category})`}
+                  className={`flex flex-col items-center justify-between px-1 py-2 h-24 rounded-lg bg-[#252525] border border-gray-800 ${codeMode ? "cursor-pointer" : "cursor-grab"} hover:border-blue-500 hover:bg-[#2A2A2D] transition-all gap-1 group overflow-hidden relative`}
+                  title={
+                    codeMode
+                      ? `Adicionar ao código: [icon: ${iconToCode(icon.id)}]`
+                      : `${icon.label} (${icon.category})`
+                  }
                 >
                   <div className="flex-1 flex items-center justify-center w-full">
                     {"url" in icon ? (

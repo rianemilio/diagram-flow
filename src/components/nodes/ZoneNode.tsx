@@ -6,11 +6,13 @@ import { useUpdateNodeData } from "../../hooks/useUpdateNodeData";
 import { InlineLabel } from "./InlineLabel";
 import { NodeHandles } from "./NodeHandles";
 import { PALETTE } from "../../utils/palette";
+import { useIsCodeMode } from "../../hooks/useIsCodeMode";
 
 export const ZoneNode = memo(
-  ({ id, data, selected }: NodeProps<ZoneNodeType>) => {
+  ({ id, data, selected, isConnectable }: NodeProps<ZoneNodeType>) => {
     const takeSnapshot = useDiagramStore((s) => s.takeSnapshot);
     const update = useUpdateNodeData<ZoneNodeData>(id);
+    const codeMode = useIsCodeMode();
 
     return (
       <>
@@ -43,10 +45,11 @@ export const ZoneNode = memo(
               <InlineLabel
                 value={data.label}
                 onCommit={(label) => update({ label })}
+                editable={!codeMode}
                 inputClassName="text-white"
               />
 
-              {selected && (
+              {selected && !codeMode && (
                 <div className="flex gap-1 border-l border-gray-700 pl-2">
                   {PALETTE.map((color) => (
                     <button
@@ -60,7 +63,7 @@ export const ZoneNode = memo(
               )}
             </div>
           </div>
-          <NodeHandles />
+          <NodeHandles connectable={isConnectable} />
         </div>
       </>
     );

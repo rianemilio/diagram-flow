@@ -1,0 +1,89 @@
+import { useEffect, useRef } from "react";
+import { basicSetup } from "codemirror";
+import { EditorView, placeholder } from "@codemirror/view";
+import { EditorState } from "@codemirror/state";
+import { linter, type Diagnostic } from "@codemirror/lint";
+import { parse } from "../../dsl/parser";
+import { dslSupport } from "./dslLanguage";
+import { editorTheme } from "./editorTheme";
+import { unknownIcons } from "./iconCheck";
+
+const EXAMPLE = `// Exemplo
+direction right
+
+User [icon: user]
+AWS [color: orange] {
+  API [icon: aws-api-gateway]
+  Fn [icon: aws-lambda]
+  DB [icon: aws-dynamodb]
+}
+
+User > API: HTTPS
+API > Fn > DB`;
+
+const diagnostics = linter(
+  (view): Diagnostic[] => {
+    const doc = view.state.doc;
+    const errors = parse(doc.toString()).errors.map((e) => ({
+      ...e,
+      severity: "error" as const,
+    }));
+    const warnings = unknownIcons(doc.toString()).map((w) => ({
+      ...w,
+      severity: "warning" as const,
+    }));
+    return [...errors, ...warnings].map(({ line, message, severity }) => {
+      const { from, to } = doc.line(Math.min(line, doc.lines));
+      return { from, to, message, severity };
+    });
+  },
+  { delay: 300 },
+);
+
+type Props = { value: string; onChange: (value: string) => void };
+
+export const CodeEditor = ({ value, onChange }: Props) => {
+  const host = useRef<HTMLDivElement>(null);
+  const view = useRef<EditorView | null>(null);
+  const latestOnChange = useRef(onChange);
+
+  useEffect(() => {
+    latestOnChange.current = onChange;
+  }, [onChange]);
+
+  useEffect(() => {
+    const editor = new EditorView({
+      parent: host.current!,
+      state: EditorState.create({
+        doc: value,
+        extensions: [
+          basicSetup,
+          dslSupport,
+          diagnostics,
+          editorTheme,
+          placeholder(EXAMPLE),
+          EditorView.lineWrapping,
+          EditorView.updateListener.of((update) => {
+            if (update.docChanged)
+              latestOnChange.current(update.state.doc.toString());
+          }),
+        ],
+      }),
+    });
+    view.current = editor;
+    return () => editor.destroy();
+    // The editor owns the text once created; later values sync below.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Text replaced from outside (switching modes, "New"), not typed here.
+  useEffect(() => {
+    const editor = view.current;
+    if (!editor || editor.state.doc.toString() === value) return;
+    editor.dispatch({
+      changes: { from: 0, to: editor.state.doc.length, insert: value },
+    });
+  }, [value]);
+
+  return <div ref={host} className="h-full overflow-hidden" />;
+};

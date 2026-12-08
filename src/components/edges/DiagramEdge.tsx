@@ -11,6 +11,7 @@ import type { AppEdge, EdgePath } from "../../types/diagram";
 import { DEFAULT_EDGE_COLOR } from "../../utils/edgeStyle";
 import { useUpdateEdgeData } from "../../hooks/useUpdateEdgeData";
 import { InlineLabel } from "../nodes/InlineLabel";
+import { useIsCodeMode } from "../../hooks/useIsCodeMode";
 
 type PathParams = Parameters<typeof getSmoothStepPath>[0];
 
@@ -32,6 +33,7 @@ const PATHS: Record<EdgePath, (p: PathParams) => [string, number, number]> = {
 export const DiagramEdge = memo((props: EdgeProps<AppEdge>) => {
   const { id, data, selected, markerStart, markerEnd } = props;
   const update = useUpdateEdgeData(id);
+  const codeMode = useIsCodeMode();
   const [addingLabel, setAddingLabel] = useState(false);
 
   const [path, labelX, labelY] = PATHS[data?.path ?? "elbow"](props);
@@ -41,7 +43,7 @@ export const DiagramEdge = memo((props: EdgeProps<AppEdge>) => {
 
   return (
     <>
-      <g onDoubleClick={() => setAddingLabel(true)}>
+      <g onDoubleClick={codeMode ? undefined : () => setAddingLabel(true)}>
         <BaseEdge
           path={path}
           markerStart={markerStart}
@@ -70,6 +72,7 @@ export const DiagramEdge = memo((props: EdgeProps<AppEdge>) => {
               value={label}
               onCommit={(next) => update({ label: next })}
               startEditing={addingLabel}
+              editable={!codeMode}
               onClose={() => setAddingLabel(false)}
               inputClassName="text-[11px] text-white text-center"
             />

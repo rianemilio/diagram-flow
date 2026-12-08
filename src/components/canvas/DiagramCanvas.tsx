@@ -20,7 +20,9 @@ import { ContextMenu, type ContextMenuState } from "./ContextMenu";
 const nodeTypes = { zone: ZoneNode, service: ServiceNode };
 const edgeTypes = { diagram: DiagramEdge };
 
-export function DiagramCanvas() {
+// In code mode the canvas only moves and resizes things: structure and
+// content come from the code.
+export function DiagramCanvas({ codeMode }: { codeMode: boolean }) {
   const {
     nodes,
     edges,
@@ -60,18 +62,20 @@ export function DiagramCanvas() {
         edgeTypes={edgeTypes}
         connectionMode={ConnectionMode.Loose}
         onDragOver={(e) => e.preventDefault()}
-        onDrop={onDrop}
+        onDrop={codeMode ? undefined : onDrop}
         onNodeDragStart={takeSnapshot}
         onSelectionDragStart={takeSnapshot}
-        onNodeDragStop={onNodeDragStop}
+        onNodeDragStop={codeMode ? undefined : onNodeDragStop}
         onBeforeDelete={async ({ nodes, edges }) => {
           if (nodes.length > 0 || edges.length > 0) takeSnapshot();
           return true;
         }}
-        deleteKeyCode={["Backspace", "Delete"]}
+        deleteKeyCode={codeMode ? null : ["Backspace", "Delete"]}
+        nodesConnectable={!codeMode}
         onNodeContextMenu={(e, n) => {
           e.preventDefault();
-          setMenu({ x: e.clientX, y: e.clientY, type: "node", id: n.id });
+          if (!codeMode)
+            setMenu({ x: e.clientX, y: e.clientY, type: "node", id: n.id });
         }}
         fitView
         fitViewOptions={{ maxZoom: 1, padding: 0.2 }}
@@ -90,7 +94,7 @@ export function DiagramCanvas() {
         />
       </ReactFlow>
 
-      <PropertiesPanel nodes={nodes} edges={edges} />
+      {!codeMode && <PropertiesPanel nodes={nodes} edges={edges} />}
 
       {menu && (
         <ContextMenu

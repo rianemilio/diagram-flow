@@ -45,6 +45,9 @@ export function toFlow(diagram: DslDiagram, laidOut: ElkNode): FlowGraph {
       id: nodeId(n.name),
       position: { x: box?.x ?? 0, y: box?.y ?? 0 },
       parentId: n.parent ? nodeId(n.parent) : undefined,
+      // The code decides the nesting: dragging a node to the edge of its
+      // group grows the group instead of moving the node out.
+      expandParent: n.parent ? true : undefined,
     };
     if (!n.isGroup)
       return {

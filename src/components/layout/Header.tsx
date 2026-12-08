@@ -1,4 +1,5 @@
 import { FaDownload, FaFile, FaRedo, FaUndo } from "react-icons/fa";
+import { ModeSwitch } from "./ModeSwitch";
 
 type Props = {
   onNew: () => void;
@@ -7,6 +8,7 @@ type Props = {
   onRedo: () => void;
   canUndo: boolean;
   canRedo: boolean;
+  onResetLayout: () => void;
 };
 
 const iconButton =
@@ -19,11 +21,14 @@ export const Header = ({
   onRedo,
   canUndo,
   canRedo,
+  onResetLayout,
 }: Props) => (
   <header className="h-14 border-b border-gray-800 bg-[#18181B] flex items-center justify-between px-6 z-10 shrink-0">
     <h1 className="text-blue-500 font-bold tracking-widest text-sm uppercase">
       Diagram Flow
     </h1>
+
+    <ModeSwitch onResetLayout={onResetLayout} />
 
     <div className="flex items-center gap-3">
       <div className="flex gap-1">

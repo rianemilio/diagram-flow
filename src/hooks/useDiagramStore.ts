@@ -11,10 +11,11 @@ import {
   type OnEdgesChange,
   type OnConnect,
 } from "@xyflow/react";
-import type { AppNode, AppEdge } from "../types/diagram";
+import type { AppNode, AppEdge, EditorMode } from "../types/diagram";
 import { sortParentsFirst } from "../utils/nodeOrder";
 import * as hist from "../utils/history";
 import { withEdgeData } from "../utils/edgeStyle";
+import { toDsl } from "../dsl/serializer";
 
 type Snapshot = { nodes: AppNode[]; edges: AppEdge[] };
 
@@ -32,6 +33,13 @@ type DiagramState = {
   ) => void;
   setDiagram: (nodes: AppNode[], edges: AppEdge[]) => void;
   clearDiagram: () => void;
+  mode: EditorMode;
+  source: string;
+  setSource: (source: string) => void;
+  switchMode: (mode: EditorMode) => void;
+  // Applies a diagram generated from code; a new structure makes the
+  // canvas undo history meaningless, so it is dropped.
+  replaceFromCode: (graph: Snapshot, resetHistory: boolean) => void;
   history: hist.History<Snapshot>;
   // Call right before a user action so it can be undone as one step.
   takeSnapshot: () => void;
@@ -85,8 +93,27 @@ export const useDiagramStore = create<DiagramState>()(
       },
       clearDiagram: () => {
         get().takeSnapshot();
-        set({ nodes: [], edges: [] });
+        set({ nodes: [], edges: [], source: "" });
       },
+
+      mode: "freeform",
+      source: "",
+      setSource: (source) => set({ source }),
+      switchMode: (mode) => {
+        const { nodes, edges, source } = get();
+        if (mode === "code")
+          return set({
+            mode,
+            source: nodes.length ? toDsl(nodes, edges) : source,
+          });
+        // Code mode grows groups around dragged nodes; freeform re-parents.
+        set({
+          mode,
+          nodes: nodes.map((n) => ({ ...n, expandParent: undefined })),
+        });
+      },
+      replaceFromCode: (graph, resetHistory) =>
+        set(resetHistory ? { ...graph, history: hist.emptyHistory() } : graph),
 
       history: hist.emptyHistory(),
       takeSnapshot: () => {
@@ -108,7 +135,12 @@ export const useDiagramStore = create<DiagramState>()(
       // Only the diagram is saved; undo history starts fresh on reload.
       name: "diagram-flow:diagram",
       version: 2,
-      partialize: ({ nodes, edges }) => ({ nodes, edges }),
+      partialize: ({ nodes, edges, mode, source }) => ({
+        nodes,
+        edges,
+        mode,
+        source,
+      }),
       // v1 edges were plain React Flow edges without style data.
       migrate: (persisted, version) => {
         const state = persisted as Snapshot;
