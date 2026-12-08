@@ -1,63 +1,60 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo } from "react";
 import {
   FaRegSquare,
   FaChevronLeft,
   FaChevronRight,
   FaSearch,
 } from "react-icons/fa";
-import { getIconList } from "../../utils/iconRegistry";
-const GENERIC_ICONS = [
-  { id: "FaMobileAlt", label: "App Mobile", category: "Client" },
-  { id: "FaLaptop", label: "Web App", category: "Client" },
-  { id: "FaUser", label: "Usuário", category: "Client" },
-  { id: "FaGlobe", label: "Internet", category: "Network" },
-  { id: "FaServer", label: "Servidor genérico", category: "Compute" },
-  { id: "FaDatabase", label: "Banco genérico", category: "Storage" },
-];
+import { getIconList, type CloudIcon } from "../../utils/iconRegistry";
+import { GENERIC_ICONS, type GenericIcon } from "../../utils/genericIcons";
+import type { DragPayload } from "../../types/diagram";
+
+type Tab = "AWS" | "GCP" | "Geral";
+type PaletteIcon = CloudIcon | GenericIcon;
+
 const ALL_ICONS = getIconList();
+
+const iconLabel = (icon: PaletteIcon) => ("label" in icon ? icon.label : icon.id);
+
+const onDragStart = (event: React.DragEvent, payload: DragPayload) => {
+  event.dataTransfer.setData("application/reactflow", JSON.stringify(payload));
+  event.dataTransfer.effectAllowed = "move";
+};
 
 export const Sidebar = () => {
   const [isOpen, setIsOpen] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
-  const [activeTab, setActiveTab] = useState<"AWS" | "GCP" | "Geral">("Geral");
+  const [activeTab, setActiveTab] = useState<Tab>("Geral");
   const [selectedCategory, setSelectedCategory] = useState<string>("Todas");
 
-  useEffect(() => {
+  const selectTab = (tab: Tab) => {
+    setActiveTab(tab);
     setSelectedCategory("Todas");
     setSearchTerm("");
-  }, [activeTab]);
+  };
 
-  const categories = useMemo(() => {
-    const cats = new Set(
-      ALL_ICONS.filter((i) => i.provider === activeTab).map((i) => i.category),
-    );
-    return ["Todas", ...Array.from(cats).sort()];
-  }, [activeTab]);
+  const tabIcons = useMemo<PaletteIcon[]>(
+    () =>
+      activeTab === "Geral"
+        ? GENERIC_ICONS
+        : ALL_ICONS.filter((i) => i.provider === activeTab),
+    [activeTab],
+  );
+
+  const categories = useMemo(
+    () => ["Todas", ...Array.from(new Set(tabIcons.map((i) => i.category))).sort()],
+    [tabIcons],
+  );
 
   const filteredIcons = useMemo(() => {
-    // Se a aba for 'Geral', usa a lista de genéricos. Se não, usa a lista da Cloud
-    const listToUse = activeTab === "Geral" ? GENERIC_ICONS : ALL_ICONS;
-
-    return listToUse.filter((icon) => {
-      if (activeTab !== "Geral" && icon.provider !== activeTab) return false;
-      if (selectedCategory !== "Todas" && icon.category !== selectedCategory)
-        return false;
-
-      const term = searchTerm.toLowerCase();
-      return (
-        icon.id.toLowerCase().includes(term) ||
-        icon.category.toLowerCase().includes(term)
-      );
-    });
-  }, [searchTerm, activeTab, selectedCategory]);
-
-  const onDragStart = (event: React.DragEvent, nodeType: string, data: any) => {
-    event.dataTransfer.setData(
-      "application/reactflow",
-      JSON.stringify({ nodeType, ...data }),
+    const term = searchTerm.toLowerCase();
+    return tabIcons.filter(
+      (icon) =>
+        (selectedCategory === "Todas" || icon.category === selectedCategory) &&
+        (iconLabel(icon).toLowerCase().includes(term) ||
+          icon.category.toLowerCase().includes(term)),
     );
-    event.dataTransfer.effectAllowed = "move";
-  };
+  }, [tabIcons, searchTerm, selectedCategory]);
 
   return (
     <div
@@ -80,7 +77,11 @@ export const Sidebar = () => {
           <div
             draggable
             onDragStart={(e) =>
-              onDragStart(e, "zone", { label: "NOVA ZONA", color: "#3b82f6" })
+              onDragStart(e, {
+                nodeType: "zone",
+                label: "NOVA ZONA",
+                color: "#3b82f6",
+              })
             }
             className="flex items-center gap-3 p-3 rounded-lg bg-blue-500/10 border border-blue-500/30 cursor-grab hover:bg-blue-500/20 transition-all text-blue-400"
           >
@@ -92,19 +93,19 @@ export const Sidebar = () => {
 
           <div className="flex bg-[#121212] p-1 rounded-md border border-gray-800">
             <button
-              onClick={() => setActiveTab("Geral")}
+              onClick={() => selectTab("Geral")}
               className={`flex-1 py-1.5 text-xs font-bold rounded ${activeTab === "Geral" ? "bg-[#252525] text-white" : "text-gray-500 hover:text-gray-300"}`}
             >
               Geral
             </button>
             <button
-              onClick={() => setActiveTab("AWS")}
+              onClick={() => selectTab("AWS")}
               className={`flex-1 py-1.5 text-xs font-bold rounded ${activeTab === "AWS" ? "bg-[#252525] text-[#FF9900]" : "text-gray-500 hover:text-gray-300"}`}
             >
               AWS
             </button>
             <button
-              onClick={() => setActiveTab("GCP")}
+              onClick={() => selectTab("GCP")}
               className={`flex-1 py-1.5 text-xs font-bold rounded ${activeTab === "GCP" ? "bg-[#252525] text-[#4285F4]" : "text-gray-500 hover:text-gray-300"}`}
             >
               GCP
@@ -142,7 +143,11 @@ export const Sidebar = () => {
                   key={icon.id}
                   draggable
                   onDragStart={(e) =>
-                    onDragStart(e, "service", { label: icon.id, icon: icon.id })
+                    onDragStart(e, {
+                      nodeType: "service",
+                      label: iconLabel(icon),
+                      icon: icon.id,
+                    })
                   }
                   className="flex flex-col items-center justify-between p-2 h-24 rounded-lg bg-[#252525] border border-gray-800 cursor-grab hover:border-blue-500 hover:bg-[#2A2A2D] transition-all gap-1 group overflow-hidden relative"
                   title={`${icon.id} (${icon.category})`}
@@ -152,14 +157,20 @@ export const Sidebar = () => {
                   </span>
 
                   <div className="flex-1 flex items-center justify-center w-full mt-2">
-                    <img
-                      src={icon.url}
-                      alt={icon.id}
-                      className="max-w-[32px] max-h-[32px] object-contain group-hover:scale-110 transition-transform"
-                    />
+                    {"url" in icon ? (
+                      <img
+                        src={icon.url}
+                        alt={icon.id}
+                        className="max-w-[32px] max-h-[32px] object-contain group-hover:scale-110 transition-transform"
+                      />
+                    ) : (
+                      <icon.Icon
+                        className={`w-7 h-7 ${icon.colorClass} group-hover:scale-110 transition-transform`}
+                      />
+                    )}
                   </div>
                   <span className="text-[9px] text-center text-gray-400 group-hover:text-gray-200 truncate w-full leading-tight">
-                    {icon.id}
+                    {iconLabel(icon)}
                   </span>
                 </div>
               ))}

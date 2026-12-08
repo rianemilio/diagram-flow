@@ -8,6 +8,7 @@ import {
 } from "@xyflow/react";
 import { toBlob, toPng } from "html-to-image";
 import { useDiagramStore } from "./hooks/useDiagramStore";
+import type { AppNode, DragPayload } from "./types/diagram";
 import { ZoneNode } from "./components/nodes/ZoneNode";
 import { ServiceNode } from "./components/nodes/ServiceNode";
 import { Sidebar } from "./components/sidebar/Sidebar";
@@ -35,62 +36,62 @@ function FlowEditor() {
     id?: string;
   } | null>(null);
 
-  // --- LOGICA DE EXPORTAÇÃO (IMAGEM COMPLETA) ---
-  const getFullDiagramImage = useCallback(
-    async (format: "blob" | "png") => {
-      const allNodes = getNodes();
-      if (allNodes.length === 0) return null;
+  // Renders the whole diagram, not just the visible viewport.
+  const getExportTarget = useCallback(() => {
+    const allNodes = getNodes();
+    if (allNodes.length === 0) return null;
+    const element = document.querySelector<HTMLElement>(".react-flow__viewport");
+    if (!element) return null;
 
-      // Calcula posição absoluta para exportação limpa
-      const nodesWithAbs = allNodes.map((node) => {
-        if (!node.parentId) return node;
-        const parent = allNodes.find((n) => n.id === node.parentId);
-        return parent
-          ? {
-              ...node,
-              position: {
-                x: node.position.x + parent.position.x,
-                y: node.position.y + parent.position.y,
-              },
-            }
-          : node;
-      });
-
-      const bounds = getNodesBounds(nodesWithAbs);
-      const padding = 40;
-      const element = document.querySelector(
-        ".react-flow__viewport",
-      ) as HTMLElement;
-      if (!element) return null;
-
-      const options = {
-        backgroundColor: "#121212",
-        width: bounds.width + padding * 2,
-        height: bounds.height + padding * 2,
-        pixelRatio: 2,
-        style: {
-          transform: `translate(${-bounds.x + padding}px, ${-bounds.y + padding}px) scale(1)`,
+    const nodesWithAbs = allNodes.map((node) => {
+      const parent = node.parentId
+        ? allNodes.find((n) => n.id === node.parentId)
+        : undefined;
+      if (!parent) return node;
+      return {
+        ...node,
+        position: {
+          x: node.position.x + parent.position.x,
+          y: node.position.y + parent.position.y,
         },
       };
-      return format === "blob"
-        ? await toBlob(element, options)
-        : await toPng(element, options);
-    },
-    [getNodes],
-  );
+    });
+
+    const bounds = getNodesBounds(nodesWithAbs);
+    const padding = 40;
+    const options = {
+      backgroundColor: "#121212",
+      width: bounds.width + padding * 2,
+      height: bounds.height + padding * 2,
+      pixelRatio: 2,
+      style: {
+        transform: `translate(${-bounds.x + padding}px, ${-bounds.y + padding}px) scale(1)`,
+      },
+    };
+    return { element, options };
+  }, [getNodes]);
 
   const handleCopy = useCallback(async () => {
     setMenu(null);
-    const blob = await getFullDiagramImage("blob");
-    if (blob instanceof Blob)
-      await navigator.clipboard.write([
-        new ClipboardItem({ "image/png": blob }),
-      ]);
-  }, [getFullDiagramImage]);
+    const target = getExportTarget();
+    if (!target) return;
+    const blob = await toBlob(target.element, target.options);
+    if (blob)
+      await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+  }, [getExportTarget]);
+
+  const handleDownload = useCallback(async () => {
+    const target = getExportTarget();
+    if (!target) return;
+    const a = document.createElement("a");
+    a.href = await toPng(target.element, target.options);
+    a.download = "diagram.png";
+    a.click();
+  }, [getExportTarget]);
 
   // --- DRAG & DROP E PARENTING ---
   const onNodeDragStop = useCallback(
-    (_: React.MouseEvent, node: any) => {
+    (_: React.MouseEvent, node: AppNode) => {
       if (node.type === "zone") return;
       const allNodes = getNodes();
       const absX =
@@ -131,11 +132,11 @@ function FlowEditor() {
       event.preventDefault();
       const dataRaw = event.dataTransfer.getData("application/reactflow");
       if (!dataRaw) return;
-      const { nodeType, label, icon, color } = JSON.parse(dataRaw);
+      const payload: DragPayload = JSON.parse(dataRaw);
       const pos = screenToFlowPosition({ x: event.clientX, y: event.clientY });
 
       const targetZone = nodes.find(
-        (n: any) =>
+        (n) =>
           n.type === "zone" &&
           pos.x >= n.position.x &&
           pos.x <= n.position.x + Number(n.style?.width) &&
@@ -143,19 +144,30 @@ function FlowEditor() {
           pos.y <= n.position.y + Number(n.style?.height),
       );
 
-      addNode({
-        id: `${nodeType}-${Date.now()}`,
-        type: nodeType,
+      const base = {
+        id: `${payload.nodeType}-${Date.now()}`,
         position: targetZone
           ? {
               x: pos.x - targetZone.position.x,
               y: pos.y - targetZone.position.y,
             }
           : pos,
-        data: { label, icon, color: color || "#D69E2E" },
         parentId: targetZone?.id,
-        ...(nodeType === "zone" ? { style: { width: 300, height: 200 } } : {}),
-      } as any);
+      };
+      addNode(
+        payload.nodeType === "zone"
+          ? {
+              ...base,
+              type: "zone",
+              data: { label: payload.label, color: payload.color },
+              style: { width: 300, height: 200 },
+            }
+          : {
+              ...base,
+              type: "service",
+              data: { label: payload.label, icon: payload.icon },
+            },
+      );
     },
     [screenToFlowPosition, addNode, nodes],
   );
@@ -172,17 +184,8 @@ function FlowEditor() {
 
         <div className="flex gap-3">
           <button
-            onClick={() =>
-              getFullDiagramImage("png").then((url) => {
-                if (url) {
-                  const a = document.createElement("a");
-                  a.href = url;
-                  a.download = "diagram.png";
-                  a.click();
-                }
-              })
-            }
-            className="bg-[#252525] text-gray-200 px-4 py-1.5 rounded border border-gray-700 text-sm hover:bg-[#333]"
+            onClick={handleDownload}
+            className="flex items-center gap-2 bg-[#252525] text-gray-200 px-4 py-1.5 rounded border border-gray-700 text-sm hover:bg-[#333]"
           >
             <FaDownload /> Exportar
           </button>

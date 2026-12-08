@@ -36,9 +36,9 @@ for (const path in awsModules) {
     category = categoryMatch[1].replace(/-/g, " ");
   }
 
-  let cleanName = filename
+  const cleanName = filename
     .replace(/^(Arch|Res|Category)_/i, "")
-    .replace(/_(16|32|48|64)(\_Light|\_Dark)?\.svg$/i, "")
+    .replace(/_(16|32|48|64)(_Light|_Dark)?\.svg$/i, "")
     .replace(/\.svg$/i, "")
     .replace(/[-_]/g, " ")
     .replace(/\s+/g, " ")
@@ -55,7 +55,7 @@ for (const path in gcpModules) {
   const url = gcpModules[path] as string;
   const filename = path.split("/").pop() || "";
 
-  let cleanName = filename
+  const cleanName = filename
     .replace(/-512-color\.svg$/i, "")
     .replace(/\.svg$/i, "")
     .replace(/[-_]/g, " ")
