@@ -1,10 +1,10 @@
-import { FaDownload, FaFile, FaRedo, FaUndo } from "react-icons/fa";
+import { FaFile, FaRedo, FaUndo } from "react-icons/fa";
 import { ModeSwitch } from "./ModeSwitch";
 import { ThemeToggle } from "./ThemeToggle";
+import { ExportMenu } from "./ExportMenu";
 
 type Props = {
   onNew: () => void;
-  onExport: () => void;
   onUndo: () => void;
   onRedo: () => void;
   canUndo: boolean;
@@ -17,7 +17,6 @@ const iconButton =
 
 export const Header = ({
   onNew,
-  onExport,
   onUndo,
   onRedo,
   canUndo,
@@ -58,12 +57,7 @@ export const Header = ({
         </button>
         <ThemeToggle className={iconButton} />
       </div>
-      <button
-        onClick={onExport}
-        className="flex items-center gap-2 bg-card text-fg px-4 py-1.5 rounded border border-line-strong text-sm hover:bg-raised"
-      >
-        <FaDownload /> Exportar
-      </button>
+      <ExportMenu />
     </div>
   </header>
 );

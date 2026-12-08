@@ -8,7 +8,7 @@ import {
   useReactFlow,
 } from "@xyflow/react";
 import { useDiagramStore } from "../../hooks/useDiagramStore";
-import { useImageExport } from "../../hooks/useImageExport";
+import { useExport } from "../../hooks/useExport";
 import { useTheme } from "../../hooks/useTheme";
 import { useCanvasDrop } from "../../hooks/useCanvasDrop";
 import type { AppNode } from "../../types/diagram";
@@ -41,7 +41,7 @@ export function DiagramCanvas({ codeMode, annotations }: Props) {
     takeSnapshot,
   } = useDiagramStore();
   const { deleteElements } = useReactFlow();
-  const { copyImage } = useImageExport();
+  const { copyPng } = useExport();
   const { onDrop, onNodeDragStop } = useCanvasDrop();
   const [menu, setMenu] = useState<ContextMenuState | null>(null);
   const theme = useTheme((s) => s.theme);
@@ -115,7 +115,7 @@ export function DiagramCanvas({ codeMode, annotations }: Props) {
           menu={menu}
           onCopyImage={() => {
             setMenu(null);
-            copyImage();
+            copyPng();
           }}
           onDeleteNode={(id) => {
             setMenu(null);

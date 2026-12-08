@@ -1,7 +1,6 @@
 import { lazy, Suspense, useMemo } from "react";
 import { ReactFlowProvider } from "@xyflow/react";
 import { useDiagramStore } from "./hooks/useDiagramStore";
-import { useImageExport } from "./hooks/useImageExport";
 import { useKeyboardShortcuts } from "./hooks/useKeyboardShortcuts";
 import { useClipboard } from "./hooks/useClipboard";
 import { Sidebar } from "./components/sidebar/Sidebar";
@@ -16,7 +15,6 @@ const CodePanel = lazy(() =>
 
 function FlowEditor() {
   const { history, undo, redo, clearDiagram, mode } = useDiagramStore();
-  const { downloadImage } = useImageExport();
   const { errors, resetLayout, title, legend } = useCodeSync();
   const codeMode = mode === "code";
 
@@ -44,7 +42,6 @@ function FlowEditor() {
     <div className="w-screen h-screen bg-canvas text-fg flex flex-col select-none overflow-hidden">
       <Header
         onNew={clearDiagram}
-        onExport={downloadImage}
         onUndo={undo}
         onRedo={redo}
         canUndo={history.past.length > 0}
