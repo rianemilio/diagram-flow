@@ -35,7 +35,7 @@ export const DiagramEdge = memo((props: EdgeProps<AppEdge>) => {
   const [addingLabel, setAddingLabel] = useState(false);
 
   const [path, labelX, labelY] = PATHS[data?.path ?? "elbow"](props);
-  const color = selected ? "#3b82f6" : (data?.color ?? DEFAULT_EDGE_COLOR);
+  const color = data?.color ?? DEFAULT_EDGE_COLOR;
   const label = data?.label ?? "";
   const showLabel = label !== "" || addingLabel;
 
@@ -51,6 +51,8 @@ export const DiagramEdge = memo((props: EdgeProps<AppEdge>) => {
             stroke: color,
             strokeWidth: 1.5,
             strokeDasharray: data?.dashed ? "6 4" : undefined,
+            // A glow rather than a recolor, so the arrowheads keep matching.
+            filter: selected ? "drop-shadow(0 0 3px #3b82f6)" : undefined,
           }}
         />
       </g>

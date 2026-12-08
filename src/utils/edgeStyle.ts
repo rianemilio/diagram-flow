@@ -9,6 +9,10 @@ export const DEFAULT_EDGE_DATA: DiagramEdgeData = {
   dashed: false,
 };
 
+// Above zones (and their children), so a connection crossing a zone stays
+// visible and clickable instead of sitting under the zone's fill.
+const EDGE_Z_INDEX = 1000;
+
 const marker = (color: string): EdgeMarker => ({
   type: MarkerType.ArrowClosed,
   color,
@@ -32,6 +36,7 @@ export function withEdgeData(
   return {
     ...edge,
     type: "diagram",
+    zIndex: EDGE_Z_INDEX,
     data,
     markerEnd: arrow === "forward" || arrow === "both" ? head : undefined,
     markerStart: arrow === "backward" || arrow === "both" ? head : undefined,

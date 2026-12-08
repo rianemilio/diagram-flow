@@ -7,6 +7,7 @@ describe("withEdgeData", () => {
   it("upgrades a plain edge to a forward elbow arrow", () => {
     const edge = withEdgeData(raw);
     expect(edge.type).toBe("diagram");
+    expect(edge.zIndex).toBeGreaterThan(0);
     expect(edge.data).toEqual({
       arrow: "forward",
       path: "elbow",
