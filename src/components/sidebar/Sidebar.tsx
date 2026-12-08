@@ -7,6 +7,7 @@ import {
 } from "react-icons/fa";
 import { getIconList, type CloudIcon } from "../../utils/iconRegistry";
 import { GENERIC_ICONS, type GenericIcon } from "../../utils/genericIcons";
+import { withoutVendorPrefix } from "../../utils/iconNaming";
 import type { DragPayload } from "../../types/diagram";
 
 type Tab = "AWS" | "GCP" | "Geral";
@@ -147,14 +148,10 @@ export const Sidebar = () => {
                       icon: icon.id,
                     })
                   }
-                  className="flex flex-col items-center justify-between p-2 h-24 rounded-lg bg-[#252525] border border-gray-800 cursor-grab hover:border-blue-500 hover:bg-[#2A2A2D] transition-all gap-1 group overflow-hidden relative"
-                  title={`${icon.id} (${icon.category})`}
+                  className="flex flex-col items-center justify-between px-1 py-2 h-24 rounded-lg bg-[#252525] border border-gray-800 cursor-grab hover:border-blue-500 hover:bg-[#2A2A2D] transition-all gap-1 group overflow-hidden relative"
+                  title={`${icon.label} (${icon.category})`}
                 >
-                  <span className="absolute top-1 left-1 text-[7px] text-gray-600 uppercase font-bold bg-[#1e1e1e] px-1 rounded">
-                    {icon.category.slice(0, 10)}
-                  </span>
-
-                  <div className="flex-1 flex items-center justify-center w-full mt-2">
+                  <div className="flex-1 flex items-center justify-center w-full">
                     {"url" in icon ? (
                       <img
                         src={icon.url}
@@ -167,8 +164,8 @@ export const Sidebar = () => {
                       />
                     )}
                   </div>
-                  <span className="text-[9px] text-center text-gray-400 group-hover:text-gray-200 truncate w-full leading-tight">
-                    {icon.label}
+                  <span className="text-[10px] text-center text-gray-400 group-hover:text-gray-200 line-clamp-3 break-words w-full leading-tight">
+                    {withoutVendorPrefix(icon.label)}
                   </span>
                 </div>
               ))}
