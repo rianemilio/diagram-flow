@@ -51,6 +51,52 @@ export function azureIconName(filename: string): IconName {
   return { label, slug: `azure-${toKebab(withoutVendorPrefix(label))}` };
 }
 
+// Words the legacy GCP folder names spell in lower case.
+const GCP_WORDS: Record<string, string> = {
+  ai: "AI",
+  api: "API",
+  apis: "APIs",
+  automl: "AutoML",
+  beyondcorp: "BeyondCorp",
+  bigquery: "BigQuery",
+  cdn: "CDN",
+  cx: "CX",
+  dns: "DNS",
+  ekm: "EKM",
+  gce: "GCE",
+  gke: "GKE",
+  gpu: "GPU",
+  hsm: "HSM",
+  ids: "IDS",
+  ip: "IP",
+  iot: "IoT",
+  nat: "NAT",
+  nlp: "NLP",
+  os: "OS",
+  powershell: "PowerShell",
+  pubsub: "Pub/Sub",
+  qna: "QnA",
+  ssd: "SSD",
+  tensorflow: "TensorFlow",
+  tpu: "TPU",
+  vertexai: "Vertex AI",
+  vmware: "VMware",
+  vpn: "VPN",
+};
+
+const capitalize = (word: string) =>
+  GCP_WORDS[word] ?? word.charAt(0).toUpperCase() + word.slice(1);
+
+// "cloud_functions" -> Cloud Functions / gcp-cloud-functions
+export function gcpLegacyIconName(folder: string): IconName {
+  const label = folder
+    .split("_")
+    .filter((word) => word !== "-")
+    .map((word) => word.split("-").map(capitalize).join("-"))
+    .join(" ");
+  return { label, slug: `gcp-${toKebab(folder)}` };
+}
+
 // GCP icons live in one folder per product, named after it: "Cloud Run".
 export function gcpIconName(productFolder: string): IconName {
   return { label: productFolder, slug: `gcp-${toKebab(productFolder)}` };

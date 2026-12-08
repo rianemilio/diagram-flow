@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { awsIconName, azureIconName, gcpIconName } from "./iconNaming";
+import {
+  awsIconName,
+  azureIconName,
+  gcpIconName,
+  gcpLegacyIconName,
+} from "./iconNaming";
 
 describe("awsIconName", () => {
   it.each([
@@ -48,5 +53,21 @@ describe("azureIconName", () => {
       label: "Azure Spring Apps",
       slug: "azure-spring-apps",
     });
+  });
+});
+
+describe("gcpLegacyIconName", () => {
+  it("title-cases folder names and keeps known spellings", () => {
+    expect(gcpLegacyIconName("cloud_functions")).toEqual({
+      label: "Cloud Functions",
+      slug: "gcp-cloud-functions",
+    });
+    expect(gcpLegacyIconName("pubsub").label).toBe("Pub/Sub");
+    expect(gcpLegacyIconName("identity-aware_proxy").label).toBe(
+      "Identity-Aware Proxy",
+    );
+    expect(
+      gcpLegacyIconName("cloud_optimization_ai_-_fleet_routing_api").label,
+    ).toBe("Cloud Optimization AI Fleet Routing API");
   });
 });

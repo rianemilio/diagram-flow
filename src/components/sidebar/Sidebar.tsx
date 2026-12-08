@@ -58,7 +58,7 @@ export const Sidebar = () => {
   const tabIcons = useMemo<PaletteIcon[]>(
     () =>
       activeTab === "Geral"
-        ? GENERIC_ICONS
+        ? [...GENERIC_ICONS, ...ALL_ICONS.filter((i) => i.provider === "Tech")]
         : ALL_ICONS.filter((i) => i.provider === activeTab),
     [activeTab],
   );
