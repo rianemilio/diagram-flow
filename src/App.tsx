@@ -19,6 +19,7 @@ import { ServiceNode } from "./components/nodes/ServiceNode";
 import { DiagramEdge } from "./components/edges/DiagramEdge";
 import { Sidebar } from "./components/sidebar/Sidebar";
 import { Header } from "./components/layout/Header";
+import { PropertiesPanel } from "./components/panel/PropertiesPanel";
 import {
   ContextMenu,
   type ContextMenuState,
@@ -123,6 +124,8 @@ function FlowEditor() {
               nodeStrokeWidth={0}
             />
           </ReactFlow>
+
+          <PropertiesPanel nodes={nodes} edges={edges} />
 
           {menu && (
             <ContextMenu

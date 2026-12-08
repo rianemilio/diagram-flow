@@ -5,8 +5,7 @@ import { useDiagramStore } from "../../hooks/useDiagramStore";
 import { useUpdateNodeData } from "../../hooks/useUpdateNodeData";
 import { InlineLabel } from "./InlineLabel";
 import { NodeHandles } from "./NodeHandles";
-
-const ZONE_COLORS = ["#D69E2E", "#38A169", "#3182CE", "#E53E3E", "#805AD5"];
+import { PALETTE } from "../../utils/palette";
 
 export const ZoneNode = memo(
   ({ id, data, selected }: NodeProps<ZoneNodeType>) => {
@@ -49,7 +48,7 @@ export const ZoneNode = memo(
 
               {selected && (
                 <div className="flex gap-1 border-l border-gray-700 pl-2">
-                  {ZONE_COLORS.map((color) => (
+                  {PALETTE.map((color) => (
                     <button
                       key={color}
                       className={`w-3 h-3 rounded-full border border-gray-600 hover:scale-125 transition-transform ${data.color === color ? "ring-1 ring-white" : ""}`}
