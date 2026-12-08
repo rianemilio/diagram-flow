@@ -1,9 +1,9 @@
-const awsModules = import.meta.glob("../assets/aws/**/*.svg", {
+const awsModules = import.meta.glob("../assets/aws/Architecture-Service-Icons/**/*_64.svg", {
   eager: true,
   query: "?url",
   import: "default",
 });
-const gcpModules = import.meta.glob("../assets/gcp/**/*.svg", {
+const gcpModules = import.meta.glob("../assets/gcp/*/SVG/*.svg", {
   eager: true,
   query: "?url",
   import: "default",
@@ -19,14 +19,6 @@ export type CloudIcon = {
 const registry: Record<string, CloudIcon> = {};
 
 for (const path in awsModules) {
-  if (
-    path.includes("Resource-Icons") ||
-    path.includes("Category-Icons") ||
-    path.includes("Architecture-Group-Icons")
-  ) {
-    continue;
-  }
-
   const url = awsModules[path] as string;
   const filename = path.split("/").pop() || "";
 
