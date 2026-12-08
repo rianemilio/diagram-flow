@@ -11,8 +11,7 @@ import { useDiagramStore } from "./hooks/useDiagramStore";
 import { ZoneNode } from "./components/nodes/ZoneNode";
 import { ServiceNode } from "./components/nodes/ServiceNode";
 import { Sidebar } from "./components/sidebar/Sidebar";
-import { CopilotPanel } from "./components/copilot/CopilotPanel";
-import { FaDownload, FaCopy, FaTrash, FaRobot } from "react-icons/fa";
+import { FaDownload, FaCopy, FaTrash } from "react-icons/fa";
 
 const nodeTypes = { zone: ZoneNode, service: ServiceNode };
 
@@ -35,7 +34,6 @@ function FlowEditor() {
     type: "pane" | "node";
     id?: string;
   } | null>(null);
-  const [isCopilotOpen, setIsCopilotOpen] = useState(false);
 
   // --- LOGICA DE EXPORTAÇÃO (IMAGEM COMPLETA) ---
   const getFullDiagramImage = useCallback(
@@ -174,16 +172,6 @@ function FlowEditor() {
 
         <div className="flex gap-3">
           <button
-            onClick={() => setIsCopilotOpen(!isCopilotOpen)}
-            className={`flex items-center gap-2 px-4 py-1.5 rounded border text-sm transition-all font-bold ${
-              isCopilotOpen
-                ? "bg-purple-600 border-purple-500 text-white"
-                : "bg-[#252525] border-gray-700 text-purple-400"
-            }`}
-          >
-            <FaRobot /> Copilot
-          </button>
-          <button
             onClick={() =>
               getFullDiagramImage("png").then((url) => {
                 if (url) {
@@ -261,11 +249,6 @@ function FlowEditor() {
             </div>
           )}
         </div>
-
-        <CopilotPanel
-          isOpen={isCopilotOpen}
-          onClose={() => setIsCopilotOpen(false)}
-        />
       </div>
     </div>
   );

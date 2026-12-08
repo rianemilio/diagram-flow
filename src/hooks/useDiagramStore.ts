@@ -26,7 +26,6 @@ type DiagramState = {
     newPosition?: { x: number; y: number },
   ) => void;
   setDiagram: (nodes: AppNode[], edges: AppEdge[]) => void;
-  addEdges: (edges: AppEdge[]) => void;
 };
 
 const initialNodes: AppNode[] = [];
@@ -72,10 +71,5 @@ export const useDiagramStore = create<DiagramState>((set, get) => ({
   },
   setDiagram: (nodes, edges) => {
     set({ nodes, edges });
-  },
-  addEdges: (newEdges) => {
-    set((state) => ({
-      edges: [...state.edges, ...newEdges],
-    }));
   },
 }));
