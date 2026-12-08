@@ -1,9 +1,9 @@
 import { useCallback } from "react";
-import { getNodesBounds, useReactFlow } from "@xyflow/react";
+import { useReactFlow } from "@xyflow/react";
 import { toBlob, toPng } from "html-to-image";
 
 export function useImageExport() {
-  const { getNodes } = useReactFlow();
+  const { getNodes, getNodesBounds } = useReactFlow();
 
   // Renders the whole diagram, not just the visible viewport.
   const getExportTarget = useCallback(() => {
@@ -14,21 +14,8 @@ export function useImageExport() {
     );
     if (!element) return null;
 
-    const nodesWithAbs = allNodes.map((node) => {
-      const parent = node.parentId
-        ? allNodes.find((n) => n.id === node.parentId)
-        : undefined;
-      if (!parent) return node;
-      return {
-        ...node,
-        position: {
-          x: node.position.x + parent.position.x,
-          y: node.position.y + parent.position.y,
-        },
-      };
-    });
-
-    const bounds = getNodesBounds(nodesWithAbs);
+    // The instance version resolves child positions through their parents.
+    const bounds = getNodesBounds(allNodes);
     const padding = 40;
     const options = {
       backgroundColor: "#121212",
@@ -40,7 +27,7 @@ export function useImageExport() {
       },
     };
     return { element, options };
-  }, [getNodes]);
+  }, [getNodes, getNodesBounds]);
 
   const handleCopy = useCallback(async () => {
     const target = getExportTarget();
