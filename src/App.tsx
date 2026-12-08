@@ -24,10 +24,9 @@ function FlowEditor() {
     onEdgesChange,
     onConnect,
     addNode,
-    deleteNode,
     updateNodeParent,
   } = useDiagramStore();
-  const { screenToFlowPosition, getNodes } = useReactFlow();
+  const { screenToFlowPosition, getNodes, deleteElements } = useReactFlow();
 
   const [menu, setMenu] = useState<{
     x: number;
@@ -240,7 +239,7 @@ function FlowEditor() {
               {menu.type === "node" && (
                 <button
                   onClick={() => {
-                    if (menu.id) deleteNode(menu.id);
+                    if (menu.id) deleteElements({ nodes: [{ id: menu.id }] });
                     setMenu(null);
                   }}
                   className="w-full px-4 py-2 text-left text-sm text-red-400 hover:bg-red-500"

@@ -11,6 +11,7 @@ import {
   type OnConnect,
 } from "@xyflow/react";
 import type { AppNode, AppEdge } from "../types/diagram";
+import { sortParentsFirst } from "../utils/nodeOrder";
 
 type DiagramState = {
   nodes: AppNode[];
@@ -19,7 +20,6 @@ type DiagramState = {
   onEdgesChange: OnEdgesChange;
   onConnect: OnConnect;
   addNode: (node: AppNode) => void;
-  deleteNode: (id: string) => void;
   updateNodeParent: (
     id: string,
     newParentId?: string,
@@ -48,25 +48,20 @@ export const useDiagramStore = create<DiagramState>((set, get) => ({
     set({ nodes: [...get().nodes, node] });
   },
 
-  deleteNode: (id: string) => {
-    set((state) => ({
-      nodes: state.nodes.filter((n) => n.id !== id),
-      edges: state.edges.filter((e) => e.source !== id && e.target !== id),
-    }));
-  },
-
   updateNodeParent: (id, newParentId, newPosition) => {
     set((state) => ({
-      nodes: state.nodes.map((n) => {
-        if (n.id === id) {
-          return {
-            ...n,
-            parentId: newParentId,
-            position: newPosition || n.position,
-          };
-        }
-        return n;
-      }),
+      nodes: sortParentsFirst(
+        state.nodes.map((n) => {
+          if (n.id === id) {
+            return {
+              ...n,
+              parentId: newParentId,
+              position: newPosition || n.position,
+            };
+          }
+          return n;
+        }),
+      ),
     }));
   },
   setDiagram: (nodes, edges) => {
