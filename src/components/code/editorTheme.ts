@@ -1,28 +1,30 @@
 import { EditorView } from "@codemirror/view";
 
-// Matches the app's dark surfaces.
+// Follows the app theme through its color tokens.
 export const editorTheme = EditorView.theme(
   {
     "&": {
       height: "100%",
       fontSize: "13px",
-      backgroundColor: "#121212",
-      color: "#e5e7eb",
+      backgroundColor: "var(--color-canvas)",
+      color: "var(--color-fg)",
     },
     ".cm-scroller": {
       fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
     },
     ".cm-content": { caretColor: "#60a5fa" },
     ".cm-gutters": {
-      backgroundColor: "#121212",
-      color: "#4b5563",
+      backgroundColor: "var(--color-canvas)",
+      color: "var(--color-fg-subtle)",
       border: "none",
     },
-    ".cm-activeLine, .cm-activeLineGutter": { backgroundColor: "#1f1f23" },
+    ".cm-activeLine, .cm-activeLineGutter": { backgroundColor: "var(--color-card-hover)" },
     "&.cm-focused .cm-selectionBackground, .cm-selectionBackground": {
-      backgroundColor: "#1e3a5f !important",
+      backgroundColor: "var(--color-selection) !important",
     },
-    ".cm-tooltip": { backgroundColor: "#18181b", border: "1px solid #374151" },
+    ".cm-tooltip": {
+      backgroundColor: "var(--color-panel)",
+      border: "1px solid var(--color-line-strong)",
+    },
   },
-  { dark: true },
 );

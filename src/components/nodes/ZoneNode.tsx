@@ -36,8 +36,8 @@ export const ZoneNode = memo(
             <div
               className="absolute top-0 left-0 px-3 py-1 rounded-br-lg text-xs font-semibold flex items-center gap-3"
               style={{
-                backgroundColor: "#1E1E1E",
-                color: "#E4E4E7",
+                backgroundColor: "var(--color-panel)",
+                color: "var(--color-fg)",
                 borderRight: `1px solid ${data.color}`,
                 borderBottom: `1px solid ${data.color}`,
               }}
@@ -46,15 +46,15 @@ export const ZoneNode = memo(
                 value={data.label}
                 onCommit={(label) => update({ label })}
                 editable={!codeMode}
-                inputClassName="text-white"
+                inputClassName="text-fg"
               />
 
               {selected && !codeMode && (
-                <div className="flex gap-1 border-l border-gray-700 pl-2">
+                <div className="flex gap-1 border-l border-line-strong pl-2">
                   {PALETTE.map((color) => (
                     <button
                       key={color}
-                      className={`w-3 h-3 rounded-full border border-gray-600 hover:scale-125 transition-transform ${data.color === color ? "ring-1 ring-white" : ""}`}
+                      className={`w-3 h-3 rounded-full border border-line-strong hover:scale-125 transition-transform ${data.color === color ? "ring-1 ring-fg" : ""}`}
                       style={{ backgroundColor: color }}
                       onClick={() => update({ color })}
                     />

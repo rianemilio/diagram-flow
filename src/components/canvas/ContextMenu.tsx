@@ -18,12 +18,12 @@ export const ContextMenu = ({ menu, onCopyImage, onDeleteNode }: Props) => {
   return (
     <div
       style={{ top: menu.y, left: menu.x }}
-      className="fixed z-50 bg-[#1e1e1e] border border-gray-700 rounded py-2 shadow-xl min-w-[150px]"
+      className="fixed z-50 bg-panel border border-line-strong rounded py-2 shadow-xl min-w-[150px]"
     >
       {menu.type === "pane" && (
         <button
           onClick={onCopyImage}
-          className="w-full px-4 py-2 text-left text-sm text-gray-200 hover:bg-blue-600"
+          className="w-full px-4 py-2 text-left text-sm text-fg hover:bg-blue-600 hover:text-white"
         >
           <FaCopy className="inline mr-2" />
           Copiar PNG
@@ -32,7 +32,7 @@ export const ContextMenu = ({ menu, onCopyImage, onDeleteNode }: Props) => {
       {nodeId && (
         <button
           onClick={() => onDeleteNode(nodeId)}
-          className="w-full px-4 py-2 text-left text-sm text-red-400 hover:bg-red-500"
+          className="w-full px-4 py-2 text-left text-sm text-red-500 hover:bg-red-500 hover:text-white"
         >
           <FaTrash className="inline mr-2" />
           Deletar

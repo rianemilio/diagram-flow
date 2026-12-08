@@ -27,7 +27,7 @@ export const NodeHandles = ({ sideY, connectable }: Props) => (
             ? { top: sideY }
             : undefined
         }
-        className="!w-2.5 !h-2.5 !bg-blue-500 !border-2 !border-[#121212] opacity-0 group-hover:opacity-100 transition-opacity"
+        className="!w-2.5 !h-2.5 !bg-blue-500 !border-2 !border-canvas opacity-0 group-hover:opacity-100 transition-opacity"
       />
     ))}
   </>

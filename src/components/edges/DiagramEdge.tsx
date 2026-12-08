@@ -61,7 +61,7 @@ export const DiagramEdge = memo((props: EdgeProps<AppEdge>) => {
       {showLabel && (
         <EdgeLabelRenderer>
           <div
-            className="nodrag nopan absolute pointer-events-auto px-1.5 py-0.5 rounded bg-[#18181B] border border-gray-700 text-[11px] text-gray-200"
+            className="nodrag nopan absolute pointer-events-auto px-1.5 py-0.5 rounded bg-panel border border-line-strong text-[11px] text-fg"
             style={{
               transform: `translate(-50%, -50%) translate(${labelX}px, ${labelY}px)`,
             }}
@@ -74,7 +74,7 @@ export const DiagramEdge = memo((props: EdgeProps<AppEdge>) => {
               startEditing={addingLabel}
               editable={!codeMode}
               onClose={() => setAddingLabel(false)}
-              inputClassName="text-[11px] text-white text-center"
+              inputClassName="text-[11px] text-fg text-center"
             />
           </div>
         </EdgeLabelRenderer>

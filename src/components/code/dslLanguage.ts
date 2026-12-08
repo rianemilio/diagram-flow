@@ -45,13 +45,17 @@ const dsl = StreamLanguage.define<State>({
 });
 
 const highlight = HighlightStyle.define([
-  { tag: tags.comment, color: "#6b7280", fontStyle: "italic" },
-  { tag: tags.string, color: "#a5d6a7" },
-  { tag: tags.keyword, color: "#c084fc" },
-  { tag: tags.propertyName, color: "#7dd3fc" },
-  { tag: tags.atom, color: "#fcd34d" },
-  { tag: tags.operator, color: "#f472b6", fontWeight: "bold" },
-  { tag: [tags.brace, tags.squareBracket], color: "#9ca3af" },
+  { tag: tags.comment, color: "var(--color-fg-subtle)", fontStyle: "italic" },
+  { tag: tags.string, color: "var(--color-syntax-string)" },
+  { tag: tags.keyword, color: "var(--color-syntax-keyword)" },
+  { tag: tags.propertyName, color: "var(--color-syntax-property)" },
+  { tag: tags.atom, color: "var(--color-syntax-atom)" },
+  {
+    tag: tags.operator,
+    color: "var(--color-syntax-operator)",
+    fontWeight: "bold",
+  },
+  { tag: [tags.brace, tags.squareBracket], color: "var(--color-fg-subtle)" },
 ]);
 
 export const dslSupport = [dsl, syntaxHighlighting(highlight)];

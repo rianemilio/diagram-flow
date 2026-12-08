@@ -32,13 +32,13 @@ export const ModeSwitch = ({
 
   return (
     <div className="flex items-center gap-2">
-      <div className="flex bg-[#121212] p-0.5 rounded border border-gray-800">
+      <div className="flex bg-canvas p-0.5 rounded border border-line">
         {MODES.map(({ value, label, Icon, title }) => (
           <button
             key={value}
             title={title}
             onClick={() => value !== mode && switchMode(value)}
-            className={`flex items-center gap-1.5 px-3 py-1 text-xs rounded ${value === mode ? "bg-[#2A2A2D] text-white" : "text-gray-500 hover:text-gray-300"}`}
+            className={`flex items-center gap-1.5 px-3 py-1 text-xs rounded ${value === mode ? "bg-card-hover text-fg" : "text-fg-subtle hover:text-fg-muted"}`}
           >
             <Icon size={10} /> {label}
           </button>
@@ -48,7 +48,7 @@ export const ModeSwitch = ({
         <button
           onClick={onResetLayout}
           title="Descartar posições ajustadas à mão e refazer o layout automático"
-          className="flex items-center gap-1.5 px-2 py-1 text-xs rounded text-gray-400 hover:text-white hover:bg-[#333]"
+          className="flex items-center gap-1.5 px-2 py-1 text-xs rounded text-fg-muted hover:text-fg hover:bg-raised"
         >
           <FaSyncAlt size={10} /> Reset layout
         </button>

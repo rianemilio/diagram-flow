@@ -16,7 +16,9 @@ export function useImageExport() {
 
     const padding = 40;
     const options = {
-      backgroundColor: "#121212",
+      backgroundColor: getComputedStyle(element).getPropertyValue(
+        "--color-canvas",
+      ),
       width: bounds.width + padding * 2,
       height: bounds.height + padding * 2,
       pixelRatio: 2,

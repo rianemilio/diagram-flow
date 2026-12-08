@@ -54,7 +54,7 @@ export function DiagramAnnotations({ title, legend }: Props) {
       {title && (
         <h1
           {...annotation}
-          className="absolute pointer-events-none whitespace-nowrap text-2xl font-semibold text-gray-100"
+          className="absolute pointer-events-none whitespace-nowrap text-2xl font-semibold text-fg"
           style={{
             transform: `translate(${bounds.x}px, ${bounds.y - GAP}px) translateY(-100%)`,
           }}
@@ -65,7 +65,7 @@ export function DiagramAnnotations({ title, legend }: Props) {
       {legend && legend.items.length > 0 && (
         <ul
           {...annotation}
-          className="absolute pointer-events-none flex flex-col gap-2 p-3 rounded-md border border-gray-700 bg-[#1a1a1a] text-xs text-gray-300"
+          className="absolute pointer-events-none flex flex-col gap-2 p-3 rounded-md border border-line-strong bg-panel text-xs text-fg-muted"
           style={{
             transform: legendTransform(legend.position, bounds, Boolean(title)),
           }}

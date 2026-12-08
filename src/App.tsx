@@ -41,7 +41,7 @@ function FlowEditor() {
   useKeyboardShortcuts(shortcuts);
 
   return (
-    <div className="w-screen h-screen bg-[#121212] flex flex-col select-none overflow-hidden">
+    <div className="w-screen h-screen bg-canvas text-fg flex flex-col select-none overflow-hidden">
       <Header
         onNew={clearDiagram}
         onExport={downloadImage}
@@ -57,7 +57,7 @@ function FlowEditor() {
         {codeMode && (
           <Suspense
             fallback={
-              <div className="w-[380px] shrink-0 border-r border-gray-800" />
+              <div className="w-[380px] shrink-0 border-r border-line" />
             }
           >
             <CodePanel errors={errors} />

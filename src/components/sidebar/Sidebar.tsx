@@ -18,7 +18,7 @@ type Tab = "Geral" | "AWS" | "Azure" | "GCP";
 
 // Each provider's tab is highlighted in its brand color.
 const TABS: { id: Tab; activeClass: string }[] = [
-  { id: "Geral", activeClass: "text-white" },
+  { id: "Geral", activeClass: "text-fg" },
   { id: "AWS", activeClass: "text-[#FF9900]" },
   { id: "Azure", activeClass: "text-[#0089D6]" },
   { id: "GCP", activeClass: "text-[#4285F4]" },
@@ -87,7 +87,7 @@ export const Sidebar = () => {
       style={{ width: isOpen ? "280px" : "0px", transition: "width 0.3s ease" }}
     >
       <aside
-        className="absolute top-0 left-0 h-full bg-[#18181B] border-r border-gray-800 flex flex-col"
+        className="absolute top-0 left-0 h-full bg-panel border-r border-line flex flex-col"
         style={{
           width: "280px",
           transform: isOpen ? "translateX(0)" : "translateX(-100%)",
@@ -95,7 +95,7 @@ export const Sidebar = () => {
         }}
       >
         <div className="p-4 flex flex-col h-full gap-4">
-          <h2 className="text-gray-400 text-xs font-bold uppercase tracking-widest">
+          <h2 className="text-fg-muted text-xs font-bold uppercase tracking-widest">
             Componentes
           </h2>
 
@@ -116,14 +116,14 @@ export const Sidebar = () => {
             </div>
           )}
 
-          <hr className="border-gray-800" />
+          <hr className="border-line" />
 
-          <div className="flex bg-[#121212] p-1 rounded-md border border-gray-800">
+          <div className="flex bg-canvas p-1 rounded-md border border-line">
             {TABS.map(({ id, activeClass }) => (
               <button
                 key={id}
                 onClick={() => selectTab(id)}
-                className={`flex-1 py-1.5 text-xs font-bold rounded ${activeTab === id ? `bg-[#252525] ${activeClass}` : "text-gray-500 hover:text-gray-300"}`}
+                className={`flex-1 py-1.5 text-xs font-bold rounded ${activeTab === id ? `bg-card ${activeClass}` : "text-fg-subtle hover:text-fg-muted"}`}
               >
                 {id}
               </button>
@@ -131,20 +131,20 @@ export const Sidebar = () => {
           </div>
           <div className="flex flex-col gap-2">
             <div className="relative">
-              <FaSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 text-xs" />
+              <FaSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-fg-subtle text-xs" />
               <input
                 type="text"
                 placeholder="Buscar por serviço ou categoria..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full bg-[#121212] border border-gray-800 rounded-md py-2 pl-8 pr-3 text-xs text-gray-200 outline-none focus:border-blue-500 transition-colors"
+                className="w-full bg-canvas border border-line rounded-md py-2 pl-8 pr-3 text-xs text-fg outline-none focus:border-blue-500 transition-colors"
               />
             </div>
 
             <select
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
-              className="w-full bg-[#121212] border border-gray-800 rounded-md py-1.5 px-2 text-xs text-gray-400 outline-none focus:border-blue-500 transition-colors cursor-pointer custom-scrollbar"
+              className="w-full bg-canvas border border-line rounded-md py-1.5 px-2 text-xs text-fg-muted outline-none focus:border-blue-500 transition-colors cursor-pointer custom-scrollbar"
             >
               {categories.map((cat) => (
                 <option key={cat} value={cat}>
@@ -168,7 +168,7 @@ export const Sidebar = () => {
                       icon: icon.id,
                     })
                   }
-                  className={`flex flex-col items-center justify-between px-1 py-2 h-24 rounded-lg bg-[#252525] border border-gray-800 ${codeMode ? "cursor-pointer" : "cursor-grab"} hover:border-blue-500 hover:bg-[#2A2A2D] transition-all gap-1 group overflow-hidden relative`}
+                  className={`flex flex-col items-center justify-between px-1 py-2 h-24 rounded-lg bg-card border border-line ${codeMode ? "cursor-pointer" : "cursor-grab"} hover:border-blue-500 hover:bg-card-hover transition-all gap-1 group overflow-hidden relative`}
                   title={
                     codeMode
                       ? `Adicionar ao código: [icon: ${iconToCode(icon.id)}]`
@@ -188,14 +188,14 @@ export const Sidebar = () => {
                       />
                     )}
                   </div>
-                  <span className="text-[10px] text-center text-gray-400 group-hover:text-gray-200 line-clamp-3 break-words w-full leading-tight">
+                  <span className="text-[10px] text-center text-fg-muted group-hover:text-fg line-clamp-3 break-words w-full leading-tight">
                     {withoutVendorPrefix(icon.label)}
                   </span>
                 </div>
               ))}
 
               {filteredIcons.length === 0 && (
-                <div className="col-span-3 text-center text-gray-500 text-xs py-8">
+                <div className="col-span-3 text-center text-fg-subtle text-xs py-8">
                   Nenhum serviço encontrado.
                 </div>
               )}
@@ -206,7 +206,7 @@ export const Sidebar = () => {
 
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="absolute top-1/2 -translate-y-1/2 -right-6 w-6 h-16 bg-[#18181B] border-y border-r border-gray-800 text-gray-400 rounded-r-md flex items-center justify-center hover:text-white hover:bg-[#252525] transition-colors cursor-pointer shadow-lg"
+        className="absolute top-1/2 -translate-y-1/2 -right-6 w-6 h-16 bg-panel border-y border-r border-line text-fg-muted rounded-r-md flex items-center justify-center hover:text-fg hover:bg-card transition-colors cursor-pointer shadow-lg"
       >
         {isOpen ? <FaChevronLeft size={10} /> : <FaChevronRight size={10} />}
       </button>

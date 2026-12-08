@@ -9,6 +9,7 @@ import {
 } from "@xyflow/react";
 import { useDiagramStore } from "../../hooks/useDiagramStore";
 import { useImageExport } from "../../hooks/useImageExport";
+import { useTheme } from "../../hooks/useTheme";
 import { useCanvasDrop } from "../../hooks/useCanvasDrop";
 import type { AppNode } from "../../types/diagram";
 import { ZoneNode } from "../nodes/ZoneNode";
@@ -43,6 +44,7 @@ export function DiagramCanvas({ codeMode, annotations }: Props) {
   const { copyImage } = useImageExport();
   const { onDrop, onNodeDragStop } = useCanvasDrop();
   const [menu, setMenu] = useState<ContextMenuState | null>(null);
+  const theme = useTheme((s) => s.theme);
 
   // Any click, anywhere on the page, closes the context menu.
   useEffect(() => {
@@ -89,16 +91,16 @@ export function DiagramCanvas({ codeMode, annotations }: Props) {
         fitViewOptions={{ maxZoom: 1, padding: 0.2 }}
         snapToGrid
         snapGrid={[10, 10]}
-        colorMode="dark"
+        colorMode={theme}
         proOptions={{ hideAttribution: true }}
       >
-        <Background color="#222" gap={20} />
+        <Background color="var(--color-grid)" gap={20} />
         {annotations && <DiagramAnnotations {...annotations} />}
         <Controls showInteractive={false} />
         <MiniMap<AppNode>
           pannable
           zoomable
-          nodeColor={(n) => (n.type === "zone" ? n.data.color : "#666")}
+          nodeColor={(n) => (n.type === "zone" ? n.data.color : "var(--color-fg-subtle)")}
           nodeStrokeWidth={0}
         />
       </ReactFlow>

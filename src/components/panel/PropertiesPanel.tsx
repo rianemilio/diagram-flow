@@ -24,9 +24,9 @@ export const PropertiesPanel = ({
   const isEdge = "source" in item;
 
   return (
-    <aside className="absolute top-4 right-4 z-10 w-64 flex flex-col gap-4 p-4 rounded-lg bg-[#18181B]/95 border border-gray-800 shadow-xl">
+    <aside className="absolute top-4 right-4 z-10 w-64 flex flex-col gap-4 p-4 rounded-lg bg-panel/95 border border-line shadow-xl">
       <div className="flex items-center justify-between">
-        <h2 className="text-xs font-bold uppercase tracking-widest text-gray-400">
+        <h2 className="text-xs font-bold uppercase tracking-widest text-fg-muted">
           {TITLES[item.type ?? "diagram"]}
         </h2>
         <button
@@ -34,7 +34,7 @@ export const PropertiesPanel = ({
           onClick={() =>
             deleteElements(isEdge ? { edges: [item] } : { nodes: [item] })
           }
-          className="p-1.5 rounded text-gray-500 hover:text-red-400 hover:bg-red-500/10"
+          className="p-1.5 rounded text-fg-subtle hover:text-red-400 hover:bg-red-500/10"
         >
           <FaTrash size={11} />
         </button>

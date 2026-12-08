@@ -17,8 +17,8 @@ export const ServiceNode = memo(
         value={data.label}
         onCommit={(next) => update({ label: next })}
         editable={!codeMode}
-        className="text-xs text-gray-300 font-medium whitespace-nowrap"
-        inputClassName="text-xs text-white text-center"
+        className="text-xs text-fg-muted font-medium whitespace-nowrap"
+        inputClassName="text-xs text-fg text-center"
       />
     );
 
@@ -26,7 +26,7 @@ export const ServiceNode = memo(
     // name in diagram code.
     if (!isKnownIcon(data.icon))
       return (
-        <div className="relative px-4 py-2.5 rounded-md bg-[#252525] border border-gray-700 shadow-lg group hover:border-blue-500 transition-all">
+        <div className="relative px-4 py-2.5 rounded-md bg-card border border-line-strong shadow-lg group hover:border-blue-500 transition-all">
           {label}
           <NodeHandles connectable={isConnectable} />
         </div>
@@ -34,7 +34,7 @@ export const ServiceNode = memo(
 
     return (
       <div className="relative flex flex-col items-center justify-center gap-2 group">
-        <div className="p-2 rounded-md bg-[#252525] border border-gray-700 shadow-lg group-hover:border-blue-500 transition-all cursor-pointer flex items-center justify-center w-12 h-12">
+        <div className="p-2 rounded-md bg-card border border-line-strong shadow-lg group-hover:border-blue-500 transition-all cursor-pointer flex items-center justify-center w-12 h-12">
           <ServiceIcon icon={data.icon} label={data.label} />
         </div>
         {label}
