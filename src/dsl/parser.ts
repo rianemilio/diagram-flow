@@ -1,0 +1,184 @@
+import type { ArrowDirection } from "../types/diagram";
+import type {
+  Direction,
+  DslEdge,
+  DslError,
+  DslNode,
+  DslProps,
+  ParseResult,
+} from "./types";
+import {
+  indexOfTopLevel,
+  splitOperators,
+  splitTopLevel,
+  stripComment,
+} from "./scan";
+import { parseNameAndProps, splitTrailingProps, unquote } from "./props";
+
+const ARROWS: Record<string, { arrow: ArrowDirection; dashed: boolean }> = {
+  ">": { arrow: "forward", dashed: false },
+  "<": { arrow: "backward", dashed: false },
+  "<>": { arrow: "both", dashed: false },
+  "-": { arrow: "none", dashed: false },
+  "--": { arrow: "none", dashed: true },
+  "-->": { arrow: "forward", dashed: true },
+  "<--": { arrow: "backward", dashed: true },
+  "<-->": { arrow: "both", dashed: true },
+};
+
+// Eraser's diagram-level statements; the ones not supported yet are ignored.
+const KEYWORDS = new Set([
+  "title",
+  "direction",
+  "connectorstyle",
+  "colormode",
+  "stylemode",
+  "typeface",
+  "textsize",
+  "layout",
+  "wrap",
+]);
+const DIRECTIONS = new Set<Direction>(["right", "down", "left", "up"]);
+const CONNECTOR_STYLES = new Set(["elbow", "straight", "arc"]);
+
+export function parse(source: string): ParseResult {
+  const nodes = new Map<string, DslNode>();
+  const edges: DslEdge[] = [];
+  const errors: DslError[] = [];
+  const groups: { name: string; line: number }[] = [];
+  let title: string | undefined;
+  let direction: Direction = "right";
+  let connectorStyle: string | undefined;
+  let line = 0;
+
+  const fail = (message: string) => errors.push({ line, message });
+  const currentGroup = () => groups.at(-1)?.name;
+
+  const declare = (name: string, props: DslProps, isGroup: boolean) => {
+    const existing = nodes.get(name);
+    if (existing && !existing.implicit)
+      return fail(`"${name}" is already defined`);
+    nodes.set(name, {
+      name,
+      props: { ...existing?.props, ...props },
+      isGroup,
+      parent: currentGroup(),
+      implicit: false,
+    });
+  };
+
+  // A name used in a connection: created where it is first mentioned.
+  const reference = (name: string, props: DslProps) => {
+    const existing = nodes.get(name);
+    if (existing) existing.props = { ...existing.props, ...props };
+    else
+      nodes.set(name, {
+        name,
+        props,
+        isGroup: false,
+        parent: currentGroup(),
+        implicit: true,
+      });
+  };
+
+  const directive = (keyword: string, value: string) => {
+    if (keyword === "title") title = unquote(value);
+    if (keyword === "direction") {
+      if (DIRECTIONS.has(value as Direction)) direction = value as Direction;
+      else fail(`Unknown direction "${value}": use right, down, left or up`);
+    }
+    if (keyword === "connectorstyle") {
+      if (CONNECTOR_STYLES.has(value)) connectorStyle = value;
+      else
+        fail(`Unknown connectorStyle "${value}": use elbow, straight or arc`);
+    }
+  };
+
+  const connection = (
+    segments: string[],
+    operators: string[],
+    labelPart?: string,
+  ) => {
+    const ends = segments.map((segment) =>
+      splitTopLevel(segment, ",").map(parseNameAndProps),
+    );
+    if (ends.some((list) => list.some((end) => !end.name)))
+      return fail("A connection is missing a name on one side");
+    ends.flat().forEach(({ name, props }) => reference(name, props));
+
+    const { head, props } = splitTrailingProps(labelPart ?? "");
+    const edgeProps =
+      connectorStyle && !props.connectorStyle
+        ? { ...props, connectorStyle }
+        : props;
+    const label = unquote(head) || undefined;
+    operators.forEach((op, k) => {
+      for (const from of ends[k])
+        for (const to of ends[k + 1])
+          edges.push({
+            from: from.name,
+            to: to.name,
+            ...ARROWS[op],
+            label,
+            props: edgeProps,
+          });
+    });
+  };
+
+  const statement = (text: string) => {
+    if (text === "}") {
+      if (!groups.pop()) fail('Unexpected "}" with no open group');
+      return;
+    }
+    const colon = indexOfTopLevel(text, ":");
+    const left = colon === -1 ? text : text.slice(0, colon);
+    const { segments, operators } = splitOperators(left);
+    if (operators.length > 0)
+      return connection(
+        segments,
+        operators,
+        colon === -1 ? undefined : text.slice(colon + 1),
+      );
+
+    const [keyword, ...rest] = text.split(/\s+/);
+    if (KEYWORDS.has(keyword.toLowerCase()) && colon === -1)
+      return directive(keyword.toLowerCase(), rest.join(" "));
+    if (colon !== -1)
+      return fail('Unexpected ":": only connections take a label');
+
+    const closesToo = text.endsWith("{}");
+    if (text.endsWith("{")) {
+      const { name, props } = parseNameAndProps(text.slice(0, -1));
+      if (!name) return fail("A group needs a name before {");
+      declare(name, props, true);
+      groups.push({ name, line });
+      return;
+    }
+    if (closesToo) {
+      const { name, props } = parseNameAndProps(text.slice(0, -2));
+      return name
+        ? declare(name, props, true)
+        : fail("A group needs a name before {");
+    }
+    const { name, props } = parseNameAndProps(text);
+    if (!name) return fail("Expected a name");
+    declare(name, props, false);
+  };
+
+  source.split("\n").forEach((raw, index) => {
+    line = index + 1;
+    const text = stripComment(raw).trim();
+    if (text) statement(text);
+  });
+
+  for (const group of groups)
+    errors.push({
+      line: group.line,
+      message: `Group "${group.name}" is never closed`,
+    });
+
+  return {
+    diagram: { title, direction, nodes: [...nodes.values()], edges },
+    errors,
+  };
+}
