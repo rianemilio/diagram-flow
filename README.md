@@ -1,5 +1,7 @@
 # Diagram Flow
 
+**English** | [Português](README.pt-BR.md)
+
 A browser app for drawing architecture diagrams, flowcharts and sequence
 diagrams, either on a canvas or as code. The code syntax follows
 [Eraser](https://www.eraser.io/)'s diagram-as-code.
