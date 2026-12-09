@@ -5,8 +5,10 @@ import {
   getBezierPath,
   getSmoothStepPath,
   getStraightPath,
+  Position,
   type EdgeProps,
 } from "@xyflow/react";
+import { alignTarget } from "../../utils/geometry";
 import type { AppEdge, EdgePath } from "../../types/diagram";
 import { DEFAULT_EDGE_COLORS } from "../../utils/edgeStyle";
 import { useTheme } from "../../hooks/useTheme";
@@ -34,6 +36,21 @@ const PATHS: Record<EdgePath, (p: PathParams) => [string, number, number]> = {
   },
 };
 
+const isSideways = (side: Position) =>
+  side === Position.Left || side === Position.Right;
+
+// Only an edge leaving and entering on the same axis can run straight.
+function alignedTarget(p: PathParams) {
+  const sideways = isSideways(p.sourcePosition ?? Position.Bottom);
+  if (sideways !== isSideways(p.targetPosition ?? Position.Top)) return {};
+  const { x, y } = alignTarget(
+    { x: p.sourceX, y: p.sourceY },
+    { x: p.targetX, y: p.targetY },
+    sideways,
+  );
+  return { targetX: x, targetY: y };
+}
+
 export const DiagramEdge = memo((props: EdgeProps<AppEdge>) => {
   const { id, data, selected, markerStart, markerEnd } = props;
   const update = useUpdateEdgeData(id);
@@ -43,6 +60,7 @@ export const DiagramEdge = memo((props: EdgeProps<AppEdge>) => {
   const rough = useIsRough();
   const [smooth, labelX, labelY] = PATHS[data?.path ?? "elbow"]({
     ...props,
+    ...alignedTarget(props),
     offset: data?.offset,
   });
   const path = useMemo(
