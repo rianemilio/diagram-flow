@@ -32,6 +32,9 @@ function iconManifest(): Plugin {
 }
 
 // https://vite.dev/config/
-export default defineConfig({
+// GitHub Pages serves the app under /<repo>/, so the deploy workflow sets
+// BASE_PATH; dev and local builds stay at the root.
+export default defineConfig(({ command }) => ({
+  base: command === "build" ? (process.env.BASE_PATH ?? "/") : "/",
   plugins: [react(), tailwindcss(), iconManifest()],
-});
+}));
