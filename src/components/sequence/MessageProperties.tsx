@@ -9,12 +9,7 @@ import {
 } from "../../dsl/sequence/edit";
 import { PanelFrame } from "../panel/PanelFrame";
 import { ARROWS, LINES } from "../panel/connectionOptions";
-import {
-  ColorSwatches,
-  Field,
-  OptionGroup,
-  TextField,
-} from "../panel/fields";
+import { ColorSwatches, Field, OptionGroup, TextField } from "../panel/fields";
 
 const edit = (change: (source: string) => string) => {
   const { source, editSource } = useDiagramStore.getState();
@@ -38,7 +33,9 @@ export function MessageProperties({
           key={`${line}:${text}`}
           value={text}
           placeholder="Ex.: POST /login"
-          onCommit={(label) => edit((code) => setMessageLabel(code, line, label))}
+          onCommit={(label) =>
+            edit((code) => setMessageLabel(code, line, label))
+          }
         />
       </Field>
       <Field label="Seta">

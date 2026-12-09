@@ -83,8 +83,8 @@ describe("setMessageStyle", () => {
     expect(setMessageStyle("A > B: hi", 1, { color: "blue" })).toBe(
       "A > B: hi [color: blue]",
     );
-    expect(setMessageStyle("A > B: [color: red]", 1, { color: undefined })).toBe(
-      "A > B",
-    );
+    expect(
+      setMessageStyle("A > B: [color: red]", 1, { color: undefined }),
+    ).toBe("A > B");
   });
 });

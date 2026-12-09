@@ -9,8 +9,7 @@ const LABEL_PADDING = 48;
 // How far a message to oneself loops out before its label.
 export const SELF_LOOP = 36;
 
-export const actorLabel = (actor: SeqActor) =>
-  actor.props.label ?? actor.name;
+export const actorLabel = (actor: SeqActor) => actor.props.label ?? actor.name;
 
 export const actorWidth = (actor: SeqActor) =>
   Math.max(100, textWidth(actorLabel(actor)) + (actor.props.icon ? 56 : 32));

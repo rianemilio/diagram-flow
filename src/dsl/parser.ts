@@ -53,9 +53,7 @@ export function parse(source: string): ParseResult {
 
   const checkShape = ({ shape }: DslProps) => {
     if (shape !== undefined && !isShape(shape))
-      fail(
-        `Unknown shape "${shape}": use ${Object.keys(SHAPES).join(", ")}`,
-      );
+      fail(`Unknown shape "${shape}": use ${Object.keys(SHAPES).join(", ")}`);
   };
 
   const declare = (name: string, props: DslProps, isGroup: boolean) => {

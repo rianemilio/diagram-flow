@@ -50,7 +50,9 @@ function contentProps(node: AppNode): [string, string | undefined][] {
     case "zone":
       return [["color", colorToName(node.data.color)]];
     case "service":
-      return [["icon", node.data.icon ? iconToCode(node.data.icon) : undefined]];
+      return [
+        ["icon", node.data.icon ? iconToCode(node.data.icon) : undefined],
+      ];
     case "shape":
       return [
         ["shape", node.data.shape],

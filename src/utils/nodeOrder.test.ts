@@ -10,7 +10,11 @@ describe("sortParentsFirst", () => {
   });
 
   it("moves a parent in front of a child that precedes it", () => {
-    const nodes = [{ id: "svc", parentId: "zone" }, { id: "other" }, { id: "zone" }];
+    const nodes = [
+      { id: "svc", parentId: "zone" },
+      { id: "other" },
+      { id: "zone" },
+    ];
     expect(ids(sortParentsFirst(nodes))).toEqual(["zone", "svc", "other"]);
   });
 

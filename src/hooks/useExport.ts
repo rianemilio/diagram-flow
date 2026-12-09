@@ -45,9 +45,8 @@ export function useExport() {
       ".react-flow__viewport",
     );
     if (!bounds || !element) return null;
-    const background = getComputedStyle(element).getPropertyValue(
-      "--color-canvas",
-    );
+    const background =
+      getComputedStyle(element).getPropertyValue("--color-canvas");
     const settings = useExportSettings.getState();
     const options = {
       ...imageOptions(bounds, settings, background),

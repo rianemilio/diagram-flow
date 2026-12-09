@@ -49,10 +49,7 @@ export function LegendSwatch({ item }: { item: LegendItem }) {
   const fallback = DEFAULT_EDGE_COLORS[theme];
   if (item.connection)
     return (
-      <ConnectionSample
-        style={item.connection}
-        color={color ?? fallback}
-      />
+      <ConnectionSample style={item.connection} color={color ?? fallback} />
     );
   if (item.icon)
     return (

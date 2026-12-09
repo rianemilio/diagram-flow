@@ -21,20 +21,19 @@ export const isShape = (value: string): value is Shape => value in SHAPES;
 
 // Smallest box per shape, and how much of its width the label cannot use:
 // slanted and pointed shapes keep their text away from the edges.
-const BASE: Record<Shape, { width: number; height: number; inset: number }> =
-  {
-    rectangle: { width: 120, height: 48, inset: 32 },
-    oval: { width: 120, height: 48, inset: 40 },
-    ellipse: { width: 130, height: 64, inset: 56 },
-    diamond: { width: 140, height: 80, inset: 90 },
-    cylinder: { width: 110, height: 72, inset: 32 },
-    document: { width: 120, height: 60, inset: 32 },
-    hexagon: { width: 130, height: 56, inset: 56 },
-    parallelogram: { width: 130, height: 48, inset: 56 },
-    trapezoid: { width: 130, height: 52, inset: 64 },
-    triangle: { width: 120, height: 90, inset: 100 },
-    star: { width: 110, height: 104, inset: 80 },
-  };
+const BASE: Record<Shape, { width: number; height: number; inset: number }> = {
+  rectangle: { width: 120, height: 48, inset: 32 },
+  oval: { width: 120, height: 48, inset: 40 },
+  ellipse: { width: 130, height: 64, inset: 56 },
+  diamond: { width: 140, height: 80, inset: 90 },
+  cylinder: { width: 110, height: 72, inset: 32 },
+  document: { width: 120, height: 60, inset: 32 },
+  hexagon: { width: 130, height: 56, inset: 56 },
+  parallelogram: { width: 130, height: 48, inset: 56 },
+  trapezoid: { width: 130, height: 52, inset: 64 },
+  triangle: { width: 120, height: 90, inset: 100 },
+  star: { width: 110, height: 104, inset: 80 },
+};
 
 // Rough width of a 12px label; React Flow measures the real node later.
 const CHAR_WIDTH = 7;
@@ -52,7 +51,9 @@ function starPoints(w: number, h: number) {
   for (let i = 0; i < 10; i++) {
     const angle = -Math.PI / 2 + (i * Math.PI) / 5;
     const r = i % 2 === 0 ? 1 : 0.45;
-    points.push(`${w / 2 + (r * w * Math.cos(angle)) / 2} ${h * 0.55 + r * h * 0.5 * Math.sin(angle)}`);
+    points.push(
+      `${w / 2 + (r * w * Math.cos(angle)) / 2} ${h * 0.55 + r * h * 0.5 * Math.sin(angle)}`,
+    );
   }
   return `M ${points.join(" L ")} Z`;
 }

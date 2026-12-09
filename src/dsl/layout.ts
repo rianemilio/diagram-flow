@@ -87,9 +87,7 @@ export function loopAround(
       : (["y", "height", "width", ["bottom", "top"]] as const);
   const lo = Math.min(from[axis], to[axis]);
   const hi = Math.max(from[axis] + from[length], to[axis] + to[length]);
-  const beside = others.filter(
-    (r) => r[axis] < hi && r[axis] + r[length] > lo,
-  );
+  const beside = others.filter((r) => r[axis] < hi && r[axis] + r[length] > lo);
   const ends = [from, to];
   const farEnd = Math.max(...ends.map((r) => r[cross] + r[size]));
   const nearEnd = Math.min(...ends.map((r) => r[cross]));

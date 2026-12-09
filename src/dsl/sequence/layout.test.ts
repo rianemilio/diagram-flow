@@ -54,7 +54,9 @@ describe("layoutSequence", () => {
     expect(data.sections.map((s) => s.label)).toEqual(["ok", "no"]);
     expect(data.sections[1].top).toBeGreaterThan(data.sections[0].top);
     const inner = byId(nodes, "seq:msg:5");
-    expect(inner.position.y).toBeLessThan(block.position.y + (block.data as { height: number }).height);
+    expect(inner.position.y).toBeLessThan(
+      block.position.y + (block.data as { height: number }).height,
+    );
   });
 
   it("runs every lifeline down past the last message", () => {

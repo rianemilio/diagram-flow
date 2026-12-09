@@ -19,8 +19,7 @@ const CodePanel = lazy(() =>
 );
 
 function FlowEditor() {
-  const { history, undo, redo, mode, diagramType } =
-    useDiagramStore();
+  const { history, undo, redo, mode, diagramType } = useDiagramStore();
   useOpenSharedLink();
   const codeSync = useCodeSync();
   const sequence = useSequence();

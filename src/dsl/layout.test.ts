@@ -83,10 +83,11 @@ describe("layoutDiagram", () => {
   });
 
   it("loops connections that go back around a side", async () => {
-    const { edges } = await layout(
-      "direction down\nA > B > C\nC > B: retry",
-    );
-    expect(edges[0]).toMatchObject({ sourceHandle: "bottom", targetHandle: "top" });
+    const { edges } = await layout("direction down\nA > B > C\nC > B: retry");
+    expect(edges[0]).toMatchObject({
+      sourceHandle: "bottom",
+      targetHandle: "top",
+    });
     // ELK picks which edge of the B-C cycle runs against the flow.
     const looped = edges
       .slice(1)
@@ -120,7 +121,12 @@ describe("handlesFor", () => {
 });
 
 describe("loopAround", () => {
-  const box = (x: number, y: number, width = 100) => ({ x, y, width, height: 40 });
+  const box = (x: number, y: number, width = 100) => ({
+    x,
+    y,
+    width,
+    height: 40,
+  });
 
   it("loops around the side that needs the shorter detour", () => {
     const from = box(0, 200);
@@ -136,7 +142,9 @@ describe("loopAround", () => {
   });
 
   it("ignores nodes outside the span, preferring the far side on a tie", () => {
-    expect(loopAround("right", box(200, 0), box(0, 0), [box(600, 400)])).toEqual({
+    expect(
+      loopAround("right", box(200, 0), box(0, 0), [box(600, 400)]),
+    ).toEqual({
       side: "bottom",
       offset: 24,
     });

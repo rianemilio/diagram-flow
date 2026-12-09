@@ -15,11 +15,7 @@ import { DiagramAnnotations } from "../annotations/DiagramAnnotations";
 import { SeqActorNode } from "./SeqActorNode";
 import { SeqMessageNode } from "./SeqMessageNode";
 import { MessageProperties } from "./MessageProperties";
-import {
-  SeqActivationNode,
-  SeqBlockNode,
-  SeqLifelineNode,
-} from "./SeqParts";
+import { SeqActivationNode, SeqBlockNode, SeqLifelineNode } from "./SeqParts";
 
 const nodeTypes = {
   seqActor: SeqActorNode,

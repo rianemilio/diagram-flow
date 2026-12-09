@@ -51,7 +51,10 @@ describe("parseSequence: statements", () => {
       autoNumber: true,
       style: { typeface: "rough" },
     });
-    expect(diagram.items.map((i) => i.kind)).toEqual(["activate", "deactivate"]);
+    expect(diagram.items.map((i) => i.kind)).toEqual([
+      "activate",
+      "deactivate",
+    ]);
   });
 });
 

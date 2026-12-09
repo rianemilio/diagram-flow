@@ -40,11 +40,7 @@ export const Header = ({
 
     <div className="flex items-center gap-3">
       <div className="flex gap-1">
-        <button
-          onClick={onNew}
-          className={iconButton}
-          title="Novo diagrama"
-        >
+        <button onClick={onNew} className={iconButton} title="Novo diagrama">
           <FaFile size={12} />
         </button>
         <button

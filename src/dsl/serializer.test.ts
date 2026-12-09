@@ -122,7 +122,11 @@ describe("toDsl", () => {
 
 describe("toDsl: style", () => {
   it("writes only the style statements that differ from the default", () => {
-    const style = { colorMode: "pastel", styleMode: "plain", typeface: "rough" } as const;
+    const style = {
+      colorMode: "pastel",
+      styleMode: "plain",
+      typeface: "rough",
+    } as const;
     const code = toDsl([service("a", "API")], [], style);
     expect(code.split("\n").slice(0, 3)).toEqual([
       "styleMode plain",

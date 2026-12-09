@@ -54,7 +54,9 @@ function splitMessage(text: string): MessageLine {
   const colon = indexOfTopLevel(text, ":");
   const left = colon === -1 ? text : text.slice(0, colon);
   const { segments, operators } = splitOperators(left);
-  const { head, raw } = splitRawProps(colon === -1 ? "" : text.slice(colon + 1));
+  const { head, raw } = splitRawProps(
+    colon === -1 ? "" : text.slice(colon + 1),
+  );
   return {
     indent: indentOf(text),
     ends: [segments[0].trim(), segments[1].trim()],

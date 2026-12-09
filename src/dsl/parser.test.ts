@@ -252,7 +252,9 @@ describe("parse: legend", () => {
 
   it("reports a legend that is never closed", () => {
     const { errors } = parse("legend {\n[color: red, label: Error]");
-    expect(errors).toEqual([{ line: 1, message: "The legend is never closed" }]);
+    expect(errors).toEqual([
+      { line: 1, message: "The legend is never closed" },
+    ]);
   });
 
   it("still reads a node named legend when quoted", () => {

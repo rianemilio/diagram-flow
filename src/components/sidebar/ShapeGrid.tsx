@@ -21,7 +21,13 @@ function ShapePreview({ shape }: { shape: Shape }) {
       className="text-fg-muted group-hover:text-blue-500 transition-colors"
     >
       {shapePaths(shape, width, height).map((d, i) => (
-        <path key={i} d={d} fill="none" stroke="currentColor" strokeWidth={1.5} />
+        <path
+          key={i}
+          d={d}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={1.5}
+        />
       ))}
     </svg>
   );
@@ -37,9 +43,7 @@ export function ShapeGrid() {
           key={shape}
           draggable={!codeMode}
           onClick={codeMode ? () => addToCode(shape, label) : undefined}
-          onDragStart={(e) =>
-            startDrag(e, { nodeType: "shape", label, shape })
-          }
+          onDragStart={(e) => startDrag(e, { nodeType: "shape", label, shape })}
           title={codeMode ? `Adicionar ao código: [shape: ${shape}]` : label}
           className={`group flex items-center justify-center h-11 rounded-md bg-card border border-line hover:border-blue-500 hover:bg-card-hover transition-all ${codeMode ? "cursor-pointer" : "cursor-grab"}`}
         >

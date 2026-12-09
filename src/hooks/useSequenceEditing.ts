@@ -25,7 +25,9 @@ const edit = (change: (source: string) => string) => {
 
 // Where a dragged message lands: next to the closest other message.
 function dropTarget(nodes: SeqNode[], moved: SeqNode) {
-  const others = nodes.filter((n) => n.type === "seqMessage" && n.id !== moved.id);
+  const others = nodes.filter(
+    (n) => n.type === "seqMessage" && n.id !== moved.id,
+  );
   if (others.length === 0) return undefined;
   const closest = others.reduce((a, b) =>
     Math.abs(b.position.y - moved.position.y) <
@@ -34,7 +36,10 @@ function dropTarget(nodes: SeqNode[], moved: SeqNode) {
       : a,
   );
   if (closest.type !== "seqMessage") return undefined;
-  return { line: closest.data.line, after: moved.position.y > closest.position.y };
+  return {
+    line: closest.data.line,
+    after: moved.position.y > closest.position.y,
+  };
 }
 
 // Canvas edits of a sequence diagram in freeform: each one rewrites the
@@ -59,7 +64,9 @@ export function useSequenceEditing() {
     if (moved.type !== "seqMessage") return;
     const target = dropTarget(nodes, moved);
     if (target)
-      edit((code) => moveLine(code, moved.data.line, target.line, target.after));
+      edit((code) =>
+        moveLine(code, moved.data.line, target.line, target.after),
+      );
   }, []);
 
   const onDelete = useCallback((deleted: SeqNode[]) => {
@@ -70,9 +77,7 @@ export function useSequenceEditing() {
       n.type === "seqActor" ? [n.data.name] : [],
     );
     // Lines first: removing an actor renumbers the lines after it.
-    edit((code) =>
-      actors.reduce(removeActor, removeLines(code, lines)),
-    );
+    edit((code) => actors.reduce(removeActor, removeLines(code, lines)));
   }, []);
 
   const onDropPayload = useCallback((payload: DragPayload) => {
