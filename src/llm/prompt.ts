@@ -4,11 +4,11 @@ import { POPULAR_ICONS } from "./popularIcons";
 
 const fence = (code: string) => "```\n" + code + "\n```";
 
-export function syntaxSection(diagramType: DiagramType) {
+export function syntaxSection(diagramType: DiagramType, heading = "Syntax") {
   const topics = SYNTAX[diagramType].map(
     (topic) => `### ${topic.title}\n${fence(topic.code)}`,
   );
-  return ["## Syntax", "Comments start with //.", ...topics].join("\n\n");
+  return [`## ${heading}`, "Comments start with //.", ...topics].join("\n\n");
 }
 
 export function iconSection() {

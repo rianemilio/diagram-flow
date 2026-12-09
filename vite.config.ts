@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
+import { buildLlmsTxt } from "./src/llm/llmsTxt";
 
 const ICONS_DIR = fileURLToPath(new URL("./public/icons", import.meta.url));
 const MANIFEST_ID = "virtual:icon-manifest";
@@ -31,6 +32,36 @@ function iconManifest(): Plugin {
   };
 }
 
+// Serves /llms.txt in dev and writes it into the build. Its links need the
+// app's full address: the deploy passes the Pages URL as SITE_URL, and
+// other builds point at `vite preview`.
+function llmsTxt(): Plugin {
+  let appUrl = "";
+  let ssr = false;
+  return {
+    name: "llms-txt",
+    configResolved: ({ base, build }) => {
+      appUrl = process.env.SITE_URL ?? `http://localhost:4173${base}`;
+      // The MCP server build has no use for it.
+      ssr = Boolean(build.ssr);
+    },
+    configureServer: (server) => {
+      server.middlewares.use("/llms.txt", (req, res) => {
+        res.setHeader("Content-Type", "text/plain; charset=utf-8");
+        res.end(buildLlmsTxt(`http://${req.headers.host}/`));
+      });
+    },
+    generateBundle() {
+      if (ssr) return;
+      this.emitFile({
+        type: "asset",
+        fileName: "llms.txt",
+        source: buildLlmsTxt(appUrl),
+      });
+    },
+  };
+}
+
 // https://vite.dev/config/
 // GitHub Pages serves the app under /<repo>/, so the deploy workflow sets
 // BASE_PATH; dev and local builds stay at the root.
@@ -39,5 +70,5 @@ function iconManifest(): Plugin {
 export default defineConfig(({ command, isSsrBuild }) => ({
   base: command === "build" ? (process.env.BASE_PATH ?? "/") : "/",
   publicDir: isSsrBuild ? false : "public",
-  plugins: [react(), tailwindcss(), iconManifest()],
+  plugins: [react(), tailwindcss(), iconManifest(), llmsTxt()],
 }));
