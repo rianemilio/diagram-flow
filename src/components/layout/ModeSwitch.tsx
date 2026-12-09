@@ -30,6 +30,8 @@ export const ModeSwitch = ({
 }) => {
   const mode = useDiagramStore((s) => s.mode);
   const switchMode = useDiagramStore((s) => s.switchMode);
+  // A sequence is laid out from its code and styled by it, in both modes.
+  const sequence = useDiagramStore((s) => s.diagramType === "sequence");
 
   return (
     <div className="flex items-center gap-2">
@@ -45,7 +47,7 @@ export const ModeSwitch = ({
           </button>
         ))}
       </div>
-      {mode === "code" ? (
+      {sequence ? null : mode === "code" ? (
         <button
           onClick={onResetLayout}
           title="Descartar posições ajustadas à mão e refazer o layout automático"

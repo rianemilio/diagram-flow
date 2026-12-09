@@ -12,6 +12,8 @@ import {
 import type { SeqBlock, SeqDiagram, SeqItem, SeqMessage } from "./types";
 
 const FIRST_ROW = ACTOR_HEIGHT + 32;
+// Where a message's arrow runs inside its row, under the label.
+export const ARROW_Y = 28;
 const MESSAGE_HEIGHT = 40;
 const SELF_HEIGHT = 56;
 const BLOCK_HEADER = 32;
@@ -115,7 +117,9 @@ function placeBlock(walk: Walk, block: SeqBlock, depth: number) {
     id: `seq:block:${block.line}`,
     type: "seqBlock",
     position: { x: left, y: top },
-    zIndex: -1,
+    // Above lifelines and bars so its labels stay readable; it takes no
+    // clicks, so the messages inside remain selectable.
+    zIndex: 1,
     selectable: false,
     draggable: false,
     data: {
@@ -139,9 +143,10 @@ function walkItems(walk: Walk, items: SeqItem[], depth: number) {
     else if (item.kind === "block") placeBlock(walk, item, depth);
     else if (item.kind === "activate") {
       const stack = walk.open.get(item.actor) ?? [];
-      stack.push(walk.y - 8);
+      // Just above the next arrow, which runs ARROW_Y into its row.
+      stack.push(walk.y + ARROW_Y - 8);
       walk.open.set(item.actor, stack);
-    } else closeBar(walk, item.actor, walk.y - 8);
+    } else closeBar(walk, item.actor, walk.y - 4);
   }
 }
 

@@ -7,6 +7,8 @@ import { Sidebar } from "./components/sidebar/Sidebar";
 import { Header } from "./components/layout/Header";
 import { DiagramCanvas } from "./components/canvas/DiagramCanvas";
 import { useCodeSync } from "./hooks/useCodeSync";
+import { useSequence } from "./hooks/useSequence";
+import { SequenceCanvas } from "./components/sequence/SequenceCanvas";
 
 // CodeMirror is only needed in code mode, so it loads on first use.
 const CodePanel = lazy(() =>
@@ -14,8 +16,11 @@ const CodePanel = lazy(() =>
 );
 
 function FlowEditor() {
-  const { history, undo, redo, clearDiagram, mode } = useDiagramStore();
-  const { errors, resetLayout, title, legend } = useCodeSync();
+  const { history, undo, redo, clearDiagram, mode, diagramType } =
+    useDiagramStore();
+  const codeSync = useCodeSync();
+  const sequence = useSequence();
+  const isSequence = diagramType === "sequence";
   const codeMode = mode === "code";
 
   const clipboard = useClipboard();
@@ -25,8 +30,9 @@ function FlowEditor() {
       "mod+shift+z": redo,
       "mod+y": redo,
       "mod+a": clipboard.selectAll,
-      // In code mode new nodes come from the code, not from pasting.
-      ...(codeMode
+      // New nodes come from the code, not from pasting, in code mode and
+      // in sequence diagrams.
+      ...(codeMode || isSequence
         ? {}
         : {
             "mod+c": clipboard.copy,
@@ -34,7 +40,7 @@ function FlowEditor() {
             "mod+d": clipboard.duplicate,
           }),
     }),
-    [undo, redo, clipboard, codeMode],
+    [undo, redo, clipboard, codeMode, isSequence],
   );
   useKeyboardShortcuts(shortcuts);
 
@@ -46,7 +52,7 @@ function FlowEditor() {
         onRedo={redo}
         canUndo={history.past.length > 0}
         canRedo={history.future.length > 0}
-        onResetLayout={resetLayout}
+        onResetLayout={codeSync.resetLayout}
       />
 
       <div className="flex flex-grow relative overflow-hidden">
@@ -57,13 +63,27 @@ function FlowEditor() {
               <div className="w-[380px] shrink-0 border-r border-line" />
             }
           >
-            <CodePanel errors={errors} />
+            <CodePanel
+              errors={isSequence ? sequence.errors : codeSync.errors}
+            />
           </Suspense>
         )}
-        <DiagramCanvas
-          codeMode={codeMode}
-          annotations={codeMode ? { title, legend } : undefined}
-        />
+        {isSequence ? (
+          <SequenceCanvas
+            nodes={sequence.nodes}
+            codeMode={codeMode}
+            title={sequence.title}
+          />
+        ) : (
+          <DiagramCanvas
+            codeMode={codeMode}
+            annotations={
+              codeMode
+                ? { title: codeSync.title, legend: codeSync.legend }
+                : undefined
+            }
+          />
+        )}
       </div>
     </div>
   );

@@ -5,6 +5,7 @@ import { Select } from "../ui/Select";
 const TYPES: { value: DiagramType; label: string }[] = [
   { value: "architecture", label: "Arquitetura" },
   { value: "flowchart", label: "Fluxograma" },
+  { value: "sequence", label: "Sequência" },
 ];
 
 export function DiagramTypeSelect() {

@@ -40,7 +40,7 @@ describe("layoutSequence", () => {
     const nodes = layout("activate B\nA > B\nB > C\ndeactivate B");
     const bar = nodes.find((n) => n.type === "seqActivation")!;
     expect(bar.position.x + 5).toBe(center(nodes, "B"));
-    expect(bar.data).toMatchObject({ height: 80 });
+    expect(bar.data).toMatchObject({ height: 56 });
   });
 
   it("frames a block around the columns it uses, sections inside", () => {

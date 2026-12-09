@@ -18,7 +18,8 @@ const WIDTH = "280px";
 
 export const Sidebar = () => {
   const codeMode = useIsCodeMode();
-  const flowchart = useDiagramStore((s) => s.diagramType === "flowchart");
+  const diagramType = useDiagramStore((s) => s.diagramType);
+  const flowchart = diagramType === "flowchart";
   const [isOpen, setIsOpen] = useState(true);
   const [term, setTerm] = useState("");
   const [tab, setTab] = useState<Tab>("Geral");
@@ -54,7 +55,7 @@ export const Sidebar = () => {
           <h2 className="text-fg-muted text-xs font-bold uppercase tracking-widest">
             Componentes
           </h2>
-          {!codeMode && <ZoneCard />}
+          {!codeMode && diagramType !== "sequence" && <ZoneCard />}
           {flowchart && <ShapeGrid />}
           <hr className="border-line" />
           <PaletteFilters

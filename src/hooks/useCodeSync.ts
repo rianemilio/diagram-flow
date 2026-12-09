@@ -15,7 +15,10 @@ const DEBOUNCE_MS = 300;
 
 // In code mode, keeps the canvas in step with the diagram code.
 export function useCodeSync() {
-  const mode = useDiagramStore((s) => s.mode);
+  // Sequence diagrams have their own pipeline (useSequence).
+  const mode = useDiagramStore((s) =>
+    s.diagramType === "sequence" ? "freeform" : s.mode,
+  );
   const source = useDiagramStore((s) => s.source);
   const diagramType = useDiagramStore((s) => s.diagramType);
   const replaceFromCode = useDiagramStore((s) => s.replaceFromCode);

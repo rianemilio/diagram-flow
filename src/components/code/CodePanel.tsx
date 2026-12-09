@@ -2,15 +2,22 @@ import { useDiagramStore } from "../../hooks/useDiagramStore";
 import type { DslError } from "../../dsl/types";
 import { CodeEditor } from "./CodeEditor";
 
+const HINTS = {
+  architecture: "Nome [icon: aws-lambda] · Grupo { } · A > B: rótulo",
+  flowchart: "Passo [shape: diamond] · Grupo { } · A > B: rótulo",
+  sequence: "A > B: mensagem · activate A · loop [label: x] { }",
+};
+
 export const CodePanel = ({ errors }: { errors: DslError[] }) => {
   const source = useDiagramStore((s) => s.source);
   const setSource = useDiagramStore((s) => s.setSource);
+  const diagramType = useDiagramStore((s) => s.diagramType);
   const [first] = errors;
 
   return (
     <section className="w-[380px] shrink-0 h-full flex flex-col border-r border-line bg-canvas">
       <div className="px-4 py-2 border-b border-line text-[10px] text-fg-subtle font-mono">
-        Nome [icon: aws-lambda] · Grupo {"{ }"} · A &gt; B: rótulo
+        {HINTS[diagramType]}
       </div>
       <div className="flex-1 min-h-0">
         <CodeEditor value={source} onChange={setSource} />

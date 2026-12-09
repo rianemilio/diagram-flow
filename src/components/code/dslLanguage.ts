@@ -6,7 +6,7 @@ import {
 import { tags } from "@lezer/highlight";
 
 const KEYWORD =
-  /^(title|legend|direction|connectorStyle|colorMode|styleMode|typeface|textSize|layout|wrap)\b/i;
+  /^(title|legend|direction|connectorStyle|colorMode|styleMode|typeface|textSize|layout|wrap|activate|deactivate|autoNumber|loop|alt|opt|par|break)\b/i;
 
 type State = { inProps: boolean };
 

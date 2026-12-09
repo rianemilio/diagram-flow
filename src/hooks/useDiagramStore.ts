@@ -116,12 +116,29 @@ export const useDiagramStore = create<DiagramState>()(
       },
 
       diagramType: "architecture",
-      setDiagramType: (diagramType) => set({ diagramType }),
+      setDiagramType: (diagramType) => {
+        const { nodes, edges, style, mode, source } = get();
+        const before = get().diagramType;
+        // A sequence is drawn from its code alone: entering one carries the
+        // canvas over as code, and leaving one keeps working from the code.
+        if (diagramType === "sequence" && before !== "sequence")
+          return set({
+            diagramType,
+            source:
+              mode === "freeform" && nodes.length
+                ? toDsl(nodes, edges, style)
+                : source,
+          });
+        if (before === "sequence" && diagramType !== "sequence")
+          return set({ diagramType, mode: "code", layoutMemo: {} });
+        set({ diagramType });
+      },
       mode: "freeform",
       source: "",
       setSource: (source) => set({ source }),
       switchMode: (mode) => {
-        const { nodes, edges, source, style } = get();
+        const { nodes, edges, source, style, diagramType } = get();
+        if (diagramType === "sequence") return set({ mode });
         if (mode === "code")
           return set({
             mode,

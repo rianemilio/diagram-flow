@@ -4,6 +4,8 @@ import { EditorView, placeholder } from "@codemirror/view";
 import { EditorState } from "@codemirror/state";
 import { linter, type Diagnostic } from "@codemirror/lint";
 import { parse } from "../../dsl/parser";
+import { parseSequence } from "../../dsl/sequence/parser";
+import { useDiagramStore } from "../../hooks/useDiagramStore";
 import { dslSupport } from "./dslLanguage";
 import { editorTheme } from "./editorTheme";
 import { unknownIcons } from "./iconCheck";
@@ -24,7 +26,10 @@ API > Fn > DB`;
 const diagnostics = linter(
   (view): Diagnostic[] => {
     const doc = view.state.doc;
-    const errors = parse(doc.toString()).errors.map((e) => ({
+    const sequence = useDiagramStore.getState().diagramType === "sequence";
+    const errors = (sequence ? parseSequence : parse)(
+      doc.toString(),
+    ).errors.map((e) => ({
       ...e,
       severity: "error" as const,
     }));

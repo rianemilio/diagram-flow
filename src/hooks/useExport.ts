@@ -19,8 +19,11 @@ const download = (href: string, name: string) => {
 // The code as the user would write it: the editor's text in code mode,
 // or the code generated from the canvas in freeform.
 function currentCode() {
-  const { mode, source, nodes, edges, style } = useDiagramStore.getState();
-  return mode === "code" ? source : toDsl(nodes, edges, style);
+  const { mode, source, nodes, edges, style, diagramType } =
+    useDiagramStore.getState();
+  return mode === "code" || diagramType === "sequence"
+    ? source
+    : toDsl(nodes, edges, style);
 }
 
 const fileName = (extension: string) =>
