@@ -1,8 +1,8 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 import { basicSetup } from "codemirror";
 import { EditorView, placeholder } from "@codemirror/view";
 import { EditorState } from "@codemirror/state";
-import { linter, type Diagnostic } from "@codemirror/lint";
+import { linter, lintGutter, type Diagnostic } from "@codemirror/lint";
 import { parse } from "../../dsl/parser";
 import { parseSequence } from "../../dsl/sequence/parser";
 import { useDiagramStore } from "../../hooks/useDiagramStore";
@@ -45,11 +45,15 @@ const diagnostics = linter(
   { delay: 300 },
 );
 
-type Props = { value: string; onChange: (value: string) => void };
+type Props = {
+  value: string;
+  onChange: (value: string) => void;
+  // Lets the panel move the cursor, e.g. to the line of an error.
+  viewRef: RefObject<EditorView | null>;
+};
 
-export const CodeEditor = ({ value, onChange }: Props) => {
+export const CodeEditor = ({ value, onChange, viewRef }: Props) => {
   const host = useRef<HTMLDivElement>(null);
-  const view = useRef<EditorView | null>(null);
   const latestOnChange = useRef(onChange);
 
   useEffect(() => {
@@ -65,6 +69,7 @@ export const CodeEditor = ({ value, onChange }: Props) => {
           basicSetup,
           dslSupport,
           diagnostics,
+          lintGutter(),
           editorTheme,
           placeholder(EXAMPLE),
           EditorView.lineWrapping,
@@ -75,7 +80,7 @@ export const CodeEditor = ({ value, onChange }: Props) => {
         ],
       }),
     });
-    view.current = editor;
+    viewRef.current = editor;
     return () => editor.destroy();
     // The editor owns the text once created; later values sync below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -83,12 +88,12 @@ export const CodeEditor = ({ value, onChange }: Props) => {
 
   // Text replaced from outside (switching modes, "New"), not typed here.
   useEffect(() => {
-    const editor = view.current;
+    const editor = viewRef.current;
     if (!editor || editor.state.doc.toString() === value) return;
     editor.dispatch({
       changes: { from: 0, to: editor.state.doc.length, insert: value },
     });
-  }, [value]);
+  }, [value, viewRef]);
 
   return <div ref={host} className="h-full overflow-hidden" />;
 };
