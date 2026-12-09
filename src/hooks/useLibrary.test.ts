@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { emptyDoc, nextName, useLibrary } from "./useLibrary";
+import { nextName, useLibrary } from "./useLibrary";
+import { emptyDoc } from "../types/doc";
 import { useDiagramStore } from "./useDiagramStore";
 
 const editorSource = () => useDiagramStore.getState().source;

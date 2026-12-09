@@ -6,6 +6,7 @@ import type {
   EditorMode,
 } from "./diagram";
 import type { LayoutMemo } from "../dsl/structure";
+import { DEFAULT_STYLE } from "../dsl/style";
 
 // Everything saved for one diagram: what the library keeps per diagram,
 // what a share link carries, and what the editor persists.
@@ -35,4 +36,14 @@ export const docOf = ({
   source,
   layoutMemo,
   style,
+});
+
+export const emptyDoc = (): DiagramDoc => ({
+  nodes: [],
+  edges: [],
+  diagramType: "architecture",
+  mode: "freeform",
+  source: "",
+  layoutMemo: {},
+  style: DEFAULT_STYLE,
 });

@@ -5,11 +5,13 @@ import {
   FaPlus,
   FaRegFileAlt,
   FaTrash,
+  FaUpload,
 } from "react-icons/fa";
 import { useClickOutside } from "../../hooks/useClickOutside";
 import { useLibrary, type LibraryEntry } from "../../hooks/useLibrary";
 import { FIELD } from "../ui/fieldStyle";
 import { InlineLabel } from "../nodes/InlineLabel";
+import { docFromCode, nameFromFile } from "../../dsl/importCode";
 
 const ITEM =
   "w-full flex items-center gap-2 px-3 py-1.5 text-left text-sm text-fg hover:bg-card-hover";
@@ -67,6 +69,12 @@ function DiagramRow({
   );
 }
 
+// Opens a code file (like the one "Baixar código" saves) as a new diagram.
+async function importFile(file: File) {
+  const code = await file.text();
+  useLibrary.getState().create(nameFromFile(file.name), docFromCode(code));
+}
+
 // The open diagram's name, and a list to switch, rename, add or delete.
 export function DiagramMenu() {
   const { entries, activeId, create, open } = useLibrary();
@@ -107,6 +115,18 @@ export function DiagramMenu() {
           <button className={ITEM} onClick={run(() => create())}>
             <FaPlus size={11} /> Novo diagrama
           </button>
+          <label className={`${ITEM} cursor-pointer`}>
+            <FaUpload size={11} /> Importar código…
+            <input
+              type="file"
+              accept=".txt,.eraser,.md,text/plain"
+              className="hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) run(() => importFile(file))();
+              }}
+            />
+          </label>
         </div>
       )}
     </div>

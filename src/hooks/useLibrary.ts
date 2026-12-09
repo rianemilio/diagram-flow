@@ -1,8 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { useDiagramStore } from "./useDiagramStore";
-import { DEFAULT_STYLE } from "../dsl/style";
-import { docOf, type DiagramDoc } from "../types/doc";
+import { docOf, emptyDoc, type DiagramDoc } from "../types/doc";
 
 export type LibraryEntry = { id: string; name: string };
 
@@ -17,16 +16,6 @@ type LibraryState = {
   rename: (id: string, name: string) => void;
   remove: (id: string) => void;
 };
-
-export const emptyDoc = (): DiagramDoc => ({
-  nodes: [],
-  edges: [],
-  diagramType: "architecture",
-  mode: "freeform",
-  source: "",
-  layoutMemo: {},
-  style: DEFAULT_STYLE,
-});
 
 const editorDoc = () => docOf(useDiagramStore.getState());
 

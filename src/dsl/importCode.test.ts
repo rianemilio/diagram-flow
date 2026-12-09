@@ -1,0 +1,34 @@
+import { describe, expect, it } from "vitest";
+import { docFromCode, guessType, nameFromFile } from "./importCode";
+
+describe("guessType", () => {
+  it("spots sequence statements and blocks", () => {
+    expect(guessType("A > B\nactivate B")).toBe("sequence");
+    expect(guessType("A > B\nloop [label: retry] {\n}")).toBe("sequence");
+    expect(guessType("autoNumber on\nA > B")).toBe("sequence");
+  });
+
+  it("spots flowchart shapes, defaulting to architecture", () => {
+    expect(guessType("Ok? [shape: diamond]")).toBe("flowchart");
+    expect(guessType("API [icon: aws-lambda]\nVPC {\n}")).toBe("architecture");
+    expect(guessType("Looping [icon: x]")).toBe("architecture");
+  });
+});
+
+describe("docFromCode", () => {
+  it("opens the code in code mode", () => {
+    expect(docFromCode("A > B")).toMatchObject({
+      diagramType: "architecture",
+      mode: "code",
+      source: "A > B",
+      nodes: [],
+    });
+  });
+});
+
+describe("nameFromFile", () => {
+  it("drops the extension", () => {
+    expect(nameFromFile("login flow.txt")).toBe("login flow");
+    expect(nameFromFile("notes")).toBe("notes");
+  });
+});
