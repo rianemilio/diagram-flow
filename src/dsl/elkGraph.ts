@@ -1,5 +1,6 @@
 import type { ElkExtendedEdge, ElkNode } from "elkjs/lib/elk-api";
 import type { Direction, DslDiagram, DslNode } from "./types";
+import { isShape, shapeSize, type Shape } from "../utils/shapes";
 
 export const nodeId = (name: string) => `dsl:${name}`;
 
@@ -9,8 +10,16 @@ export const labelOf = (node: DslNode) => node.props.label ?? node.name;
 // space things out, React Flow measures the real nodes afterwards.
 const textWidth = (text: string, charWidth = 7) => text.length * charWidth;
 
+// A node the code gives a valid shape to is drawn as that shape.
+export const shapeOf = (node: DslNode): Shape | undefined => {
+  const { shape } = node.props;
+  return shape !== undefined && isShape(shape) ? shape : undefined;
+};
+
 export function nodeSize(node: DslNode) {
   const label = labelOf(node);
+  const shape = shapeOf(node);
+  if (shape) return shapeSize(shape, label);
   if (node.props.icon)
     return { width: Math.max(72, textWidth(label) + 8), height: 76 };
   return { width: Math.max(80, textWidth(label) + 32), height: 40 };

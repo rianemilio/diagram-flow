@@ -4,6 +4,32 @@ import { useDiagramStore } from "./useDiagramStore";
 import type { AppNode, DragPayload } from "../types/diagram";
 import { findInnermostAt, type Point, type Rect } from "../utils/geometry";
 
+type NodeBase = Pick<AppNode, "id" | "position" | "parentId">;
+
+function nodeFromPayload(payload: DragPayload, base: NodeBase): AppNode {
+  switch (payload.nodeType) {
+    case "zone":
+      return {
+        ...base,
+        type: "zone",
+        data: { label: payload.label, color: payload.color },
+        style: { width: 300, height: 200 },
+      };
+    case "service":
+      return {
+        ...base,
+        type: "service",
+        data: { label: payload.label, icon: payload.icon },
+      };
+    case "shape":
+      return {
+        ...base,
+        type: "shape",
+        data: { label: payload.label, shape: payload.shape },
+      };
+  }
+}
+
 // Dropping sidebar items onto the canvas and moving nodes between zones.
 export function useCanvasDrop() {
   const addNode = useDiagramStore((s) => s.addNode);
@@ -72,20 +98,7 @@ export function useCanvasDrop() {
         position: zone ? { x: pos.x - zone.x, y: pos.y - zone.y } : pos,
         parentId: zone?.id,
       };
-      addNode(
-        payload.nodeType === "zone"
-          ? {
-              ...base,
-              type: "zone",
-              data: { label: payload.label, color: payload.color },
-              style: { width: 300, height: 200 },
-            }
-          : {
-              ...base,
-              type: "service",
-              data: { label: payload.label, icon: payload.icon },
-            },
-      );
+      addNode(nodeFromPayload(payload, base));
     },
     [screenToFlowPosition, findZoneAt, addNode],
   );

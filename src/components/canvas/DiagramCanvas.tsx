@@ -15,6 +15,7 @@ import { useCanvasDrop } from "../../hooks/useCanvasDrop";
 import type { AppNode } from "../../types/diagram";
 import { ZoneNode } from "../nodes/ZoneNode";
 import { ServiceNode } from "../nodes/ServiceNode";
+import { ShapeNode } from "../nodes/ShapeNode";
 import { DiagramEdge } from "../edges/DiagramEdge";
 import { PropertiesPanel } from "../panel/PropertiesPanel";
 import { ContextMenu, type ContextMenuState } from "./ContextMenu";
@@ -27,7 +28,7 @@ type Props = {
   annotations?: { title?: string; legend?: DslLegend };
 };
 
-const nodeTypes = { zone: ZoneNode, service: ServiceNode };
+const nodeTypes = { zone: ZoneNode, service: ServiceNode, shape: ShapeNode };
 const edgeTypes = { diagram: DiagramEdge };
 
 // In code mode the canvas only moves and resizes things: structure and
@@ -105,7 +106,9 @@ export function DiagramCanvas({ codeMode, annotations }: Props) {
         <MiniMap<AppNode>
           pannable
           zoomable
-          nodeColor={(n) => (n.type === "zone" ? n.data.color : "var(--color-fg-subtle)")}
+          nodeColor={(n) =>
+            ("color" in n.data && n.data.color) || "var(--color-fg-subtle)"
+          }
           nodeStrokeWidth={0}
         />
       </ReactFlow>

@@ -57,6 +57,13 @@
 [data-style-mode="watercolor"] .react-flow .node-surface {
   box-shadow: none;
 }
+.react-flow .node-shape {
+  filter: drop-shadow(0 4px 6px rgb(0 0 0 / 0.12));
+}
+[data-style-mode="plain"] .react-flow .node-shape,
+[data-style-mode="watercolor"] .react-flow .node-shape {
+  filter: none;
+}
 
 body {
   margin: 0;

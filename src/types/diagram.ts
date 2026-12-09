@@ -1,4 +1,5 @@
 import type { Node, Edge } from "@xyflow/react";
+import type { Shape } from "../utils/shapes";
 
 export type ZoneNodeData = {
   label: string;
@@ -10,14 +11,23 @@ export type ServiceNodeData = {
   icon: string;
 };
 
+// A flowchart step: a label inside a shape, without an icon.
+export type ShapeNodeData = {
+  label: string;
+  shape: Shape;
+  color?: string;
+};
+
 export type ZoneNodeType = Node<ZoneNodeData, "zone">;
 export type ServiceNodeType = Node<ServiceNodeData, "service">;
+export type ShapeNodeType = Node<ShapeNodeData, "shape">;
 
-export type AppNode = ZoneNodeType | ServiceNodeType;
+export type AppNode = ZoneNodeType | ServiceNodeType | ShapeNodeType;
 
 export type DragPayload =
   | { nodeType: "zone"; label: string; color: string }
-  | { nodeType: "service"; label: string; icon: string };
+  | { nodeType: "service"; label: string; icon: string }
+  | { nodeType: "shape"; label: string; shape: Shape };
 
 // Mirrors Eraser's connection syntax: > < <> - and -- for dashed lines.
 export type ArrowDirection = "forward" | "backward" | "both" | "none";

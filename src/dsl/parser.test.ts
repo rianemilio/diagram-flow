@@ -259,3 +259,19 @@ describe("parse: legend", () => {
     expect(nodesOf('"legend" {\n}')[0]?.name).toBe("legend");
   });
 });
+
+describe("parse: shapes", () => {
+  it("accepts known shapes and reports unknown ones on their line", () => {
+    const { diagram, errors } = parse(
+      "Start [shape: oval]\nCheck [shape: circle]\nStart > Done [shape: diamond]",
+    );
+    expect(diagram.nodes.map((n) => n.props.shape)).toEqual([
+      "oval",
+      "circle",
+      "diamond",
+    ]);
+    expect(errors).toHaveLength(1);
+    expect(errors[0]).toMatchObject({ line: 2 });
+    expect(errors[0].message).toContain('Unknown shape "circle"');
+  });
+});

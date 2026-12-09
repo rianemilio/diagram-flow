@@ -66,4 +66,19 @@ describe("layoutDiagram", () => {
     const { nodes } = await layout("G {\n  A\n}\nG > A");
     expect(nodes).toHaveLength(2);
   });
+
+  it("draws nodes with a valid shape as shape nodes", async () => {
+    const { nodes } = await layout(
+      "Start [shape: oval]\nOk? [shape: diamond, color: red]\nBad [shape: circle]",
+    );
+    expect(byId(nodes, "dsl:Start")).toMatchObject({
+      type: "shape",
+      data: { shape: "oval", color: undefined },
+    });
+    expect(byId(nodes, "dsl:Ok?")).toMatchObject({
+      type: "shape",
+      data: { shape: "diamond", color: "#E53E3E" },
+    });
+    expect(byId(nodes, "dsl:Bad").type).toBe("service");
+  });
 });

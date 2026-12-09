@@ -132,3 +132,20 @@ describe("toDsl: style", () => {
     expect(parse(code).diagram.style).toEqual(style);
   });
 });
+
+describe("toDsl: shapes", () => {
+  it("writes the shape and color, and parses back", () => {
+    const shape: AppNode = {
+      id: "s",
+      type: "shape",
+      position: { x: 0, y: 0 },
+      data: { label: "Ok?", shape: "diamond", color: "#E53E3E" },
+    };
+    const code = toDsl([shape], []);
+    expect(code).toBe("Ok? [shape: diamond, color: red]");
+    expect(parse(code).diagram.nodes[0].props).toEqual({
+      shape: "diamond",
+      color: "red",
+    });
+  });
+});

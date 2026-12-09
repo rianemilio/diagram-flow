@@ -17,6 +17,7 @@ import { parseNameAndProps, splitTrailingProps, unquote } from "./props";
 import { ARROWS } from "./arrows";
 import { parseLegendItem, parseLegendStart } from "./legend";
 import { DEFAULT_STYLE, applyStyle, isStyleKeyword } from "./style";
+import { SHAPES, isShape } from "../utils/shapes";
 
 // Eraser's diagram-level statements; the ones not supported yet are ignored.
 const KEYWORDS = new Set([
@@ -50,7 +51,15 @@ export function parse(source: string): ParseResult {
   const fail = (message: string) => errors.push({ line, message });
   const currentGroup = () => groups.at(-1)?.name;
 
+  const checkShape = ({ shape }: DslProps) => {
+    if (shape !== undefined && !isShape(shape))
+      fail(
+        `Unknown shape "${shape}": use ${Object.keys(SHAPES).join(", ")}`,
+      );
+  };
+
   const declare = (name: string, props: DslProps, isGroup: boolean) => {
+    checkShape(props);
     const existing = nodes.get(name);
     if (existing && !existing.implicit)
       return fail(`"${name}" is already defined`);
@@ -65,6 +74,7 @@ export function parse(source: string): ParseResult {
 
   // A name used in a connection: created where it is first mentioned.
   const reference = (name: string, props: DslProps) => {
+    checkShape(props);
     const existing = nodes.get(name);
     if (existing) existing.props = { ...existing.props, ...props };
     else

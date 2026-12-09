@@ -1,6 +1,40 @@
-import type { AppNode, ZoneNodeData } from "../../types/diagram";
+import type {
+  AppNode,
+  ShapeNodeData,
+  ShapeNodeType,
+  ZoneNodeData,
+} from "../../types/diagram";
 import { useUpdateNodeData } from "../../hooks/useUpdateNodeData";
+import { SHAPES, type Shape } from "../../utils/shapes";
+import { Select } from "../ui/Select";
 import { ColorSwatches, Field, TextField } from "./fields";
+
+const SHAPE_OPTIONS = Object.entries(SHAPES).map(([value, label]) => ({
+  value: value as Shape,
+  label,
+}));
+
+const ShapeFields = ({ node }: { node: ShapeNodeType }) => {
+  const update = useUpdateNodeData<ShapeNodeData>(node.id);
+  return (
+    <>
+      <Field label="Forma">
+        <Select
+          value={node.data.shape}
+          options={SHAPE_OPTIONS}
+          onChange={(shape) => update({ shape })}
+        />
+      </Field>
+      <Field label="Cor">
+        <ColorSwatches
+          value={node.data.color}
+          onChange={(color) => update({ color })}
+          allowDefault
+        />
+      </Field>
+    </>
+  );
+};
 
 export const NodeProperties = ({ node }: { node: AppNode }) => {
   const update = useUpdateNodeData<ZoneNodeData>(node.id);
@@ -22,6 +56,7 @@ export const NodeProperties = ({ node }: { node: AppNode }) => {
           />
         </Field>
       )}
+      {node.type === "shape" && <ShapeFields node={node} />}
     </>
   );
 };

@@ -54,6 +54,21 @@ function uniqueNames(nodes: AppNode[]) {
   return names;
 }
 
+// What sets the node apart besides its name.
+function contentProps(node: AppNode): [string, string | undefined][] {
+  switch (node.type) {
+    case "zone":
+      return [["color", colorToName(node.data.color)]];
+    case "service":
+      return [["icon", node.data.icon ? iconToCode(node.data.icon) : undefined]];
+    case "shape":
+      return [
+        ["shape", node.data.shape],
+        ["color", node.data.color && colorToName(node.data.color)],
+      ];
+  }
+}
+
 function edgeLine(edge: AppEdge, names: Map<string, string>) {
   const data: DiagramEdgeData = edge.data ?? DEFAULT_EDGE_DATA;
   const op = OPERATORS[`${data.arrow}:${data.dashed}`];
@@ -81,9 +96,7 @@ export function toDsl(
     const indent = "  ".repeat(depth);
     const props = formatProps([
       ["label", name === node.data.label ? undefined : node.data.label],
-      node.type === "zone"
-        ? ["color", colorToName(node.data.color)]
-        : ["icon", node.data.icon ? iconToCode(node.data.icon) : undefined],
+      ...contentProps(node),
     ]);
     if (node.type !== "zone")
       return lines.push(`${indent}${quoteName(name)}${props}`);

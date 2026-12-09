@@ -4,7 +4,7 @@ import { withEdgeData } from "../utils/edgeStyle";
 import { iconFromCode } from "../utils/genericIcons";
 import { sortParentsFirst } from "../utils/nodeOrder";
 import { colorToHex } from "./colors";
-import { buildElkGraph, labelOf, nodeId } from "./elkGraph";
+import { buildElkGraph, labelOf, nodeId, shapeOf } from "./elkGraph";
 import type { Direction, DslDiagram } from "./types";
 
 export type FlowGraph = { nodes: AppNode[]; edges: AppEdge[] };
@@ -49,6 +49,17 @@ export function toFlow(diagram: DslDiagram, laidOut: ElkNode): FlowGraph {
       // group grows the group instead of moving the node out.
       expandParent: n.parent ? true : undefined,
     };
+    const shape = shapeOf(n);
+    if (!n.isGroup && shape)
+      return {
+        ...base,
+        type: "shape",
+        data: {
+          label: labelOf(n),
+          shape,
+          color: n.props.color ? colorToHex(n.props.color) : undefined,
+        },
+      };
     if (!n.isGroup)
       return {
         ...base,

@@ -4,7 +4,12 @@ import type { AppEdge, AppNode } from "../../types/diagram";
 import { EdgeProperties } from "./EdgeProperties";
 import { NodeProperties } from "./NodeProperties";
 
-const TITLES = { zone: "Zona", service: "Serviço", diagram: "Conexão" };
+const TITLES = {
+  zone: "Zona",
+  service: "Serviço",
+  shape: "Forma",
+  diagram: "Conexão",
+};
 
 // Shown for a single selected element; multi-selection keeps the canvas clear.
 export const PropertiesPanel = ({
