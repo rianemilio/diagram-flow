@@ -8,6 +8,7 @@ import { useUpdateNodeData } from "../../hooks/useUpdateNodeData";
 import { SHAPES, type Shape } from "../../utils/shapes";
 import { Select } from "../ui/Select";
 import { ColorSwatches, Field, TextField } from "./fields";
+import { IconInfo } from "./IconInfo";
 
 const SHAPE_OPTIONS = Object.entries(SHAPES).map(([value, label]) => ({
   value: value as Shape,
@@ -54,6 +55,11 @@ export const NodeProperties = ({ node }: { node: AppNode }) => {
             value={node.data.color}
             onChange={(color) => color && update({ color })}
           />
+        </Field>
+      )}
+      {node.type === "service" && (
+        <Field label="Ícone">
+          <IconInfo icon={node.data.icon} />
         </Field>
       )}
       {node.type === "shape" && <ShapeFields node={node} />}
