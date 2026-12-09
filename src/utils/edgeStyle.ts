@@ -20,6 +20,11 @@ export const DEFAULT_EDGE_DATA: DiagramEdgeData = {
 // visible and clickable instead of sitting under the zone's fill.
 export const EDGE_Z_INDEX = 1000;
 
+// Above every edge: React Flow adds to an edge's own z-index that of its
+// nodes when they sit in zones (one per level of nesting), and 1000 more
+// when one of them is selected.
+export const EDGE_LABEL_Z_INDEX = 3 * EDGE_Z_INDEX;
+
 // Without a color, React Flow paints the arrowhead with the canvas's
 // defaultMarkerColor, so default arrows follow the theme too. The key must
 // be absent, not undefined, or it would override that default.

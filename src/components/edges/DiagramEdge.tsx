@@ -10,7 +10,7 @@ import {
 } from "@xyflow/react";
 import { alignTarget } from "../../utils/geometry";
 import type { AppEdge, EdgePath } from "../../types/diagram";
-import { DEFAULT_EDGE_COLORS, EDGE_Z_INDEX } from "../../utils/edgeStyle";
+import { DEFAULT_EDGE_COLORS, EDGE_LABEL_Z_INDEX } from "../../utils/edgeStyle";
 import { useTheme } from "../../hooks/useTheme";
 import { useUpdateEdgeData } from "../../hooks/useUpdateEdgeData";
 import { InlineLabel } from "../nodes/InlineLabel";
@@ -140,7 +140,7 @@ export const DiagramEdge = memo((props: EdgeProps<AppEdge>) => {
               transform: `translate(-50%, -50%) translate(${labelX}px, ${labelY}px)`,
               // The edges' raised z-index would otherwise paint the line
               // over the label's background.
-              zIndex: EDGE_Z_INDEX + 1,
+              zIndex: EDGE_LABEL_Z_INDEX,
             }}
           >
             <InlineLabel
