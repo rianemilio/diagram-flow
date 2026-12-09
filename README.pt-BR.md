@@ -93,6 +93,22 @@ LLM e recebe a resposta de volta.
    bloco de código e mostra se ele é válido. Depois, substitua o diagrama
    aberto (dá para desfazer) ou abra como um novo, com o nome do `title`.
 
+### Direto de um chat, com o llms.txt
+
+O app publicado serve o
+[`llms.txt`](https://rianemilio.github.io/diagram-flow/llms.txt): a
+sintaxe de cada tipo de diagrama, os ícones mais usados e como devolver um
+diagrama como link. Peça a um chat com acesso à web (Claude, ChatGPT) que
+leia o arquivo e desenhe o que precisa; ele responde com um link como
+
+```
+https://rianemilio.github.io/diagram-flow/#code=title%20Shop%0AUser%20%3E%20API
+```
+
+que abre o código como um diagrama novo, já com o layout automático. O
+código não é validado antes de o link abrir: o app mostra os erros no
+editor.
+
 ### Servidor MCP para o Claude Code
 
 `mcp/` é um servidor MCP local que dá ao Claude as ferramentas do próprio
@@ -145,7 +161,7 @@ Com Docker, `docker compose up` sobe o servidor de dev na porta 5173.
   cabeçalho
 - `src/hooks/` – stores (diagrama, biblioteca, configurações) e
   comportamento do editor
-- `src/llm/` – o prompt para chats de LLM e os ícones que ele lista
+- `src/llm/` – o prompt para chats de LLM, o `llms.txt` e os ícones que eles listam
 - `mcp/` – o servidor MCP e suas ferramentas
 - `public/icons/` – arquivos de ícones, listados no build por um plugin do
   Vite

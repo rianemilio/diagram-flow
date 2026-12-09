@@ -90,6 +90,21 @@ the answer back.
    block and shows whether it is valid. Then either replace the open diagram
    (undoable) or open it as a new one, named after its `title`.
 
+### Straight from a chat, with llms.txt
+
+The deployed app serves
+[`llms.txt`](https://rianemilio.github.io/diagram-flow/llms.txt): the
+syntax of every diagram type, the most used icons and how to return a
+diagram as a link. Ask a chat with web access (Claude, ChatGPT) to read it
+and draw what you need; it replies with a link like
+
+```
+https://rianemilio.github.io/diagram-flow/#code=title%20Shop%0AUser%20%3E%20API
+```
+
+that opens the code as a new diagram, laid out automatically. The code is
+not checked before the link opens: the app shows any errors in the editor.
+
 ### MCP server for Claude Code
 
 `mcp/` is a local MCP server that gives Claude the app's own tooling:
@@ -139,7 +154,7 @@ With Docker, `docker compose up` runs the dev server on port 5173.
   sequence diagrams)
 - `src/components/` – canvas, nodes, edges, panels, sidebar and header
 - `src/hooks/` – stores (diagram, library, settings) and editor behavior
-- `src/llm/` – the prompt for LLM chats and the icons it lists
+- `src/llm/` – the prompt for LLM chats, `llms.txt` and the icons they list
 - `mcp/` – the MCP server and its tools
 - `public/icons/` – icon files, listed at build time by a Vite plugin
 
