@@ -24,7 +24,7 @@ export const Header = ({
   canRedo,
   onResetLayout,
 }: Props) => (
-  <header className="h-14 border-b border-line bg-panel flex items-center justify-between px-6 z-10 shrink-0">
+  <header className="h-14 border-b border-line bg-panel flex items-center justify-between px-6 z-30 shrink-0">
     <div className="flex items-center gap-4">
       <h1 className="text-blue-500 font-bold tracking-widest text-sm uppercase">
         Diagram Flow
