@@ -1,5 +1,7 @@
 import type {
   AppNode,
+  ServiceNodeData,
+  ServiceNodeType,
   ShapeNodeData,
   ShapeNodeType,
   ZoneNodeData,
@@ -37,6 +39,20 @@ const ShapeFields = ({ node }: { node: ShapeNodeType }) => {
   );
 };
 
+const ServiceFields = ({ node }: { node: ServiceNodeType }) => {
+  const update = useUpdateNodeData<ServiceNodeData>(node.id);
+  return (
+    <Field label="Ícone">
+      <IconInfo
+        // A fresh picker for each node.
+        key={node.id}
+        icon={node.data.icon}
+        onChange={(icon) => update({ icon })}
+      />
+    </Field>
+  );
+};
+
 export const NodeProperties = ({ node }: { node: AppNode }) => {
   const update = useUpdateNodeData<ZoneNodeData>(node.id);
 
@@ -57,11 +73,7 @@ export const NodeProperties = ({ node }: { node: AppNode }) => {
           />
         </Field>
       )}
-      {node.type === "service" && (
-        <Field label="Ícone">
-          <IconInfo icon={node.data.icon} />
-        </Field>
-      )}
+      {node.type === "service" && <ServiceFields node={node} />}
       {node.type === "shape" && <ShapeFields node={node} />}
     </>
   );
