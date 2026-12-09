@@ -1,5 +1,6 @@
 import type { DiagramType } from "../types/diagram";
 import { emptyDoc, type DiagramDoc } from "../types/doc";
+import { toDsl } from "./serializer";
 
 // Statements only sequence diagrams have, at the start of a line.
 const SEQUENCE =
@@ -20,6 +21,13 @@ export const docFromCode = (code: string): DiagramDoc => ({
   mode: "code",
   source: code,
 });
+
+// The code as the user would write it: the editor's text in code mode,
+// or the code generated from the canvas in freeform.
+export const codeOf = (doc: DiagramDoc) =>
+  doc.mode === "code" || doc.diagramType === "sequence"
+    ? doc.source
+    : toDsl(doc.nodes, doc.edges, doc.style);
 
 // "login flow.txt" -> "login flow"
 export const nameFromFile = (fileName: string) =>
