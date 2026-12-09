@@ -3,6 +3,7 @@ import { ModeSwitch } from "./ModeSwitch";
 import { ThemeToggle } from "./ThemeToggle";
 import { ExportMenu } from "./ExportMenu";
 import { DiagramTypeSelect } from "./DiagramTypeSelect";
+import { DiagramMenu } from "./DiagramMenu";
 
 type Props = {
   onNew: () => void;
@@ -29,6 +30,7 @@ export const Header = ({
       <h1 className="text-blue-500 font-bold tracking-widest text-sm uppercase">
         Diagram Flow
       </h1>
+      <DiagramMenu />
       <DiagramTypeSelect />
     </div>
 
@@ -39,7 +41,7 @@ export const Header = ({
         <button
           onClick={onNew}
           className={iconButton}
-          title="Novo diagrama (Ctrl+Z desfaz)"
+          title="Novo diagrama"
         >
           <FaFile size={12} />
         </button>

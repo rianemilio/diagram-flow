@@ -24,6 +24,7 @@ import { withEdgeData } from "../utils/edgeStyle";
 import { toDsl } from "../dsl/serializer";
 import type { LayoutMemo } from "../dsl/structure";
 import { DEFAULT_STYLE } from "../dsl/style";
+import { docOf, type DiagramDoc } from "../types/doc";
 
 // A sequence is edited through its code, so its undo steps carry it.
 type Snapshot = { nodes: AppNode[]; edges: AppEdge[]; source?: string };
@@ -41,7 +42,8 @@ type DiagramState = {
     newPosition?: { x: number; y: number },
   ) => void;
   setDiagram: (nodes: AppNode[], edges: AppEdge[]) => void;
-  clearDiagram: () => void;
+  // Opens another diagram: its content replaces this one's, history too.
+  loadDoc: (doc: DiagramDoc) => void;
   diagramType: DiagramType;
   setDiagramType: (diagramType: DiagramType) => void;
   mode: EditorMode;
@@ -121,10 +123,7 @@ export const useDiagramStore = create<DiagramState>()(
       setDiagram: (nodes, edges) => {
         set({ nodes, edges });
       },
-      clearDiagram: () => {
-        get().takeSnapshot();
-        set({ nodes: [], edges: [], source: "" });
-      },
+      loadDoc: (doc) => set({ ...doc, history: hist.emptyHistory() }),
 
       diagramType: "architecture",
       setDiagramType: (diagramType) => {
@@ -194,23 +193,7 @@ export const useDiagramStore = create<DiagramState>()(
       // Only the diagram is saved; undo history starts fresh on reload.
       name: "diagram-flow:diagram",
       version: 3,
-      partialize: ({
-        nodes,
-        edges,
-        diagramType,
-        mode,
-        source,
-        layoutMemo,
-        style,
-      }) => ({
-        nodes,
-        edges,
-        diagramType,
-        mode,
-        source,
-        layoutMemo,
-        style,
-      }),
+      partialize: (state): Partial<DiagramState> => docOf(state),
       // v1 edges were plain React Flow edges without style data; v2 ones
       // baked the old default color into their arrowheads. Both are fixed
       // by deriving the markers again.

@@ -8,6 +8,7 @@ import { Header } from "./components/layout/Header";
 import { DiagramCanvas } from "./components/canvas/DiagramCanvas";
 import { useCodeSync } from "./hooks/useCodeSync";
 import { useSequence } from "./hooks/useSequence";
+import { useLibrary } from "./hooks/useLibrary";
 import { SequenceCanvas } from "./components/sequence/SequenceCanvas";
 
 // CodeMirror is only needed in code mode, so it loads on first use.
@@ -16,7 +17,7 @@ const CodePanel = lazy(() =>
 );
 
 function FlowEditor() {
-  const { history, undo, redo, clearDiagram, mode, diagramType } =
+  const { history, undo, redo, mode, diagramType } =
     useDiagramStore();
   const codeSync = useCodeSync();
   const sequence = useSequence();
@@ -47,7 +48,7 @@ function FlowEditor() {
   return (
     <div className="w-screen h-screen bg-canvas text-fg flex flex-col select-none overflow-hidden">
       <Header
-        onNew={clearDiagram}
+        onNew={() => useLibrary.getState().create()}
         onUndo={undo}
         onRedo={redo}
         canUndo={history.past.length > 0}
