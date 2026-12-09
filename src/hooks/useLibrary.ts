@@ -27,6 +27,15 @@ export function nextName(entries: LibraryEntry[], base = "Diagrama") {
   return `${base} ${n}`;
 }
 
+// "Loja" if free, else "Loja (cópia)", then "Loja (cópia 2)" and on.
+export function freeName(entries: LibraryEntry[], name: string) {
+  const taken = new Set(entries.map((e) => e.name));
+  if (!taken.has(name)) return name;
+  let candidate = `${name} (cópia)`;
+  for (let n = 2; taken.has(candidate); n++) candidate = `${name} (cópia ${n})`;
+  return candidate;
+}
+
 // The saved diagrams. The first entry stands for whatever the editor held
 // before the library existed, so nothing is lost on upgrade.
 export const useLibrary = create<LibraryState>()(

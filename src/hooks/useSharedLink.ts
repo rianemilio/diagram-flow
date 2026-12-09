@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useDiagramStore } from "./useDiagramStore";
-import { useLibrary } from "./useLibrary";
+import { freeName, useLibrary } from "./useLibrary";
 import { docOf } from "../types/doc";
 import { decodeShared, encodeShared, isShareHash } from "../utils/shareLink";
 
@@ -23,9 +23,8 @@ async function openShared(hash: string) {
     return;
   }
   const { entries, create } = useLibrary.getState();
-  const taken = entries.some((e) => e.name === shared.name);
   // A copy of its own: the link never overwrites a saved diagram.
-  create(taken ? `${shared.name} (cópia)` : shared.name, shared.doc);
+  create(freeName(entries, shared.name), shared.doc);
 }
 
 // Opens a shared link, on load or when one is pasted into this tab.

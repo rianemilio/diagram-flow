@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { nextName, useLibrary } from "./useLibrary";
+import { freeName, nextName, useLibrary } from "./useLibrary";
 import { emptyDoc } from "../types/doc";
 import { useDiagramStore } from "./useDiagramStore";
 
@@ -58,5 +58,18 @@ describe("nextName", () => {
   it("takes the first free number", () => {
     expect(nextName([{ id: "a", name: "Diagrama 2" }])).toBe("Diagrama 1");
     expect(nextName([{ id: "a", name: "Diagrama 1" }])).toBe("Diagrama 2");
+  });
+});
+
+describe("freeName", () => {
+  const entries = (...names: string[]) =>
+    names.map((name, i) => ({ id: String(i), name }));
+
+  it("keeps a free name and marks copies of a taken one", () => {
+    expect(freeName(entries("A"), "Loja")).toBe("Loja");
+    expect(freeName(entries("Loja"), "Loja")).toBe("Loja (cópia)");
+    expect(freeName(entries("Loja", "Loja (cópia)"), "Loja")).toBe(
+      "Loja (cópia 2)",
+    );
   });
 });

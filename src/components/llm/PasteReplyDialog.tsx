@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { FaTimes } from "react-icons/fa";
 import { useDiagramStore } from "../../hooks/useDiagramStore";
-import { useLibrary } from "../../hooks/useLibrary";
+import { freeName, useLibrary } from "../../hooks/useLibrary";
 import { docFromCode, guessType } from "../../dsl/importCode";
 import { parse } from "../../dsl/parser";
 import { parseSequence } from "../../dsl/sequence/parser";
@@ -45,13 +45,11 @@ export function PasteReplyDialog({ onClose }: { onClose: () => void }) {
   const replace = () =>
     useDiagramStore.getState().replaceDoc(docFromCode(code));
   // The diagram's own title names it, like an imported file's name does.
-  const createNew = () =>
-    useLibrary
-      .getState()
-      .create(
-        parsed(code).diagram.title?.trim() || undefined,
-        docFromCode(code),
-      );
+  const createNew = () => {
+    const { entries, create } = useLibrary.getState();
+    const title = parsed(code).diagram.title?.trim();
+    create(title && freeName(entries, title), docFromCode(code));
+  };
 
   return (
     <div

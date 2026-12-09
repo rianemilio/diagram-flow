@@ -51,6 +51,13 @@ describe("PasteReplyDialog", () => {
     expect(names()).toEqual(["Diagrama 1", "Loja"]);
   });
 
+  it("does not repeat the name of a saved diagram", () => {
+    useLibrary.setState({ entries: [{ id: "first", name: "Loja" }] });
+    paste("title Loja\nUser > API");
+    fireEvent.click(screen.getByText("Criar diagrama novo"));
+    expect(names()).toEqual(["Loja", "Loja (cópia)"]);
+  });
+
   it("points out syntax errors", () => {
     paste("G {\n  A > B");
     expect(screen.getByText(/erro\(s\) de sintaxe/)).toBeTruthy();
