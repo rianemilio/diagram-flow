@@ -9,6 +9,7 @@ import { DiagramCanvas } from "./components/canvas/DiagramCanvas";
 import { useCodeSync } from "./hooks/useCodeSync";
 import { useSequence } from "./hooks/useSequence";
 import { useLibrary } from "./hooks/useLibrary";
+import { useOpenSharedLink } from "./hooks/useSharedLink";
 import { SequenceCanvas } from "./components/sequence/SequenceCanvas";
 
 // CodeMirror is only needed in code mode, so it loads on first use.
@@ -19,6 +20,7 @@ const CodePanel = lazy(() =>
 function FlowEditor() {
   const { history, undo, redo, mode, diagramType } =
     useDiagramStore();
+  useOpenSharedLink();
   const codeSync = useCodeSync();
   const sequence = useSequence();
   const isSequence = diagramType === "sequence";
