@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Position } from "@xyflow/react";
-import { bendAt, bendAxis, bendCenter } from "./bend";
+import { bendAt, bendAxis, bendCenter, elbowOffset } from "./bend";
 
 const source = { x: 0, y: 0 };
 const target = { x: 100, y: 200 };
@@ -34,5 +34,12 @@ describe("bend", () => {
     expect(bendAt("y", source, target, { x: 0, y: 50 })).toBe(0.25);
     expect(bendAt("y", source, target, { x: 0, y: -40 })).toBe(0.05);
     expect(bendAt("y", source, target, { x: 0, y: 900 })).toBe(0.95);
+  });
+});
+
+describe("elbowOffset", () => {
+  it("shrinks between close nodes so the elbow does not curl", () => {
+    expect(elbowOffset("y", source, target)).toBe(20);
+    expect(elbowOffset("y", source, { x: 100, y: 16 })).toBe(8);
   });
 });

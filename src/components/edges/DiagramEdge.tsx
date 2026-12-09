@@ -18,7 +18,7 @@ import { useIsCodeMode } from "../../hooks/useIsCodeMode";
 import { useIsRough } from "../../hooks/useIsRough";
 import { roughPath, seedOf } from "../../utils/rough";
 import { EDGE_LABEL_ATTR } from "../../utils/exportSelection";
-import { bendAxis, bendCenter } from "../../utils/bend";
+import { bendAxis, bendCenter, elbowOffset } from "../../utils/bend";
 import { BendHandle } from "./BendHandle";
 
 type PathParams = Parameters<typeof getSmoothStepPath>[0];
@@ -65,19 +65,17 @@ function elbowBend(p: PathParams, bend = 0.5) {
   );
   if (!axis) return null;
   const center = bendCenter(axis, source, target, bend);
+  const offset = elbowOffset(axis, source, target);
   const middle = (a: number, b: number) => (a + b) / 2;
+  const base = { axis, source, target, offset };
   return axis === "y"
     ? {
-        axis,
-        source,
-        target,
+        ...base,
         center: { centerY: center },
         at: { x: middle(source.x, target.x), y: center },
       }
     : {
-        axis,
-        source,
-        target,
+        ...base,
         center: { centerX: center },
         at: { x: center, y: middle(source.y, target.y) },
       };
@@ -96,7 +94,7 @@ export const DiagramEdge = memo((props: EdgeProps<AppEdge>) => {
   const [smooth, labelX, labelY] = PATHS[kind]({
     ...params,
     ...bend?.center,
-    offset: data?.offset,
+    offset: data?.offset ?? bend?.offset,
   });
   const path = useMemo(
     () => (rough ? roughPath(smooth, seedOf(id)) : smooth),

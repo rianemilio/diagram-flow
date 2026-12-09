@@ -24,6 +24,12 @@ export function bendAxis(
   return null;
 }
 
+// How far an elbow first runs out of its node, as React Flow's default,
+// but no more than half the gap: from nodes closer than that it would
+// curl back on itself.
+export const elbowOffset = (axis: BendAxis, source: Point, target: Point) =>
+  Math.min(20, Math.abs(target[axis] - source[axis]) / 2);
+
 // The coordinate along the axis where the path turns.
 export const bendCenter = (
   axis: BendAxis,
