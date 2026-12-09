@@ -6,11 +6,12 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:mcp": "vite build --ssr mcp/server.ts --outDir dist-mcp",
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest run",
-    "format": "prettier --write src",
-    "format:check": "prettier --check src"
+    "format": "prettier --write src mcp",
+    "format:check": "prettier --check src mcp"
   },
   "dependencies": {
     "@codemirror/language": "^6.13.1",
@@ -32,6 +33,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.39.4",
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "@tailwindcss/vite": "^4.2.2",
     "@testing-library/react": "^16.3.3",
     "@types/node": "^24.12.2",
@@ -48,6 +50,7 @@
     "typescript": "~6.0.2",
     "typescript-eslint": "^8.58.2",
     "vite": "^8.0.9",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "zod": "^4.6.7"
   }
 }

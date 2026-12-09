@@ -4,14 +4,14 @@ import { POPULAR_ICONS } from "./popularIcons";
 
 const fence = (code: string) => "```\n" + code + "\n```";
 
-function syntaxSection(diagramType: DiagramType) {
+export function syntaxSection(diagramType: DiagramType) {
   const topics = SYNTAX[diagramType].map(
     (topic) => `### ${topic.title}\n${fence(topic.code)}`,
   );
   return ["## Syntax", "Comments start with //.", ...topics].join("\n\n");
 }
 
-function iconSection() {
+export function iconSection() {
   const groups = Object.entries(POPULAR_ICONS).map(
     ([provider, slugs]) => `- ${provider}: ${slugs.join(", ")}`,
   );

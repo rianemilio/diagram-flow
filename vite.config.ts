@@ -34,7 +34,10 @@ function iconManifest(): Plugin {
 // https://vite.dev/config/
 // GitHub Pages serves the app under /<repo>/, so the deploy workflow sets
 // BASE_PATH; dev and local builds stay at the root.
-export default defineConfig(({ command }) => ({
+// The MCP server (npm run build:mcp) is an SSR build: it reads the icons
+// from the manifest only, so public/ is not copied next to it.
+export default defineConfig(({ command, isSsrBuild }) => ({
   base: command === "build" ? (process.env.BASE_PATH ?? "/") : "/",
+  publicDir: isSsrBuild ? false : "public",
   plugins: [react(), tailwindcss(), iconManifest()],
 }));
