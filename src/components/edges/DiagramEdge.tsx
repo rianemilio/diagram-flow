@@ -41,7 +41,10 @@ export const DiagramEdge = memo((props: EdgeProps<AppEdge>) => {
   const [addingLabel, setAddingLabel] = useState(false);
 
   const rough = useIsRough();
-  const [smooth, labelX, labelY] = PATHS[data?.path ?? "elbow"](props);
+  const [smooth, labelX, labelY] = PATHS[data?.path ?? "elbow"]({
+    ...props,
+    offset: data?.offset,
+  });
   const path = useMemo(
     () => (rough ? roughPath(smooth, seedOf(id)) : smooth),
     [rough, smooth, id],

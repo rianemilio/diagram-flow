@@ -27,18 +27,100 @@ const HANDLES: Record<Direction, [string, string]> = {
 const DEFAULT_ZONE_COLOR = "blue";
 const PATHS = new Set<EdgePath>(["elbow", "straight", "arc"]);
 
+type Point = { x: number; y: number };
+type Rect = Point & { width: number; height: number };
+
+const centerOf = (r: Rect): Point => ({
+  x: r.x + r.width / 2,
+  y: r.y + r.height / 2,
+});
+
+// ELK positions children relative to their parent; rects are absolute.
 function positionsById(root: ElkNode) {
   const boxes = new Map<string, ElkNode>();
-  const visit = (node: ElkNode) => {
+  const rects = new Map<string, Rect>();
+  const visit = (node: ElkNode, offset: Point) => {
+    const x = offset.x + (node.x ?? 0);
+    const y = offset.y + (node.y ?? 0);
     boxes.set(node.id, node);
-    node.children?.forEach(visit);
+    rects.set(node.id, {
+      x,
+      y,
+      width: node.width ?? 0,
+      height: node.height ?? 0,
+    });
+    node.children?.forEach((child) => visit(child, { x, y }));
   };
-  root.children?.forEach(visit);
-  return boxes;
+  root.children?.forEach((child) => visit(child, { x: 0, y: 0 }));
+  return { boxes, rects };
+}
+
+const AXIS: Record<Direction, ["x" | "y", 1 | -1]> = {
+  right: ["x", 1],
+  down: ["y", 1],
+  left: ["x", -1],
+  up: ["y", -1],
+};
+// The side a connection going against the flow loops around, until
+// loopAround picks the clearer one.
+const BACK_SIDE: Record<Direction, string> = {
+  right: "bottom",
+  left: "bottom",
+  down: "right",
+  up: "right",
+};
+const SIDE_GAP = 24;
+
+// Which side a connection going back loops around, and how far past its
+// ends it must run to clear every node beside it: the side that needs the
+// shorter detour.
+export function loopAround(
+  direction: Direction,
+  from: Rect,
+  to: Rect,
+  others: Rect[],
+) {
+  const [axis] = AXIS[direction];
+  const [cross, size, length, sides] =
+    axis === "y"
+      ? (["x", "width", "height", ["right", "left"]] as const)
+      : (["y", "height", "width", ["bottom", "top"]] as const);
+  const lo = Math.min(from[axis], to[axis]);
+  const hi = Math.max(from[axis] + from[length], to[axis] + to[length]);
+  const beside = others.filter(
+    (r) => r[axis] < hi && r[axis] + r[length] > lo,
+  );
+  const ends = [from, to];
+  const farEnd = Math.max(...ends.map((r) => r[cross] + r[size]));
+  const nearEnd = Math.min(...ends.map((r) => r[cross]));
+  const far = Math.max(farEnd, ...beside.map((r) => r[cross] + r[size]));
+  const near = Math.min(nearEnd, ...beside.map((r) => r[cross]));
+  const farOffset = far - farEnd + SIDE_GAP;
+  const nearOffset = nearEnd - near + SIDE_GAP;
+  return nearOffset < farOffset
+    ? { side: sides[1], offset: nearOffset }
+    : { side: sides[0], offset: farOffset };
+}
+
+// Connections leave along the flow. One going back loops around a side
+// instead of cutting through the nodes between; one within a rank joins
+// the sides that face each other.
+export function handlesFor(
+  direction: Direction,
+  from: Point,
+  to: Point,
+): [string, string] {
+  const [axis, sign] = AXIS[direction];
+  const ahead = (to[axis] - from[axis]) * sign;
+  if (ahead > 1) return HANDLES[direction];
+  if (ahead < -1) return [BACK_SIDE[direction], BACK_SIDE[direction]];
+  if (axis === "y")
+    return to.x >= from.x ? ["right", "left"] : ["left", "right"];
+  return to.y >= from.y ? ["bottom", "top"] : ["top", "bottom"];
 }
 
 export function toFlow(diagram: DslDiagram, laidOut: ElkNode): FlowGraph {
-  const boxes = positionsById(laidOut);
+  const { boxes, rects } = positionsById(laidOut);
   const nodes = diagram.nodes.map((n): AppNode => {
     const box = boxes.get(nodeId(n.name));
     const base = {
@@ -77,9 +159,22 @@ export function toFlow(diagram: DslDiagram, laidOut: ElkNode): FlowGraph {
     };
   });
 
-  const [sourceHandle, targetHandle] = HANDLES[diagram.direction];
+  const empty = { x: 0, y: 0, width: 0, height: 0 };
+  const leaves = diagram.nodes
+    .filter((n) => !n.isGroup)
+    .flatMap((n) => rects.get(nodeId(n.name)) ?? []);
   const edges = diagram.edges.map((e, i) => {
     const path = e.props.connectorStyle as EdgePath | undefined;
+    const from = rects.get(nodeId(e.from)) ?? empty;
+    const to = rects.get(nodeId(e.to)) ?? empty;
+    const handles = handlesFor(diagram.direction, centerOf(from), centerOf(to));
+    const loop =
+      handles[0] === handles[1]
+        ? loopAround(diagram.direction, from, to, leaves)
+        : undefined;
+    const [sourceHandle, targetHandle] = loop
+      ? [loop.side, loop.side]
+      : handles;
     return withEdgeData(
       {
         id: `dsl:e${i}`,
@@ -94,6 +189,7 @@ export function toFlow(diagram: DslDiagram, laidOut: ElkNode): FlowGraph {
         label: e.label,
         color: e.props.color ? colorToHex(e.props.color) : undefined,
         path: path && PATHS.has(path) ? path : "elbow",
+        offset: loop?.offset,
       },
     );
   });

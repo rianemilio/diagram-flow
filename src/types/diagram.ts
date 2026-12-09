@@ -39,6 +39,9 @@ export type DiagramEdgeData = {
   dashed: boolean;
   label?: string;
   color?: string;
+  // How far an elbow path first runs out of its node, set by the code
+  // layout so connections going back clear the nodes beside them.
+  offset?: number;
 };
 
 export type AppEdge = Edge<DiagramEdgeData, "diagram">;
