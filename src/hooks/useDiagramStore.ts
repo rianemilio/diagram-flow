@@ -26,8 +26,14 @@ import type { LayoutMemo } from "../dsl/structure";
 import { DEFAULT_STYLE } from "../dsl/style";
 import { docOf, type DiagramDoc } from "../types/doc";
 
-// A sequence is edited through its code, so its undo steps carry it.
-type Snapshot = { nodes: AppNode[]; edges: AppEdge[]; source?: string };
+// A sequence is edited through its code, so its undo steps carry it. A
+// step that swapped the whole diagram carries all of it.
+type Snapshot = {
+  nodes: AppNode[];
+  edges: AppEdge[];
+  source?: string;
+  doc?: DiagramDoc;
+};
 
 type DiagramState = {
   nodes: AppNode[];
@@ -44,6 +50,8 @@ type DiagramState = {
   setDiagram: (nodes: AppNode[], edges: AppEdge[]) => void;
   // Opens another diagram: its content replaces this one's, history too.
   loadDoc: (doc: DiagramDoc) => void;
+  // Puts another diagram in place of this one, as one undoable step.
+  replaceDoc: (doc: DiagramDoc) => void;
   diagramType: DiagramType;
   setDiagramType: (diagramType: DiagramType) => void;
   mode: EditorMode;
@@ -78,6 +86,26 @@ const snapshotOf = ({
   diagramType,
 }: Pick<DiagramState, "nodes" | "edges" | "source" | "diagramType">) =>
   diagramType === "sequence" ? { nodes, edges, source } : { nodes, edges };
+
+const wholeSnapshot = (state: DiagramDoc): Snapshot => ({
+  nodes: state.nodes,
+  edges: state.edges,
+  doc: docOf(state),
+});
+
+const restore = (snapshot: Snapshot) => snapshot.doc ?? snapshot;
+
+// What a step back or forward records about now: the whole diagram when
+// the step it returns to is a whole one, so it can be gone back to.
+const currentFor = (step: Snapshot | undefined, state: DiagramState) =>
+  step?.doc ? wholeSnapshot(state) : snapshotOf(state);
+
+// A new code structure makes canvas steps meaningless, but steps that
+// swapped the whole diagram still restore it in full.
+const keepWhole = ({ past, future }: hist.History<Snapshot>) => ({
+  past: past.filter((s) => s.doc),
+  future: future.filter((s) => s.doc),
+});
 
 const initialNodes: AppNode[] = [];
 
@@ -124,6 +152,11 @@ export const useDiagramStore = create<DiagramState>()(
         set({ nodes, edges });
       },
       loadDoc: (doc) => set({ ...doc, history: hist.emptyHistory() }),
+      replaceDoc: (doc) =>
+        set({
+          ...doc,
+          history: hist.record(get().history, wholeSnapshot(get())),
+        }),
 
       diagramType: "architecture",
       setDiagramType: (diagramType) => {
@@ -173,7 +206,7 @@ export const useDiagramStore = create<DiagramState>()(
         set({
           ...graph,
           layoutMemo,
-          ...(resetHistory && { history: hist.emptyHistory() }),
+          ...(resetHistory && { history: keepWhole(get().history) }),
         }),
 
       history: hist.emptyHistory(),
@@ -181,12 +214,16 @@ export const useDiagramStore = create<DiagramState>()(
         set({ history: hist.record(get().history, snapshotOf(get())) });
       },
       undo: () => {
-        const result = hist.undo(get().history, snapshotOf(get()));
-        if (result) set({ ...result.state, history: result.history });
+        const { history } = get();
+        const now = currentFor(history.past.at(-1), get());
+        const result = hist.undo(history, now);
+        if (result) set({ ...restore(result.state), history: result.history });
       },
       redo: () => {
-        const result = hist.redo(get().history, snapshotOf(get()));
-        if (result) set({ ...result.state, history: result.history });
+        const { history } = get();
+        const now = currentFor(history.future[0], get());
+        const result = hist.redo(history, now);
+        if (result) set({ ...restore(result.state), history: result.history });
       },
     }),
     {

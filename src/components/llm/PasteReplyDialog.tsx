@@ -44,7 +44,8 @@ export function PasteReplyDialog({ onClose }: { onClose: () => void }) {
     open();
     onClose();
   };
-  const replace = () => useDiagramStore.getState().loadDoc(docFromCode(code));
+  const replace = () =>
+    useDiagramStore.getState().replaceDoc(docFromCode(code));
   const createNew = () =>
     useLibrary.getState().create(undefined, docFromCode(code));
 
@@ -86,7 +87,6 @@ export function PasteReplyDialog({ onClose }: { onClose: () => void }) {
             className={`${BUTTON} text-fg hover:bg-raised disabled:opacity-40`}
             disabled={!code}
             onClick={apply(replace)}
-            title="Não dá para desfazer"
           >
             Substituir o atual
           </button>

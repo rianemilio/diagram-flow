@@ -33,6 +33,8 @@ describe("PasteReplyDialog", () => {
     expect(mode).toBe("code");
     expect(names()).toEqual(["Diagrama 1"]);
     expect(onClose).toHaveBeenCalledOnce();
+    useDiagramStore.getState().undo();
+    expect(useDiagramStore.getState().source).toBe("Old > One");
   });
 
   it("opens the reply as a new diagram, keeping the open one", () => {
