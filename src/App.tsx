@@ -1,4 +1,4 @@
-import { lazy, Suspense, useMemo } from "react";
+import { lazy, Suspense, useCallback, useMemo, useState } from "react";
 import { ReactFlowProvider } from "@xyflow/react";
 import { useDiagramStore } from "./hooks/useDiagramStore";
 import { useKeyboardShortcuts } from "./hooks/useKeyboardShortcuts";
@@ -10,6 +10,7 @@ import { useCodeSync } from "./hooks/useCodeSync";
 import { useSequence } from "./hooks/useSequence";
 import { useLibrary } from "./hooks/useLibrary";
 import { useOpenSharedLink } from "./hooks/useSharedLink";
+import { HelpDialog } from "./components/help/HelpDialog";
 import { SequenceCanvas } from "./components/sequence/SequenceCanvas";
 
 // CodeMirror is only needed in code mode, so it loads on first use.
@@ -26,9 +27,16 @@ function FlowEditor() {
   const isSequence = diagramType === "sequence";
   const codeMode = mode === "code";
 
+  const [helpOpen, setHelpOpen] = useState(false);
+  const openHelp = useCallback(() => setHelpOpen(true), []);
+  const closeHelp = useCallback(() => setHelpOpen(false), []);
+
   const clipboard = useClipboard();
   const shortcuts = useMemo(
     () => ({
+      // "?" needs Shift on most layouts, so both spellings count.
+      "?": openHelp,
+      "shift+?": openHelp,
       "mod+z": undo,
       "mod+shift+z": redo,
       "mod+y": redo,
@@ -43,7 +51,7 @@ function FlowEditor() {
             "mod+d": clipboard.duplicate,
           }),
     }),
-    [undo, redo, clipboard, codeMode, isSequence],
+    [undo, redo, clipboard, codeMode, isSequence, openHelp],
   );
   useKeyboardShortcuts(shortcuts);
 
@@ -56,6 +64,7 @@ function FlowEditor() {
         canUndo={history.past.length > 0}
         canRedo={history.future.length > 0}
         onResetLayout={codeSync.resetLayout}
+        onHelp={openHelp}
       />
 
       <div className="flex flex-grow relative overflow-hidden">
@@ -88,6 +97,7 @@ function FlowEditor() {
           />
         )}
       </div>
+      {helpOpen && <HelpDialog onClose={closeHelp} />}
     </div>
   );
 }

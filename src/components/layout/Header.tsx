@@ -1,4 +1,4 @@
-import { FaFile, FaRedo, FaUndo } from "react-icons/fa";
+import { FaFile, FaQuestion, FaRedo, FaUndo } from "react-icons/fa";
 import { ModeSwitch } from "./ModeSwitch";
 import { ThemeToggle } from "./ThemeToggle";
 import { ExportMenu } from "./ExportMenu";
@@ -12,6 +12,7 @@ type Props = {
   canUndo: boolean;
   canRedo: boolean;
   onResetLayout: () => void;
+  onHelp: () => void;
 };
 
 const iconButton =
@@ -24,6 +25,7 @@ export const Header = ({
   canUndo,
   canRedo,
   onResetLayout,
+  onHelp,
 }: Props) => (
   <header className="h-14 border-b border-line bg-panel flex items-center justify-between px-6 z-30 shrink-0">
     <div className="flex items-center gap-4">
@@ -62,6 +64,9 @@ export const Header = ({
           <FaRedo size={12} />
         </button>
         <ThemeToggle className={iconButton} />
+        <button onClick={onHelp} className={iconButton} title="Ajuda (?)">
+          <FaQuestion size={12} />
+        </button>
       </div>
       <ExportMenu />
     </div>
