@@ -18,7 +18,7 @@ export const DEFAULT_EDGE_DATA: DiagramEdgeData = {
 
 // Above zones (and their children), so a connection crossing a zone stays
 // visible and clickable instead of sitting under the zone's fill.
-const EDGE_Z_INDEX = 1000;
+export const EDGE_Z_INDEX = 1000;
 
 // Without a color, React Flow paints the arrowhead with the canvas's
 // defaultMarkerColor, so default arrows follow the theme too. The key must
