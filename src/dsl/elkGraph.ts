@@ -35,6 +35,15 @@ const ELK_DIRECTIONS: Record<Direction, string> = {
 // Room for the zone's label tab at the top.
 const GROUP_PADDING = "[top=48,left=24,bottom=24,right=24]";
 
+// ELK reads spacing from each group's own options, not its ancestors',
+// so groups repeat them; without that, rows inside a zone sit so close
+// that a connection between them has to curl.
+const SPACING = {
+  "elk.spacing.nodeNode": "40",
+  "elk.layered.spacing.nodeNodeBetweenLayers": "70",
+  "elk.spacing.edgeNode": "24",
+};
+
 export function buildElkGraph(diagram: DslDiagram): ElkNode {
   const childrenOf = (parent?: string): ElkNode[] =>
     diagram.nodes
@@ -43,7 +52,7 @@ export function buildElkGraph(diagram: DslDiagram): ElkNode {
         n.isGroup
           ? {
               id: nodeId(n.name),
-              layoutOptions: { "elk.padding": GROUP_PADDING },
+              layoutOptions: { ...SPACING, "elk.padding": GROUP_PADDING },
               children: childrenOf(n.name),
             }
           : { id: nodeId(n.name), ...nodeSize(n) },
@@ -65,9 +74,7 @@ export function buildElkGraph(diagram: DslDiagram): ElkNode {
       "elk.direction": ELK_DIRECTIONS[diagram.direction],
       "elk.hierarchyHandling": "INCLUDE_CHILDREN",
       "elk.edgeRouting": "ORTHOGONAL",
-      "elk.spacing.nodeNode": "40",
-      "elk.layered.spacing.nodeNodeBetweenLayers": "70",
-      "elk.spacing.edgeNode": "24",
+      ...SPACING,
       "elk.layered.nodePlacement.strategy": "BRANDES_KOEPF",
     },
     children: childrenOf(undefined),

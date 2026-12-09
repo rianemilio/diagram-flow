@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { parse } from "./parser";
-import { handlesFor, layoutDiagram, loopAround } from "./layout";
+import {
+  backPathIsClear,
+  handlesFor,
+  layoutDiagram,
+  loopAround,
+} from "./layout";
 import type { AppNode } from "../types/diagram";
 
 const layout = (code: string) => layoutDiagram(parse(code).diagram);
@@ -148,5 +153,46 @@ describe("loopAround", () => {
       side: "bottom",
       offset: 24,
     });
+  });
+});
+
+describe("backPathIsClear", () => {
+  const box = (x: number, y: number) => ({ x, y, width: 80, height: 40 });
+  const from = box(300, 200);
+  const to = box(0, 0);
+
+  it("runs straight back across an empty gap", () => {
+    const sameRank = box(150, 200);
+    expect(backPathIsClear("down", from, to, [from, to, sameRank])).toBe(true);
+  });
+
+  it("is blocked by a node in the way", () => {
+    expect(backPathIsClear("down", from, to, [box(150, 100)])).toBe(false);
+  });
+
+  it("needs room between the two nodes", () => {
+    expect(backPathIsClear("down", box(300, 70), to, [])).toBe(false);
+  });
+});
+
+describe("routing inside zones", () => {
+  it("keeps rows in a zone as far apart as anywhere else", async () => {
+    const { nodes } = await layout(
+      "direction down\nApp {\n  A [icon: user]\n  B [icon: user]\n}\nA > B",
+    );
+    const gap =
+      byId(nodes, "dsl:B").position.y - byId(nodes, "dsl:A").position.y;
+    // A node is 76 tall; the rows keep the 70 gap between layers.
+    expect(gap).toBeGreaterThanOrEqual(76 + 70);
+  });
+
+  it("takes a connection going back straight across when clear", async () => {
+    // ELK stacks Dados above App, so Api > Queue runs against the flow.
+    const { edges } = await layout(
+      "direction down\nApp {\n  Api\n  Worker\n}\nDados {\n  Queue\n}\n" +
+        "Api > Queue\nQueue > Worker",
+    );
+    const back = edges.find((e) => e.source === "dsl:Api")!;
+    expect(back).toMatchObject({ sourceHandle: "top", targetHandle: "bottom" });
   });
 });

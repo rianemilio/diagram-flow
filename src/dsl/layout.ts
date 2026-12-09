@@ -100,6 +100,51 @@ export function loopAround(
     : { side: sides[0], offset: farOffset };
 }
 
+const span = (p: Point, q: Point): Rect => ({
+  x: Math.min(p.x, q.x),
+  y: Math.min(p.y, q.y),
+  width: Math.abs(p.x - q.x),
+  height: Math.abs(p.y - q.y),
+});
+
+const overlaps = (a: Rect, b: Rect) =>
+  a.x < b.x + b.width &&
+  b.x < a.x + a.width &&
+  a.y < b.y + b.height &&
+  b.y < a.y + a.height;
+
+// A connection going back can often run straight back across the gap
+// between its nodes: out of the source's back, through the middle of the
+// gap, into the target's front. Looping around a side instead runs along
+// the source's whole rank, through its neighbours, when the two nodes sit
+// in different columns. Only taken when nothing stands in the way.
+export function backPathIsClear(
+  direction: Direction,
+  from: Rect,
+  to: Rect,
+  others: Rect[],
+) {
+  const [axis, sign] = AXIS[direction];
+  const [cross, length] =
+    axis === "y" ? (["x", "height"] as const) : (["y", "width"] as const);
+  const start = sign > 0 ? from[axis] : from[axis] + from[length];
+  const end = sign > 0 ? to[axis] + to[length] : to[axis];
+  // The elbow needs room to leave one node and enter the other.
+  if ((start - end) * sign <= 2 * SIDE_GAP) return false;
+  const mid = (start + end) / 2;
+  const [a, b] = [centerOf(from)[cross], centerOf(to)[cross]];
+  const at = (along: number, across: number): Point =>
+    axis === "y" ? { x: across, y: along } : { x: along, y: across };
+  const legs = [
+    span(at(start, a), at(mid, a)),
+    span(at(mid, a), at(mid, b)),
+    span(at(mid, b), at(end, b)),
+  ];
+  return !others.some(
+    (r) => r !== from && r !== to && legs.some((leg) => overlaps(leg, r)),
+  );
+}
+
 // Connections leave along the flow. One going back loops around a side
 // instead of cutting through the nodes between; one within a rank joins
 // the sides that face each other.
@@ -115,6 +160,26 @@ export function handlesFor(
   if (axis === "y")
     return to.x >= from.x ? ["right", "left"] : ["left", "right"];
   return to.y >= from.y ? ["bottom", "top"] : ["top", "bottom"];
+}
+
+// The handles a connection uses, and how far it loops when it goes back.
+// A pair connected both ways keeps the loop, or the way back would run
+// over the way there.
+function routeOf(
+  direction: Direction,
+  from: Rect,
+  to: Rect,
+  leaves: Rect[],
+  paired: boolean,
+): [string, string, { offset: number }?] {
+  const handles = handlesFor(direction, centerOf(from), centerOf(to));
+  if (handles[0] !== handles[1]) return handles;
+  if (!paired && backPathIsClear(direction, from, to, leaves)) {
+    const [front, back] = HANDLES[direction];
+    return [back, front];
+  }
+  const loop = loopAround(direction, from, to, leaves);
+  return [loop.side, loop.side, loop];
 }
 
 export function toFlow(diagram: DslDiagram, laidOut: ElkNode): FlowGraph {
@@ -165,14 +230,16 @@ export function toFlow(diagram: DslDiagram, laidOut: ElkNode): FlowGraph {
     const path = e.props.connectorStyle as EdgePath | undefined;
     const from = rects.get(nodeId(e.from)) ?? empty;
     const to = rects.get(nodeId(e.to)) ?? empty;
-    const handles = handlesFor(diagram.direction, centerOf(from), centerOf(to));
-    const loop =
-      handles[0] === handles[1]
-        ? loopAround(diagram.direction, from, to, leaves)
-        : undefined;
-    const [sourceHandle, targetHandle] = loop
-      ? [loop.side, loop.side]
-      : handles;
+    const paired = diagram.edges.some(
+      (o) => o.from === e.to && o.to === e.from,
+    );
+    const [sourceHandle, targetHandle, loop] = routeOf(
+      diagram.direction,
+      from,
+      to,
+      leaves,
+      paired,
+    );
     return withEdgeData(
       {
         id: `dsl:e${i}`,
