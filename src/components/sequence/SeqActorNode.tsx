@@ -8,11 +8,17 @@ import { zoneColors } from "../../utils/zoneColors";
 import { ACTOR_HEIGHT } from "../../dsl/sequence/columns";
 import { ServiceIcon } from "../nodes/ServiceIcon";
 import { RoughBox } from "../nodes/RoughBox";
+import { NodeHandles } from "../nodes/NodeHandles";
 
 const SELECTED = "#3b82f6";
 
 export const SeqActorNode = memo(
-  ({ id, data, selected }: NodeProps<Node<SeqActorData, "seqActor">>) => {
+  ({
+    id,
+    data,
+    selected,
+    isConnectable,
+  }: NodeProps<Node<SeqActorData, "seqActor">>) => {
     const rough = useIsRough();
     const style = useDiagramStore((s) => s.style);
     const border = selected
@@ -20,7 +26,7 @@ export const SeqActorNode = memo(
       : (data.color ?? "var(--color-line-strong)");
     return (
       <div
-        className="relative flex items-center justify-center gap-2 px-3 rounded-md bg-card node-surface shadow-lg"
+        className="group relative flex items-center justify-center gap-2 px-3 rounded-md bg-card node-surface shadow-lg"
         style={{
           width: data.width,
           height: ACTOR_HEIGHT,
@@ -39,6 +45,8 @@ export const SeqActorNode = memo(
         <span className="text-xs font-medium text-fg whitespace-nowrap">
           {data.label}
         </span>
+        {/* Dragging from one actor to another writes a message. */}
+        <NodeHandles connectable={isConnectable} />
       </div>
     );
   },

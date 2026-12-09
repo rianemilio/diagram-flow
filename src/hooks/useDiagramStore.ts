@@ -25,7 +25,8 @@ import { toDsl } from "../dsl/serializer";
 import type { LayoutMemo } from "../dsl/structure";
 import { DEFAULT_STYLE } from "../dsl/style";
 
-type Snapshot = { nodes: AppNode[]; edges: AppEdge[] };
+// A sequence is edited through its code, so its undo steps carry it.
+type Snapshot = { nodes: AppNode[]; edges: AppEdge[]; source?: string };
 
 type DiagramState = {
   nodes: AppNode[];
@@ -46,6 +47,8 @@ type DiagramState = {
   mode: EditorMode;
   source: string;
   setSource: (source: string) => void;
+  // A canvas edit of code-drawn diagrams, as one undoable step.
+  editSource: (source: string) => void;
   switchMode: (mode: EditorMode) => void;
   // Applies a diagram generated from code; a new structure makes the
   // canvas undo history meaningless, so it is dropped.
@@ -65,6 +68,14 @@ type DiagramState = {
   undo: () => void;
   redo: () => void;
 };
+
+const snapshotOf = ({
+  nodes,
+  edges,
+  source,
+  diagramType,
+}: Pick<DiagramState, "nodes" | "edges" | "source" | "diagramType">) =>
+  diagramType === "sequence" ? { nodes, edges, source } : { nodes, edges };
 
 const initialNodes: AppNode[] = [];
 
@@ -136,6 +147,11 @@ export const useDiagramStore = create<DiagramState>()(
       mode: "freeform",
       source: "",
       setSource: (source) => set({ source }),
+      editSource: (source) => {
+        if (source === get().source) return;
+        get().takeSnapshot();
+        set({ source });
+      },
       switchMode: (mode) => {
         const { nodes, edges, source, style, diagramType } = get();
         if (diagramType === "sequence") return set({ mode });
@@ -163,17 +179,14 @@ export const useDiagramStore = create<DiagramState>()(
 
       history: hist.emptyHistory(),
       takeSnapshot: () => {
-        const { nodes, edges, history } = get();
-        set({ history: hist.record(history, { nodes, edges }) });
+        set({ history: hist.record(get().history, snapshotOf(get())) });
       },
       undo: () => {
-        const { nodes, edges, history } = get();
-        const result = hist.undo(history, { nodes, edges });
+        const result = hist.undo(get().history, snapshotOf(get()));
         if (result) set({ ...result.state, history: result.history });
       },
       redo: () => {
-        const { nodes, edges, history } = get();
-        const result = hist.redo(history, { nodes, edges });
+        const result = hist.redo(get().history, snapshotOf(get()));
         if (result) set({ ...result.state, history: result.history });
       },
     }),

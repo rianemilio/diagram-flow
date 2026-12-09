@@ -58,6 +58,7 @@ function placeMessage(walk: Walk, m: SeqMessage) {
     data: {
       line: m.line,
       label,
+      text: m.label,
       arrow: m.arrow,
       dashed: m.dashed,
       color: hex(m.props.color),

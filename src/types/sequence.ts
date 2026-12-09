@@ -18,7 +18,9 @@ export type SeqLifelineData = { height: number };
 
 export type SeqMessageData = {
   line: number;
+  // As drawn, with the autoNumber prefix; text is the label in the code.
   label?: string;
+  text?: string;
   arrow: ArrowDirection;
   dashed: boolean;
   color?: string;

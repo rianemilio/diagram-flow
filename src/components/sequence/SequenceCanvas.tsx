@@ -1,13 +1,16 @@
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import {
   ReactFlow,
   Background,
+  ConnectionMode,
   Controls,
   useNodesState,
 } from "@xyflow/react";
 import { useDiagramStore } from "../../hooks/useDiagramStore";
 import { useTheme } from "../../hooks/useTheme";
+import { lockAxes, useSequenceEditing } from "../../hooks/useSequenceEditing";
 import type { SeqNode } from "../../types/sequence";
+import type { DragPayload } from "../../types/diagram";
 import { DiagramAnnotations } from "../annotations/DiagramAnnotations";
 import { SeqActorNode } from "./SeqActorNode";
 import { SeqMessageNode } from "./SeqMessageNode";
@@ -27,14 +30,26 @@ const nodeTypes = {
 
 type Props = { nodes: SeqNode[]; codeMode: boolean; title?: string };
 
-// The canvas of a sequence diagram: drawn from the code, so nothing here
-// moves freely; selection is kept locally until the code changes.
+// The canvas of a sequence diagram, always drawn from the code. In
+// freeform, connecting actors, dragging, renaming and deleting rewrite the
+// code instead of moving things freely.
 export function SequenceCanvas({ nodes: laidOut, codeMode, title }: Props) {
   const [nodes, setNodes, onNodesChange] = useNodesState<SeqNode>(laidOut);
   const theme = useTheme((s) => s.theme);
   const style = useDiagramStore((s) => s.style);
+  const editing = useSequenceEditing();
+  const origins = useMemo(
+    () => new Map(laidOut.map((n) => [n.id, n])),
+    [laidOut],
+  );
 
   useEffect(() => setNodes(laidOut), [laidOut, setNodes]);
+
+  const onDrop = (event: React.DragEvent) => {
+    event.preventDefault();
+    const raw = event.dataTransfer.getData("application/reactflow");
+    if (raw) editing.onDropPayload(JSON.parse(raw) as DragPayload);
+  };
 
   return (
     <div
@@ -45,12 +60,27 @@ export function SequenceCanvas({ nodes: laidOut, codeMode, title }: Props) {
       <ReactFlow
         nodes={nodes}
         edges={[]}
-        onNodesChange={onNodesChange}
+        onNodesChange={(changes) => onNodesChange(lockAxes(changes, origins))}
         nodeTypes={nodeTypes}
-        nodesDraggable={false}
-        nodesConnectable={false}
+        nodesDraggable={!codeMode}
+        nodesConnectable={!codeMode}
         elementsSelectable={!codeMode}
-        deleteKeyCode={null}
+        connectionMode={ConnectionMode.Loose}
+        onConnect={editing.onConnect}
+        onNodeDragStop={(_, moved) => {
+          editing.onDragStop(moved, nodes);
+          // Back to the layout: a drop that changes nothing must not leave
+          // the node where it was dropped.
+          setNodes(laidOut);
+        }}
+        deleteKeyCode={codeMode ? null : ["Backspace", "Delete"]}
+        onBeforeDelete={async ({ nodes: deleted }) => {
+          editing.onDelete(deleted);
+          // The code drew these nodes; the next layout removes them.
+          return false;
+        }}
+        onDragOver={(e) => e.preventDefault()}
+        onDrop={codeMode ? undefined : onDrop}
         fitView
         fitViewOptions={{ maxZoom: 1, padding: 0.2 }}
         colorMode={theme}
