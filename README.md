@@ -33,6 +33,8 @@ the browser; nothing is sent to a server.
 - **Export** to PNG or SVG (all or the selection), copy as PNG, download the
   code, or copy a **share link** that carries the whole diagram in the URL
   fragment.
+- **Works with any LLM**: copy a prompt for a chat, or let Claude Code
+  write diagrams through an MCP server (see below).
 - Press <kbd>?</kbd> in the app for the syntax and the shortcuts.
 
 ## Code syntax at a glance
@@ -72,6 +74,49 @@ deactivate API
 Connections use `>`, `<`, `<>` and `-`, or `-->`, `<--`, `<-->` and `--`
 for dashed lines.
 
+## Diagrams with an LLM
+
+### The IA menu
+
+No API key or backend: the app hands the work to any LLM chat and takes
+the answer back.
+
+1. **IA → Copiar prompt para LLM** copies a prompt with the syntax of the
+   open diagram's type, the most used icon slugs and the current code (or a
+   note to start from scratch).
+2. Paste it into ChatGPT, Claude or any other chat and write your request
+   at the end, under `## Request`.
+3. **IA → Colar resposta da LLM…** takes the whole reply, pulls out its code
+   block and shows whether it is valid. Then either replace the open diagram
+   (undoable) or open it as a new one, named after its `title`.
+
+### MCP server for Claude Code
+
+`mcp/` is a local MCP server that gives Claude the app's own tooling:
+
+| Tool | What it does |
+| --- | --- |
+| `diagram_syntax` | The syntax of a diagram type and the popular icons |
+| `search_icons` | Searches all ~1,200 icons by name, category or slug |
+| `validate_diagram` | Syntax errors and unknown icons, by line |
+| `create_diagram_link` | Validates code and returns a link that opens it in the app |
+| `read_diagram_link` | Returns the code behind a share link, to edit it |
+
+It works through share links, so the app needs no changes and diagrams
+stay in the browser. To use it:
+
+1. `npm run build:mcp` builds it to `dist-mcp/server.js` (again after the
+   app's code changes).
+2. Run the app (`npm run dev`) and start Claude Code in this folder. It
+   finds the server in `.mcp.json` and asks to approve it.
+3. Ask for a diagram; Claude replies with a link. To change an existing
+   one, paste its link (**Exportar → Copiar link do diagrama**) and say
+   what to change.
+
+Links point at `http://localhost:5173/`; set `DIAGRAM_APP_URL` to use
+another address, such as the GitHub Pages one. For Claude Desktop, add the
+same server with an absolute path to `dist-mcp/server.js`.
+
 ## Development
 
 Requires Node.js 20 or later.
@@ -81,8 +126,9 @@ npm install
 npm run dev      # dev server at http://localhost:5173
 npm test         # unit tests (Vitest)
 npm run lint
-npm run format   # format src/ with Prettier (format:check to verify)
+npm run format   # format src/ and mcp/ with Prettier (format:check to verify)
 npm run build    # type-check and build to dist/
+npm run build:mcp  # build the MCP server to dist-mcp/
 ```
 
 With Docker, `docker compose up` runs the dev server on port 5173.
@@ -93,6 +139,8 @@ With Docker, `docker compose up` runs the dev server on port 5173.
   sequence diagrams)
 - `src/components/` – canvas, nodes, edges, panels, sidebar and header
 - `src/hooks/` – stores (diagram, library, settings) and editor behavior
+- `src/llm/` – the prompt for LLM chats and the icons it lists
+- `mcp/` – the MCP server and its tools
 - `public/icons/` – icon files, listed at build time by a Vite plugin
 
 ## Deployment

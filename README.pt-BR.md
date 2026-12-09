@@ -36,6 +36,8 @@ ficam salvos no navegador; nada é enviado a um servidor.
 - **Exportação** para PNG ou SVG (tudo ou a seleção), cópia como PNG,
   download do código ou cópia de um **link de compartilhamento** que leva o
   diagrama inteiro no fragmento da URL.
+- **Funciona com qualquer LLM**: copie um prompt para um chat, ou deixe o
+  Claude Code desenhar por um servidor MCP (veja abaixo).
 - Pressione <kbd>?</kbd> no app para ver a sintaxe e os atalhos.
 
 ## A sintaxe em resumo
@@ -75,6 +77,50 @@ deactivate API
 As conexões usam `>`, `<`, `<>` e `-`, ou `-->`, `<--`, `<-->` e `--` para
 linhas tracejadas.
 
+## Diagramas com uma LLM
+
+### O menu IA
+
+Sem chave de API nem backend: o app passa o trabalho para qualquer chat de
+LLM e recebe a resposta de volta.
+
+1. **IA → Copiar prompt para LLM** copia um prompt com a sintaxe do tipo do
+   diagrama aberto, os slugs de ícones mais usados e o código atual (ou um
+   aviso para começar do zero).
+2. Cole no ChatGPT, no Claude ou em outro chat e escreva o pedido no fim,
+   abaixo de `## Request`.
+3. **IA → Colar resposta da LLM…** recebe a resposta inteira, extrai o
+   bloco de código e mostra se ele é válido. Depois, substitua o diagrama
+   aberto (dá para desfazer) ou abra como um novo, com o nome do `title`.
+
+### Servidor MCP para o Claude Code
+
+`mcp/` é um servidor MCP local que dá ao Claude as ferramentas do próprio
+app:
+
+| Ferramenta | O que faz |
+| --- | --- |
+| `diagram_syntax` | A sintaxe de um tipo de diagrama e os ícones populares |
+| `search_icons` | Busca nos ~1.200 ícones por nome, categoria ou slug |
+| `validate_diagram` | Erros de sintaxe e ícones desconhecidos, por linha |
+| `create_diagram_link` | Valida o código e devolve um link que o abre no app |
+| `read_diagram_link` | Devolve o código por trás de um link, para editá-lo |
+
+Ele funciona por links de compartilhamento, então o app não muda e os
+diagramas continuam no navegador. Para usar:
+
+1. `npm run build:mcp` gera `dist-mcp/server.js` (de novo depois de mudar o
+   código do app).
+2. Suba o app (`npm run dev`) e abra o Claude Code nesta pasta. Ele acha o
+   servidor no `.mcp.json` e pede para aprová-lo.
+3. Peça um diagrama; o Claude responde com um link. Para mudar um que já
+   existe, cole o link dele (**Exportar → Copiar link do diagrama**) e diga
+   o que mudar.
+
+Os links apontam para `http://localhost:5173/`; defina `DIAGRAM_APP_URL`
+para usar outro endereço, como o do GitHub Pages. No Claude Desktop,
+adicione o mesmo servidor com o caminho absoluto de `dist-mcp/server.js`.
+
 ## Desenvolvimento
 
 Requer Node.js 20 ou superior.
@@ -84,8 +130,9 @@ npm install
 npm run dev      # servidor de dev em http://localhost:5173
 npm test         # testes unitários (Vitest)
 npm run lint
-npm run format   # formata src/ com Prettier (format:check para verificar)
+npm run format   # formata src/ e mcp/ com Prettier (format:check para verificar)
 npm run build    # checa tipos e gera o build em dist/
+npm run build:mcp  # gera o servidor MCP em dist-mcp/
 ```
 
 Com Docker, `docker compose up` sobe o servidor de dev na porta 5173.
@@ -98,6 +145,8 @@ Com Docker, `docker compose up` sobe o servidor de dev na porta 5173.
   cabeçalho
 - `src/hooks/` – stores (diagrama, biblioteca, configurações) e
   comportamento do editor
+- `src/llm/` – o prompt para chats de LLM e os ícones que ele lista
+- `mcp/` – o servidor MCP e suas ferramentas
 - `public/icons/` – arquivos de ícones, listados no build por um plugin do
   Vite
 
