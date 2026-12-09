@@ -1,6 +1,7 @@
 import type { ElkExtendedEdge, ElkNode } from "elkjs/lib/elk-api";
 import type { Direction, DslDiagram, DslNode } from "./types";
 import { isShape, shapeSize, type Shape } from "../utils/shapes";
+import type { Rect } from "../utils/geometry";
 
 export const nodeId = (name: string) => `dsl:${name}`;
 
@@ -31,6 +32,15 @@ const ELK_DIRECTIONS: Record<Direction, string> = {
   left: "LEFT",
   up: "UP",
 };
+
+// The name tab in a zone's top-left corner (ZoneNode): px-3 around
+// text-xs, about 26px tall. Connections looping around must not cross it.
+export const zoneTab = (zone: Rect, node: DslNode): Rect => ({
+  x: zone.x,
+  y: zone.y,
+  width: textWidth(labelOf(node)) + 24,
+  height: 26,
+});
 
 // Room for the zone's label tab at the top.
 const GROUP_PADDING = "[top=48,left=24,bottom=24,right=24]";

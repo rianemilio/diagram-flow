@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parse } from "./parser";
-import { layoutDiagram } from "./layout";
+import { layoutDiagram, toFlow } from "./layout";
 import type { AppNode } from "../types/diagram";
 
 const layout = (code: string) => layoutDiagram(parse(code).diagram);
@@ -115,5 +115,37 @@ describe("routing inside zones", () => {
     );
     const back = edges.find((e) => e.source === "dsl:Api")!;
     expect(back).toMatchObject({ sourceHandle: "top", targetHandle: "bottom" });
+  });
+});
+
+describe("loops around zones", () => {
+  it("keeps clear of a zone's name tab", () => {
+    // B sits just under the App tab; LB blocks the way straight back and
+    // C the way below.
+    const { diagram } = parse("Q\nLB\nApp {\n  B\n  C\n}\nB --> Q");
+    const box = (id: string, x: number, y: number) => ({
+      id,
+      x,
+      y,
+      width: 80,
+      height: 40,
+    });
+    const laidOut = {
+      id: "root",
+      children: [
+        box("dsl:Q", 0, 100),
+        box("dsl:LB", 100, 100),
+        {
+          ...box("dsl:App", 200, 52),
+          width: 300,
+          height: 200,
+          children: [box("dsl:B", 24, 48), box("dsl:C", 24, 148)],
+        },
+      ],
+    };
+    const [edge] = toFlow(diagram, laidOut).edges;
+    expect(edge).toMatchObject({ sourceHandle: "top", targetHandle: "top" });
+    // Above the zone's top (52), not through its 26px tab.
+    expect(100 - edge.data!.offset!).toBeLessThan(52);
   });
 });
