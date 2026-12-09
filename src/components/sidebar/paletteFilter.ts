@@ -19,7 +19,7 @@ export const categoriesOf = (icons: PaletteIcon[]) => [
   ...Array.from(new Set(icons.map((i) => i.category))).sort(),
 ];
 
-// A search term matches an icon's label or its category.
+// A search term matches an icon's label, category or code slug.
 export function filterIcons(
   icons: PaletteIcon[],
   term: string,
@@ -30,6 +30,7 @@ export function filterIcons(
     (icon) =>
       (category === ALL_CATEGORIES || icon.category === category) &&
       (icon.label.toLowerCase().includes(needle) ||
-        icon.category.toLowerCase().includes(needle)),
+        icon.category.toLowerCase().includes(needle) ||
+        icon.slug.includes(needle)),
   );
 }

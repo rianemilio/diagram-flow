@@ -15,6 +15,11 @@ describe("paletteFilter", () => {
     expect(slugs).not.toContain("aws-lambda");
   });
 
+  it("matches the slug written in code", () => {
+    const found = filterIcons(iconsForTab("AWS"), "aws-s3", ALL_CATEGORIES);
+    expect(found.map((i) => i.slug)).toContain("aws-s3");
+  });
+
   it("lists each tab's categories once, after the catch-all", () => {
     const categories = categoriesOf(iconsForTab("Azure"));
     expect(categories[0]).toBe(ALL_CATEGORIES);
