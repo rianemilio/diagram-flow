@@ -11,11 +11,14 @@ import {
 import { PaletteFilters } from "./PaletteFilters";
 import { IconGrid } from "./IconGrid";
 import { ZoneCard } from "./ZoneCard";
+import { ShapeGrid } from "./ShapeGrid";
+import { useDiagramStore } from "../../hooks/useDiagramStore";
 
 const WIDTH = "280px";
 
 export const Sidebar = () => {
   const codeMode = useIsCodeMode();
+  const flowchart = useDiagramStore((s) => s.diagramType === "flowchart");
   const [isOpen, setIsOpen] = useState(true);
   const [term, setTerm] = useState("");
   const [tab, setTab] = useState<Tab>("Geral");
@@ -52,6 +55,7 @@ export const Sidebar = () => {
             Componentes
           </h2>
           {!codeMode && <ZoneCard />}
+          {flowchart && <ShapeGrid />}
           <hr className="border-line" />
           <PaletteFilters
             tab={tab}

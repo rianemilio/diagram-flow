@@ -13,7 +13,11 @@ import type { PaletteIcon } from "./paletteFilter";
 const addToCode = (icon: PaletteIcon) => {
   const { source, setSource } = useDiagramStore.getState();
   setSource(
-    appendNode(source, withoutVendorPrefix(icon.label), iconToCode(icon.id)),
+    appendNode(
+      source,
+      withoutVendorPrefix(icon.label),
+      `icon: ${iconToCode(icon.id)}`,
+    ),
   );
 };
 

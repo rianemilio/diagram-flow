@@ -2,6 +2,7 @@ import { FaFile, FaRedo, FaUndo } from "react-icons/fa";
 import { ModeSwitch } from "./ModeSwitch";
 import { ThemeToggle } from "./ThemeToggle";
 import { ExportMenu } from "./ExportMenu";
+import { DiagramTypeSelect } from "./DiagramTypeSelect";
 
 type Props = {
   onNew: () => void;
@@ -24,9 +25,12 @@ export const Header = ({
   onResetLayout,
 }: Props) => (
   <header className="h-14 border-b border-line bg-panel flex items-center justify-between px-6 z-10 shrink-0">
-    <h1 className="text-blue-500 font-bold tracking-widest text-sm uppercase">
-      Diagram Flow
-    </h1>
+    <div className="flex items-center gap-4">
+      <h1 className="text-blue-500 font-bold tracking-widest text-sm uppercase">
+        Diagram Flow
+      </h1>
+      <DiagramTypeSelect />
+    </div>
 
     <ModeSwitch onResetLayout={onResetLayout} />
 

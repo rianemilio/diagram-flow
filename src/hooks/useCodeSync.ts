@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useDiagramStore } from "./useDiagramStore";
 import { parse } from "../dsl/parser";
 import { layoutDiagram } from "../dsl/layout";
+import { withTypeDefaults } from "../dsl/defaults";
 import {
   keepPlacement,
   keepUserPlacement,
@@ -16,6 +17,7 @@ const DEBOUNCE_MS = 300;
 export function useCodeSync() {
   const mode = useDiagramStore((s) => s.mode);
   const source = useDiagramStore((s) => s.source);
+  const diagramType = useDiagramStore((s) => s.diagramType);
   const replaceFromCode = useDiagramStore((s) => s.replaceFromCode);
   const setStyle = useDiagramStore((s) => s.setStyle);
   const parsed = useMemo(() => parse(source), [source]);
@@ -33,7 +35,8 @@ export function useCodeSync() {
     if (mode !== "code") return;
     const run = ++latestRun.current;
     const timer = setTimeout(async () => {
-      const next = await layoutDiagram(parsed.diagram).catch((error) => {
+      const diagram = withTypeDefaults(parsed.diagram, diagramType);
+      const next = await layoutDiagram(diagram).catch((error) => {
         // Keep the last good canvas; the code itself is still valid.
         console.error("Diagram layout failed", error);
         return null;
@@ -55,7 +58,7 @@ export function useCodeSync() {
       replaceFromCode(placed, !same, memoOf(next));
     }, DEBOUNCE_MS);
     return () => clearTimeout(timer);
-  }, [mode, parsed, resets, replaceFromCode]);
+  }, [mode, parsed, diagramType, resets, replaceFromCode]);
 
   return {
     errors: parsed.errors,

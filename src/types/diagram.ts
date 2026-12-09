@@ -43,6 +43,9 @@ export type DiagramEdgeData = {
 
 export type AppEdge = Edge<DiagramEdgeData, "diagram">;
 
+// What kind of diagram this is; it sets defaults and the palette.
+export type DiagramType = "architecture" | "flowchart";
+
 // Freeform: the canvas is the source of truth. Code: the diagram code is,
 // and the canvas only adds placement on top of the automatic layout.
 export type EditorMode = "freeform" | "code";

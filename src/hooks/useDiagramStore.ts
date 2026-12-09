@@ -15,6 +15,7 @@ import type {
   AppNode,
   AppEdge,
   DiagramStyle,
+  DiagramType,
   EditorMode,
 } from "../types/diagram";
 import { sortParentsFirst } from "../utils/nodeOrder";
@@ -40,6 +41,8 @@ type DiagramState = {
   ) => void;
   setDiagram: (nodes: AppNode[], edges: AppEdge[]) => void;
   clearDiagram: () => void;
+  diagramType: DiagramType;
+  setDiagramType: (diagramType: DiagramType) => void;
   mode: EditorMode;
   source: string;
   setSource: (source: string) => void;
@@ -112,6 +115,8 @@ export const useDiagramStore = create<DiagramState>()(
         set({ nodes: [], edges: [], source: "" });
       },
 
+      diagramType: "architecture",
+      setDiagramType: (diagramType) => set({ diagramType }),
       mode: "freeform",
       source: "",
       setSource: (source) => set({ source }),
@@ -159,9 +164,18 @@ export const useDiagramStore = create<DiagramState>()(
       // Only the diagram is saved; undo history starts fresh on reload.
       name: "diagram-flow:diagram",
       version: 3,
-      partialize: ({ nodes, edges, mode, source, layoutMemo, style }) => ({
+      partialize: ({
         nodes,
         edges,
+        diagramType,
+        mode,
+        source,
+        layoutMemo,
+        style,
+      }) => ({
+        nodes,
+        edges,
+        diagramType,
         mode,
         source,
         layoutMemo,
