@@ -45,6 +45,12 @@ describe("PasteReplyDialog", () => {
     expect(useLibrary.getState().docs.first.source).toBe("Old > One");
   });
 
+  it("names a new diagram after its title", () => {
+    paste("title Loja\nUser > API");
+    fireEvent.click(screen.getByText("Criar diagrama novo"));
+    expect(names()).toEqual(["Diagrama 1", "Loja"]);
+  });
+
   it("points out syntax errors", () => {
     paste("G {\n  A > B");
     expect(screen.getByText(/erro\(s\) de sintaxe/)).toBeTruthy();

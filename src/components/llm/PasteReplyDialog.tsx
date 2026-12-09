@@ -9,13 +9,11 @@ import { extractCode } from "../../llm/prompt";
 
 const BUTTON = "px-3 py-1.5 rounded text-sm border border-line-strong";
 
-const errorsOf = (code: string) =>
-  guessType(code) === "sequence"
-    ? parseSequence(code).errors
-    : parse(code).errors;
+const parsed = (code: string) =>
+  guessType(code) === "sequence" ? parseSequence(code) : parse(code);
 
 function Status({ code }: { code: string }) {
-  const errors = useMemo(() => errorsOf(code), [code]);
+  const errors = useMemo(() => parsed(code).errors, [code]);
   if (!code) return null;
   if (!errors.length)
     return <p className="text-xs text-green-500">Código válido.</p>;
@@ -46,8 +44,14 @@ export function PasteReplyDialog({ onClose }: { onClose: () => void }) {
   };
   const replace = () =>
     useDiagramStore.getState().replaceDoc(docFromCode(code));
+  // The diagram's own title names it, like an imported file's name does.
   const createNew = () =>
-    useLibrary.getState().create(undefined, docFromCode(code));
+    useLibrary
+      .getState()
+      .create(
+        parsed(code).diagram.title?.trim() || undefined,
+        docFromCode(code),
+      );
 
   return (
     <div
