@@ -77,6 +77,7 @@ npm install
 npm run dev      # dev server at http://localhost:5173
 npm test         # unit tests (Vitest)
 npm run lint
+npm run format   # format src/ with Prettier (format:check to verify)
 npm run build    # type-check and build to dist/
 ```
 
