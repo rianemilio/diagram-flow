@@ -1,6 +1,9 @@
-import { codeOf, docFromCode, guessType } from "../src/dsl/importCode";
-import { parse } from "../src/dsl/parser";
-import { parseSequence } from "../src/dsl/sequence/parser";
+import {
+  codeOf,
+  docFromCode,
+  guessType,
+  parseAny,
+} from "../src/dsl/importCode";
 import { unknownIcons } from "../src/components/code/iconCheck";
 import {
   ALL_CATEGORIES,
@@ -36,10 +39,12 @@ export function searchIcons(query: string, limit: number) {
 // What the app would complain about: syntax errors stop the diagram,
 // unknown icons only draw as plain boxes.
 export function validateDiagram(code: string) {
-  const diagramType = guessType(code);
-  const { errors } =
-    diagramType === "sequence" ? parseSequence(code) : parse(code);
-  return { diagramType, errors, unknownIcons: unknownIcons(code) };
+  const { errors } = parseAny(code);
+  return {
+    diagramType: guessType(code),
+    errors,
+    unknownIcons: unknownIcons(code),
+  };
 }
 
 // A link that opens the code as a new diagram in the app.

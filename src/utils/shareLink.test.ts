@@ -36,4 +36,19 @@ describe("share links", () => {
     });
     expect(await decodeShared(bad)).toBeNull();
   });
+
+  it("opens readable code links, as an LLM writes them", async () => {
+    const code = "title Loja\nUser > API: HTTPS";
+    const hash = `#code=${encodeURIComponent(code)}`;
+    expect(isShareHash(hash)).toBe(true);
+    const shared = await decodeShared(hash);
+    expect(shared?.name).toBe("Loja");
+    expect(shared?.doc).toMatchObject({ mode: "code", source: code });
+  });
+
+  it("leaves untitled code links unnamed and rejects broken ones", async () => {
+    expect((await decodeShared("#code=A%20%3E%20B"))?.name).toBe("");
+    expect(await decodeShared("#code=%E0%A4%A")).toBeNull();
+    expect(await decodeShared("#code=")).toBeNull();
+  });
 });

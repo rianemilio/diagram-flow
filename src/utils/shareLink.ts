@@ -1,9 +1,12 @@
 import type { DiagramType, EditorMode } from "../types/diagram";
 import { emptyDoc, type DiagramDoc } from "../types/doc";
+import { docFromCode, titleOf } from "../dsl/importCode";
 
 // A diagram travels in the URL fragment, which browsers never send to the
-// server: #d=<deflated JSON in base64url>.
+// server: #d=<deflated JSON in base64url>. An LLM cannot deflate, so it
+// writes #code=<the code, percent-encoded> instead (see /llms.txt).
 const PREFIX = "#d=";
+const CODE_PREFIX = "#code=";
 
 export type SharedDiagram = { name: string; doc: DiagramDoc };
 
@@ -65,7 +68,20 @@ function validate(value: unknown): SharedDiagram | null {
   return { name, doc: { ...emptyDoc(), ...doc } };
 }
 
+// A diagram written as code opens in code mode, named after its title.
+function decodeCode(encoded: string): SharedDiagram | null {
+  try {
+    const code = decodeURIComponent(encoded).trim();
+    return code ? { name: titleOf(code) ?? "", doc: docFromCode(code) } : null;
+  } catch {
+    // A "%" not followed by two hex digits.
+    return null;
+  }
+}
+
 export async function decodeShared(hash: string) {
+  if (hash.startsWith(CODE_PREFIX))
+    return decodeCode(hash.slice(CODE_PREFIX.length));
   if (!hash.startsWith(PREFIX)) return null;
   try {
     const bytes = await pipe(
@@ -79,4 +95,5 @@ export async function decodeShared(hash: string) {
   }
 }
 
-export const isShareHash = (hash: string) => hash.startsWith(PREFIX);
+export const isShareHash = (hash: string) =>
+  hash.startsWith(PREFIX) || hash.startsWith(CODE_PREFIX);

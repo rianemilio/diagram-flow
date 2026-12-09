@@ -23,8 +23,9 @@ async function openShared(hash: string) {
     return;
   }
   const { entries, create } = useLibrary.getState();
-  // A copy of its own: the link never overwrites a saved diagram.
-  create(freeName(entries, shared.name), shared.doc);
+  // A copy of its own: the link never overwrites a saved diagram. Code
+  // without a title gets the next default name.
+  create(shared.name && freeName(entries, shared.name), shared.doc);
 }
 
 // Opens a shared link, on load or when one is pasted into this tab.

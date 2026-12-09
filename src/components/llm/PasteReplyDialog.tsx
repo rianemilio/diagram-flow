@@ -2,18 +2,13 @@ import { useEffect, useMemo, useState } from "react";
 import { FaTimes } from "react-icons/fa";
 import { useDiagramStore } from "../../hooks/useDiagramStore";
 import { freeName, useLibrary } from "../../hooks/useLibrary";
-import { docFromCode, guessType } from "../../dsl/importCode";
-import { parse } from "../../dsl/parser";
-import { parseSequence } from "../../dsl/sequence/parser";
+import { docFromCode, parseAny, titleOf } from "../../dsl/importCode";
 import { extractCode } from "../../llm/prompt";
 
 const BUTTON = "px-3 py-1.5 rounded text-sm border border-line-strong";
 
-const parsed = (code: string) =>
-  guessType(code) === "sequence" ? parseSequence(code) : parse(code);
-
 function Status({ code }: { code: string }) {
-  const errors = useMemo(() => parsed(code).errors, [code]);
+  const errors = useMemo(() => parseAny(code).errors, [code]);
   if (!code) return null;
   if (!errors.length)
     return <p className="text-xs text-green-500">Código válido.</p>;
@@ -47,7 +42,7 @@ export function PasteReplyDialog({ onClose }: { onClose: () => void }) {
   // The diagram's own title names it, like an imported file's name does.
   const createNew = () => {
     const { entries, create } = useLibrary.getState();
-    const title = parsed(code).diagram.title?.trim();
+    const title = titleOf(code);
     create(title && freeName(entries, title), docFromCode(code));
   };
 

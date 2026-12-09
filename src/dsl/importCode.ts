@@ -1,6 +1,8 @@
 import type { DiagramType } from "../types/diagram";
 import { emptyDoc, type DiagramDoc } from "../types/doc";
 import { toDsl } from "./serializer";
+import { parse } from "./parser";
+import { parseSequence } from "./sequence/parser";
 
 // Statements only sequence diagrams have, at the start of a line.
 const SEQUENCE =
@@ -13,6 +15,14 @@ export function guessType(code: string): DiagramType {
   if (SHAPE.test(code)) return "flowchart";
   return "architecture";
 }
+
+// Parses code with the parser of the type it looks like.
+export const parseAny = (code: string) =>
+  guessType(code) === "sequence" ? parseSequence(code) : parse(code);
+
+// The `title` the code gives itself, if any.
+export const titleOf = (code: string) =>
+  parseAny(code).diagram.title?.trim() || undefined;
 
 // A diagram made from imported code, opened in code mode.
 export const docFromCode = (code: string): DiagramDoc => ({
