@@ -1,4 +1,5 @@
 import { FaSearch } from "react-icons/fa";
+import { Select } from "../ui/Select";
 import type { Tab } from "./paletteFilter";
 
 // Each provider's tab is highlighted in its brand color.
@@ -44,17 +45,12 @@ export const PaletteFilters = (props: Props) => (
         />
       </div>
 
-      <select
+      <Select
         value={props.category}
-        onChange={(e) => props.onCategory(e.target.value)}
-        className="w-full bg-canvas border border-line rounded-md py-1.5 px-2 text-xs text-fg-muted outline-none focus:border-blue-500 transition-colors cursor-pointer custom-scrollbar"
-      >
-        {props.categories.map((cat) => (
-          <option key={cat} value={cat}>
-            {cat}
-          </option>
-        ))}
-      </select>
+        options={props.categories.map((cat) => ({ value: cat, label: cat }))}
+        onChange={props.onCategory}
+        className="w-full"
+      />
     </div>
   </>
 );

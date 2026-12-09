@@ -1,5 +1,6 @@
 import { useDiagramStore } from "../../hooks/useDiagramStore";
 import type { Typeface } from "../../types/diagram";
+import { Select } from "../ui/Select";
 
 const TYPEFACES: { value: Typeface; label: string }[] = [
   { value: "clean", label: "Limpo" },
@@ -12,19 +13,11 @@ export function TypefaceSelect() {
   const style = useDiagramStore((s) => s.style);
   const setStyle = useDiagramStore((s) => s.setStyle);
   return (
-    <select
+    <Select
       value={style.typeface}
-      onChange={(e) =>
-        setStyle({ ...style, typeface: e.target.value as Typeface })
-      }
+      options={TYPEFACES}
+      onChange={(typeface) => setStyle({ ...style, typeface })}
       title="Estilo do diagrama"
-      className="px-2 py-1 text-xs rounded bg-canvas border border-line text-fg-muted"
-    >
-      {TYPEFACES.map(({ value, label }) => (
-        <option key={value} value={value}>
-          {label}
-        </option>
-      ))}
-    </select>
+    />
   );
 }

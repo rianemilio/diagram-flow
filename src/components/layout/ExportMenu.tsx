@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { FaChevronDown, FaDownload } from "react-icons/fa";
+import { useClickOutside } from "../../hooks/useClickOutside";
 import { useExport } from "../../hooks/useExport";
 import { useExportSettings } from "../../hooks/useExportSettings";
 import type { ExportScale } from "../../utils/exportOptions";
@@ -13,15 +14,8 @@ export function ExportMenu() {
   const { downloadPng, downloadSvg, copyPng, downloadCode } = useExport();
   const { transparent, scale, update } = useExportSettings();
 
-  // A click anywhere outside the menu closes it.
-  useEffect(() => {
-    if (!open) return;
-    const close = (e: MouseEvent) => {
-      if (!menuRef.current?.contains(e.target as Node)) setOpen(false);
-    };
-    window.addEventListener("mousedown", close);
-    return () => window.removeEventListener("mousedown", close);
-  }, [open]);
+  const close = useCallback(() => setOpen(false), []);
+  useClickOutside(menuRef, open, close);
 
   const run = (action: () => unknown) => () => {
     setOpen(false);
