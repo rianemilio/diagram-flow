@@ -9,6 +9,8 @@ diagrams, either on a canvas or as code. The code syntax follows
 Live at <https://rianemilio.github.io/diagram-flow/>. Diagrams are saved in
 the browser; nothing is sent to a server.
 
+![Diagram Flow in code mode, with an AWS architecture diagram](.github/screenshot.png)
+
 ## Features
 
 - **Three diagram types**, chosen per diagram:

@@ -9,6 +9,8 @@ o diagram-as-code do [Eraser](https://www.eraser.io/).
 Disponível em <https://rianemilio.github.io/diagram-flow/>. Os diagramas
 ficam salvos no navegador; nada é enviado a um servidor.
 
+![Diagram Flow no modo Código, com um diagrama de arquitetura AWS](.github/screenshot.png)
+
 ## Funcionalidades
 
 - **Três tipos de diagrama**, escolhidos por diagrama:
