@@ -10,6 +10,9 @@ import { useIsRough } from "../../hooks/useIsRough";
 import { isKnownIcon } from "../../utils/iconRegistry";
 import { useIsCodeMode } from "../../hooks/useIsCodeMode";
 
+// The w-12 h-12 icon box at the top of the node.
+const ICON_BOX = { centerY: 24, halfWidth: 24 };
+
 export const ServiceNode = memo(
   ({ id, data, isConnectable }: NodeProps<ServiceNodeType>) => {
     const update = useUpdateNodeData<ServiceNodeData>(id);
@@ -50,7 +53,7 @@ export const ServiceNode = memo(
           <ServiceIcon icon={data.icon} label={data.label} />
         </div>
         {label}
-        <NodeHandles sideY={24} connectable={isConnectable} />
+        <NodeHandles icon={ICON_BOX} connectable={isConnectable} />
       </div>
     );
   },
