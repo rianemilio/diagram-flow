@@ -2,10 +2,9 @@ import { useCallback } from "react";
 import { useReactFlow } from "@xyflow/react";
 import { toBlob, toPng, toSvg } from "html-to-image";
 import { useDiagramBounds } from "./useDiagramBounds";
-import { useDiagramStore } from "./useDiagramStore";
+import { currentCode } from "./currentCode";
 import { useExportSettings } from "./useExportSettings";
 import { parse } from "../dsl/parser";
-import { toDsl } from "../dsl/serializer";
 import { exportFileName, imageOptions } from "../utils/exportOptions";
 import { exportSelection, keepInExport } from "../utils/exportSelection";
 
@@ -15,16 +14,6 @@ const download = (href: string, name: string) => {
   a.download = name;
   a.click();
 };
-
-// The code as the user would write it: the editor's text in code mode,
-// or the code generated from the canvas in freeform.
-function currentCode() {
-  const { mode, source, nodes, edges, style, diagramType } =
-    useDiagramStore.getState();
-  return mode === "code" || diagramType === "sequence"
-    ? source
-    : toDsl(nodes, edges, style);
-}
 
 const fileName = (extension: string) =>
   exportFileName(parse(currentCode()).diagram.title, extension);
