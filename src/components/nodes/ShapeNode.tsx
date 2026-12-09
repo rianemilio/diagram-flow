@@ -59,7 +59,7 @@ export const ShapeNode = memo(
           onCommit={(label) => update({ label })}
           editable={!codeMode}
           className={`relative text-xs text-fg font-medium whitespace-nowrap ${data.shape === "triangle" ? "mt-8" : ""}`}
-          inputClassName="text-xs text-fg text-center"
+          inputClassName="relative text-xs text-fg text-center"
         />
         <NodeHandles connectable={isConnectable} />
       </div>
