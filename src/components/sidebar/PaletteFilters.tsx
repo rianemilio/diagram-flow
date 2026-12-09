@@ -1,5 +1,6 @@
 import { FaSearch } from "react-icons/fa";
 import { Select } from "../ui/Select";
+import { FIELD } from "../ui/fieldStyle";
 import type { Tab } from "./paletteFilter";
 
 // Each provider's tab is highlighted in its brand color.
@@ -41,7 +42,7 @@ export const PaletteFilters = (props: Props) => (
           placeholder="Buscar por serviço ou categoria..."
           value={props.term}
           onChange={(e) => props.onTerm(e.target.value)}
-          className="w-full bg-canvas border border-line rounded-md py-2 pl-8 pr-3 text-xs text-fg outline-none focus:border-blue-500 transition-colors"
+          className={`w-full py-1.5 pl-8 pr-3 ${FIELD}`}
         />
       </div>
 

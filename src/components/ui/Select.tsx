@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from "react";
 import { FaCheck, FaChevronDown } from "react-icons/fa";
 import { useClickOutside } from "../../hooks/useClickOutside";
+import { FIELD } from "./fieldStyle";
 
 type Option<T extends string> = { value: T; label: string };
 
@@ -42,7 +43,7 @@ export function Select<T extends string>({
         type="button"
         title={title}
         onClick={() => setOpen(!open)}
-        className="w-full flex items-center justify-between gap-2 bg-canvas border border-line rounded-md py-1.5 px-2 text-xs text-fg-muted hover:text-fg outline-none focus:border-blue-500 transition-colors"
+        className={`w-full flex items-center justify-between gap-2 py-1.5 px-2 ${FIELD}`}
       >
         <span className="truncate">{current?.label ?? value}</span>
         <FaChevronDown

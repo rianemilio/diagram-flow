@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { PALETTE } from "../../utils/palette";
+import { FIELD } from "../ui/fieldStyle";
 
 export const Field = ({
   label,
@@ -37,7 +38,7 @@ export const TextField = ({
       onChange={(e) => setDraft(e.target.value)}
       onBlur={commit}
       onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
-      className="w-full bg-canvas border border-line-strong rounded px-2 py-1.5 text-xs text-fg outline-none focus:border-blue-500"
+      className={`w-full px-2 py-1.5 ${FIELD}`}
     />
   );
 };
