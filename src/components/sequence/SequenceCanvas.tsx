@@ -4,6 +4,7 @@ import {
   Background,
   ConnectionMode,
   Controls,
+  MiniMap,
   useNodesState,
 } from "@xyflow/react";
 import { useDiagramStore } from "../../hooks/useDiagramStore";
@@ -23,6 +24,14 @@ const nodeTypes = {
   seqMessage: SeqMessageNode,
   seqActivation: SeqActivationNode,
   seqBlock: SeqBlockNode,
+};
+
+// Blocks span many messages and lifelines are thin lines: drawn filled
+// they would hide the actors and messages that give the map its shape.
+const miniMapColor = (node: SeqNode) => {
+  if (node.type === "seqBlock" || node.type === "seqLifeline")
+    return "transparent";
+  return node.data.color || "var(--color-fg-subtle)";
 };
 
 type Props = { nodes: SeqNode[]; codeMode: boolean; title?: string };
@@ -104,6 +113,12 @@ export function SequenceCanvas({ nodes: laidOut, codeMode, title }: Props) {
         <Background color="var(--color-grid)" gap={20} />
         <DiagramAnnotations title={title} />
         <Controls showInteractive={false} />
+        <MiniMap<SeqNode>
+          pannable
+          zoomable
+          nodeColor={miniMapColor}
+          nodeStrokeWidth={0}
+        />
       </ReactFlow>
       {message && <MessageProperties message={message} />}
     </div>
