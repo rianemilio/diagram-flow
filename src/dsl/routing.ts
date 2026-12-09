@@ -1,5 +1,6 @@
 import type { Point, Rect } from "../utils/geometry";
 import type { Direction } from "./types";
+import type { EdgeObstacles } from "./obstacles";
 
 // Connections leave and enter nodes along the flow direction.
 const HANDLES: Record<Direction, [string, string]> = {
@@ -129,15 +130,15 @@ export function routeOf(
   direction: Direction,
   from: Rect,
   to: Rect,
-  leaves: Rect[],
+  { blocking, exits }: EdgeObstacles,
   paired: boolean,
 ): [string, string, { offset: number }?] {
   const handles = handlesFor(direction, centerOf(from), centerOf(to));
   if (handles[0] !== handles[1]) return handles;
-  if (!paired && backPathIsClear(direction, from, to, leaves)) {
+  if (!paired && backPathIsClear(direction, from, to, blocking)) {
     const [front, back] = HANDLES[direction];
     return [back, front];
   }
-  const loop = loopAround(direction, from, to, leaves);
+  const loop = loopAround(direction, from, to, [...blocking, ...exits]);
   return [loop.side, loop.side, loop];
 }

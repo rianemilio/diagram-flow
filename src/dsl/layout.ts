@@ -4,7 +4,8 @@ import { withEdgeData } from "../utils/edgeStyle";
 import { iconFromCode } from "../utils/genericIcons";
 import { sortParentsFirst } from "../utils/nodeOrder";
 import { colorToHex } from "./colors";
-import { buildElkGraph, labelOf, nodeId, shapeOf, zoneTab } from "./elkGraph";
+import { buildElkGraph, labelOf, nodeId, shapeOf } from "./elkGraph";
+import { obstaclesFor } from "./obstacles";
 import type { DslDiagram } from "./types";
 import type { Point, Rect } from "../utils/geometry";
 import { routeOf } from "./routing";
@@ -82,13 +83,7 @@ export function toFlow(diagram: DslDiagram, laidOut: ElkNode): FlowGraph {
   });
 
   const empty = { x: 0, y: 0, width: 0, height: 0 };
-  // What a connection must not run through: the nodes, and the name tabs
-  // of the zones.
-  const obstacles = diagram.nodes.flatMap((n) => {
-    const rect = rects.get(nodeId(n.name));
-    if (!rect) return [];
-    return [n.isGroup ? zoneTab(rect, n) : rect];
-  });
+  const obstacles = obstaclesFor(diagram, rects);
   const edges = diagram.edges.map((e, i) => {
     const path = e.props.connectorStyle as EdgePath | undefined;
     const from = rects.get(nodeId(e.from)) ?? empty;
@@ -100,7 +95,7 @@ export function toFlow(diagram: DslDiagram, laidOut: ElkNode): FlowGraph {
       diagram.direction,
       from,
       to,
-      obstacles,
+      obstacles(e.from, e.to),
       paired,
     );
     return withEdgeData(
