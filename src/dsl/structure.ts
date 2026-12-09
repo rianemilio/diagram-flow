@@ -1,4 +1,4 @@
-import type { AppNode } from "../types/diagram";
+import type { AppEdge, AppNode } from "../types/diagram";
 import type { FlowGraph } from "./layout";
 
 // What a re-layout depends on: which nodes exist, how they nest and what
@@ -7,6 +7,22 @@ export function structureKey({ nodes, edges }: FlowGraph) {
   const nodePart = nodes.map((n) => `${n.id}<${n.parentId ?? ""}`).sort();
   const edgePart = edges.map((e) => `${e.source}>${e.target}`);
   return JSON.stringify([nodePart, edgePart]);
+}
+
+// Edge ids follow their order in the code, so a dragged bend is matched
+// by what the edge connects instead.
+const linkOf = (e: AppEdge) => `${e.source}>${e.target}`;
+
+function keepBends(current: AppEdge[], next: AppEdge[]): AppEdge[] {
+  const bends = new Map<string, number>();
+  for (const e of current)
+    if (e.data?.bend !== undefined) bends.set(linkOf(e), e.data.bend);
+  return next.map((e) => {
+    const bend = bends.get(linkOf(e));
+    return bend === undefined || !e.data
+      ? e
+      : { ...e, data: { ...e.data, bend } };
+  });
 }
 
 // Same structure: take the new content but keep where the user placed and
@@ -29,7 +45,10 @@ export function keepPlacement(current: FlowGraph, next: FlowGraph): FlowGraph {
         selected: old.selected,
       };
     }),
-    edges: next.edges.map((e) => ({ ...e, selected: selectedEdges.has(e.id) })),
+    edges: keepBends(current.edges, next.edges).map((e) => ({
+      ...e,
+      selected: selectedEdges.has(e.id),
+    })),
   };
 }
 
@@ -69,7 +88,8 @@ export function memoOf({ nodes }: FlowGraph): LayoutMemo {
 }
 
 // A new structure: lay everything out again, except the nodes the user
-// placed by hand, which stay put while they keep the same parent.
+// placed by hand, which stay put while they keep the same parent, and
+// the bends the user dragged.
 export function keepUserPlacement(
   current: FlowGraph,
   memo: LayoutMemo,
@@ -82,7 +102,7 @@ export function keepUserPlacement(
     if (auto && !samePlacement(auto, placed)) moved.set(node.id, placed);
   }
   return {
-    ...next,
+    edges: keepBends(current.edges, next.edges),
     nodes: next.nodes.map((node) => {
       const placed = moved.get(node.id);
       if (!placed || placed.parentId !== node.parentId) return node;

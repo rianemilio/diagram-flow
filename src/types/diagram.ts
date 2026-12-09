@@ -42,6 +42,9 @@ export type DiagramEdgeData = {
   // How far an elbow path first runs out of its node, set by the code
   // layout so connections going back clear the nodes beside them.
   offset?: number;
+  // Where an elbow path turns, set by dragging its middle segment: 0 at
+  // the source, 1 at the target. Unset turns halfway.
+  bend?: number;
 };
 
 export type AppEdge = Edge<DiagramEdgeData, "diagram">;

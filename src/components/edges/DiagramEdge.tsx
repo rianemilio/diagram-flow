@@ -18,6 +18,8 @@ import { useIsCodeMode } from "../../hooks/useIsCodeMode";
 import { useIsRough } from "../../hooks/useIsRough";
 import { roughPath, seedOf } from "../../utils/rough";
 import { EDGE_LABEL_ATTR } from "../../utils/exportSelection";
+import { bendAxis, bendCenter } from "../../utils/bend";
+import { BendHandle } from "./BendHandle";
 
 type PathParams = Parameters<typeof getSmoothStepPath>[0];
 
@@ -51,6 +53,36 @@ function alignedTarget(p: PathParams) {
   return { targetX: x, targetY: y };
 }
 
+// Where an elbow turns, for edges with a middle segment to drag.
+function elbowBend(p: PathParams, bend = 0.5) {
+  const source = { x: p.sourceX, y: p.sourceY };
+  const target = { x: p.targetX, y: p.targetY };
+  const axis = bendAxis(
+    source,
+    p.sourcePosition ?? Position.Bottom,
+    target,
+    p.targetPosition ?? Position.Top,
+  );
+  if (!axis) return null;
+  const center = bendCenter(axis, source, target, bend);
+  const middle = (a: number, b: number) => (a + b) / 2;
+  return axis === "y"
+    ? {
+        axis,
+        source,
+        target,
+        center: { centerY: center },
+        at: { x: middle(source.x, target.x), y: center },
+      }
+    : {
+        axis,
+        source,
+        target,
+        center: { centerX: center },
+        at: { x: center, y: middle(source.y, target.y) },
+      };
+}
+
 export const DiagramEdge = memo((props: EdgeProps<AppEdge>) => {
   const { id, data, selected, markerStart, markerEnd } = props;
   const update = useUpdateEdgeData(id);
@@ -58,9 +90,12 @@ export const DiagramEdge = memo((props: EdgeProps<AppEdge>) => {
   const [addingLabel, setAddingLabel] = useState(false);
 
   const rough = useIsRough();
-  const [smooth, labelX, labelY] = PATHS[data?.path ?? "elbow"]({
-    ...props,
-    ...alignedTarget(props),
+  const kind = data?.path ?? "elbow";
+  const params = { ...props, ...alignedTarget(props) };
+  const bend = kind === "elbow" ? elbowBend(params, data?.bend) : null;
+  const [smooth, labelX, labelY] = PATHS[kind]({
+    ...params,
+    ...bend?.center,
     offset: data?.offset,
   });
   const path = useMemo(
@@ -89,6 +124,15 @@ export const DiagramEdge = memo((props: EdgeProps<AppEdge>) => {
           }}
         />
       </g>
+      {selected && bend && (
+        <BendHandle
+          edgeId={id}
+          axis={bend.axis}
+          source={bend.source}
+          target={bend.target}
+          at={bend.at}
+        />
+      )}
       {showLabel && (
         <EdgeLabelRenderer>
           <div

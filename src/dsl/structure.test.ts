@@ -113,3 +113,30 @@ describe("keepUserPlacement", () => {
     expect(z.width).toBeUndefined();
   });
 });
+
+describe("dragged bends", () => {
+  const nodes = [node("a", "A"), node("b", "B"), node("c", "C")];
+  const bent = withEdgeData(edge("a", "b"), { bend: 0.2 });
+
+  it("survive an edit of the code", () => {
+    const next = { nodes, edges: [edge("a", "b")] };
+    const kept = keepPlacement({ nodes, edges: [bent] }, next);
+    expect(kept.edges[0].data?.bend).toBe(0.2);
+  });
+
+  it("follow their edge when another one is added before it", () => {
+    const next = {
+      nodes,
+      edges: [
+        { ...edge("c", "a"), id: "e0" },
+        { ...edge("a", "b"), id: "e1" },
+      ],
+    };
+    const kept = keepUserPlacement(
+      { nodes, edges: [bent] },
+      memoOf({ nodes, edges: [] }),
+      next,
+    );
+    expect(kept.edges.map((e) => e.data?.bend)).toEqual([undefined, 0.2]);
+  });
+});
