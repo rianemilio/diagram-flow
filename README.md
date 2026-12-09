@@ -1,73 +1,97 @@
-# React + TypeScript + Vite
+# Diagram Flow
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A browser app for drawing architecture diagrams, flowcharts and sequence
+diagrams, either on a canvas or as code. The code syntax follows
+[Eraser](https://www.eraser.io/)'s diagram-as-code.
 
-Currently, two official plugins are available:
+Live at <https://rianemilio.github.io/diagram-flow/>. Diagrams are saved in
+the browser; nothing is sent to a server.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Features
 
-## React Compiler
+- **Three diagram types**, chosen per diagram:
+  - **Architecture**: cloud services with AWS, Azure, GCP and technology
+    icons, nested groups and labeled connections.
+  - **Flowchart**: steps drawn as shapes (diamond, cylinder, document…).
+  - **Sequence**: actors, messages, activations and `loop` / `alt` / `opt` /
+    `par` / `break` blocks.
+- **Two modes**:
+  - **Freeform**: draw on the canvas, with a palette, properties panel,
+    undo/redo, copy/paste and grid snapping.
+  - **Code**: write the diagram; it is laid out automatically (ELK for
+    architecture and flowcharts, rows and columns for sequences). Nodes can
+    still be moved by hand, and "Reset layout" undoes that.
+  - Sequence diagrams can also be edited on the canvas; each edit rewrites
+    their code.
+- **Styles**: light and dark themes, plus Eraser's `colorMode`, `styleMode`
+  and `typeface`, including a hand-drawn look (`typeface rough`).
+- **Several diagrams**, kept in the browser, with import of code files.
+- **Export** to PNG or SVG (all or the selection), copy as PNG, download the
+  code, or copy a **share link** that carries the whole diagram in the URL
+  fragment.
+- Press <kbd>?</kbd> in the app for the syntax and the shortcuts.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Code syntax at a glance
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```
+// Architecture
+direction right
+User [icon: user]
+AWS [color: orange] {
+  API [icon: aws-api-gateway]
+  Fn [icon: aws-lambda]
+}
+User > API: HTTPS
+API --> Fn: async [color: red]
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
 ```
+// Flowchart: a bare name is a rectangle
+Start [shape: oval]
+Start > Load data > Ok? [shape: diamond]
+Ok? > Load data: no
+```
+
+```
+// Sequence
+autoNumber on
+User > API: login
+activate API
+alt [label: valid] {
+  API --> User: token
+} else [label: invalid] {
+  API --> User: 401
+}
+deactivate API
+```
+
+Connections use `>`, `<`, `<>` and `-`, or `-->`, `<--`, `<-->` and `--`
+for dashed lines.
+
+## Development
+
+Requires Node.js 20 or later.
+
+```sh
+npm install
+npm run dev      # dev server at http://localhost:5173
+npm test         # unit tests (Vitest)
+npm run lint
+npm run build    # type-check and build to dist/
+```
+
+With Docker, `docker compose up` runs the dev server on port 5173.
+
+### Layout
+
+- `src/dsl/` – parsers, serializer and layout for the code (`sequence/` for
+  sequence diagrams)
+- `src/components/` – canvas, nodes, edges, panels, sidebar and header
+- `src/hooks/` – stores (diagram, library, settings) and editor behavior
+- `public/icons/` – icon files, listed at build time by a Vite plugin
+
+## Deployment
+
+Every push to `main` runs the tests, builds with `BASE_PATH` set to the
+repository name and publishes `dist/` to GitHub Pages
+(`.github/workflows/deploy.yml`).
