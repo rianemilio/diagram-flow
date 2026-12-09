@@ -1,8 +1,8 @@
-import { FaTrash } from "react-icons/fa";
 import { useReactFlow } from "@xyflow/react";
 import type { AppEdge, AppNode } from "../../types/diagram";
 import { EdgeProperties } from "./EdgeProperties";
 import { NodeProperties } from "./NodeProperties";
+import { PanelFrame } from "./PanelFrame";
 
 const TITLES = {
   zone: "Zona",
@@ -29,22 +29,13 @@ export const PropertiesPanel = ({
   const isEdge = "source" in item;
 
   return (
-    <aside className="absolute top-4 right-4 z-10 w-64 flex flex-col gap-4 p-4 rounded-lg bg-panel/95 border border-line shadow-xl">
-      <div className="flex items-center justify-between">
-        <h2 className="text-xs font-bold uppercase tracking-widest text-fg-muted">
-          {TITLES[item.type ?? "diagram"]}
-        </h2>
-        <button
-          title="Excluir (Delete)"
-          onClick={() =>
-            deleteElements(isEdge ? { edges: [item] } : { nodes: [item] })
-          }
-          className="p-1.5 rounded text-fg-subtle hover:text-red-400 hover:bg-red-500/10"
-        >
-          <FaTrash size={11} />
-        </button>
-      </div>
+    <PanelFrame
+      title={TITLES[item.type ?? "diagram"]}
+      onDelete={() =>
+        deleteElements(isEdge ? { edges: [item] } : { nodes: [item] })
+      }
+    >
       {isEdge ? <EdgeProperties edge={item} /> : <NodeProperties node={item} />}
-    </aside>
+    </PanelFrame>
   );
 };

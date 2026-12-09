@@ -13,3 +13,9 @@ export const ARROWS: Record<string, ConnectionStyle> = {
   "<--": { arrow: "backward", dashed: true },
   "<-->": { arrow: "both", dashed: true },
 };
+
+// The operator that writes a connection style back as code.
+export const operatorFor = ({ arrow, dashed }: ConnectionStyle) =>
+  Object.keys(ARROWS).find(
+    (op) => ARROWS[op].arrow === arrow && ARROWS[op].dashed === dashed,
+  )!;

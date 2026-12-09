@@ -6,6 +6,7 @@ import {
   removeLines,
   reorderActors,
   setMessageLabel,
+  setMessageStyle,
   setStatement,
 } from "./edit";
 import { parseSequence } from "./parser";
@@ -66,6 +67,24 @@ describe("setStatement", () => {
     );
     expect(setStatement("A > B", "typeface", "rough")).toBe(
       "typeface rough\nA > B",
+    );
+  });
+});
+
+describe("setMessageStyle", () => {
+  it("rewrites the operator, keeping label and other props", () => {
+    const code = '  A > B: "x: y" [color: red]';
+    expect(setMessageStyle(code, 1, { arrow: "both", dashed: true })).toBe(
+      '  A <--> B: "x: y" [color: red]',
+    );
+  });
+
+  it("sets and clears the color", () => {
+    expect(setMessageStyle("A > B: hi", 1, { color: "blue" })).toBe(
+      "A > B: hi [color: blue]",
+    );
+    expect(setMessageStyle("A > B: [color: red]", 1, { color: undefined })).toBe(
+      "A > B",
     );
   });
 });

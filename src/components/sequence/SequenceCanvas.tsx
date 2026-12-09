@@ -14,6 +14,7 @@ import type { DragPayload } from "../../types/diagram";
 import { DiagramAnnotations } from "../annotations/DiagramAnnotations";
 import { SeqActorNode } from "./SeqActorNode";
 import { SeqMessageNode } from "./SeqMessageNode";
+import { MessageProperties } from "./MessageProperties";
 import {
   SeqActivationNode,
   SeqBlockNode,
@@ -43,7 +44,25 @@ export function SequenceCanvas({ nodes: laidOut, codeMode, title }: Props) {
     [laidOut],
   );
 
-  useEffect(() => setNodes(laidOut), [laidOut, setNodes]);
+  // Keep the selection across a redraw, so the panel stays open while
+  // its edits rewrite the code.
+  useEffect(
+    () =>
+      setNodes((current) => {
+        const selected = new Set(
+          current.filter((n) => n.selected).map((n) => n.id),
+        );
+        return laidOut.map((n) =>
+          selected.has(n.id) ? { ...n, selected: true } : n,
+        );
+      }),
+    [laidOut, setNodes],
+  );
+  const picked = nodes.filter((n) => n.selected);
+  const message =
+    !codeMode && picked.length === 1 && picked[0].type === "seqMessage"
+      ? picked[0]
+      : undefined;
 
   const onDrop = (event: React.DragEvent) => {
     event.preventDefault();
@@ -90,6 +109,7 @@ export function SequenceCanvas({ nodes: laidOut, codeMode, title }: Props) {
         <DiagramAnnotations title={title} />
         <Controls showInteractive={false} />
       </ReactFlow>
+      {message && <MessageProperties message={message} />}
     </div>
   );
 }

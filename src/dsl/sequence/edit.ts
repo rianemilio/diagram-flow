@@ -1,5 +1,7 @@
-import { indexOfTopLevel } from "../scan";
-import { quoteName } from "../serializer";
+import { indexOfTopLevel, splitOperators } from "../scan";
+import { formatProps, quoteName } from "../serializer";
+import { parseProps } from "../props";
+import { ARROWS, operatorFor, type ConnectionStyle } from "../arrows";
 import { parseSequence } from "./parser";
 import type { SeqItem } from "./types";
 
@@ -39,17 +41,67 @@ function splitRawProps(text: string) {
     : { head: t.slice(0, open).trim(), raw: t.slice(open) };
 }
 
-// Rewrites a message's label, keeping its arrow, props and indentation.
-export function setMessageLabel(source: string, line: number, label: string) {
-  const lines = source.split("\n");
-  const text = lines[line - 1];
+// A message line in parts, its label still as written (quotes and all).
+type MessageLine = {
+  indent: string;
+  ends: [string, string];
+  style: ConnectionStyle;
+  label: string;
+  props: Record<string, string>;
+};
+
+function splitMessage(text: string): MessageLine {
   const colon = indexOfTopLevel(text, ":");
   const left = colon === -1 ? text : text.slice(0, colon);
-  const { raw } = splitRawProps(colon === -1 ? "" : text.slice(colon + 1));
-  const labelPart = [label && quoteName(label), raw].filter(Boolean).join(" ");
-  lines[line - 1] = labelPart ? `${left.trimEnd()}: ${labelPart}` : left.trimEnd();
-  return lines.join("\n");
+  const { segments, operators } = splitOperators(left);
+  const { head, raw } = splitRawProps(colon === -1 ? "" : text.slice(colon + 1));
+  return {
+    indent: indentOf(text),
+    ends: [segments[0].trim(), segments[1].trim()],
+    style: ARROWS[operators[0]],
+    label: head,
+    props: raw ? parseProps(raw.slice(1, -1)) : {},
+  };
 }
+
+function joinMessage({ indent, ends, style, label, props }: MessageLine) {
+  const tail = `${label}${formatProps(Object.entries(props))}`.trim();
+  const left = `${indent}${ends[0]} ${operatorFor(style)} ${ends[1]}`;
+  return tail ? `${left}: ${tail}` : left;
+}
+
+const editMessage = (
+  source: string,
+  line: number,
+  change: (message: MessageLine) => MessageLine,
+) => {
+  const lines = source.split("\n");
+  lines[line - 1] = joinMessage(change(splitMessage(lines[line - 1])));
+  return lines.join("\n");
+};
+
+// Rewrites a message's label, keeping its arrow, props and indentation.
+export const setMessageLabel = (source: string, line: number, label: string) =>
+  editMessage(source, line, (m) => ({
+    ...m,
+    label: label && quoteName(label),
+  }));
+
+// Changes a message's arrow, line or color; a color of undefined clears it.
+export const setMessageStyle = (
+  source: string,
+  line: number,
+  patch: Partial<ConnectionStyle> & { color?: string },
+) =>
+  editMessage(source, line, (m) => {
+    const props = { ...m.props };
+    if ("color" in patch) {
+      if (patch.color) props.color = patch.color;
+      else delete props.color;
+    }
+    const { arrow = m.style.arrow, dashed = m.style.dashed } = patch;
+    return { ...m, style: { arrow, dashed }, props };
+  });
 
 export const removeLines = (source: string, lines: number[]) =>
   withoutLines(source, new Set(lines));

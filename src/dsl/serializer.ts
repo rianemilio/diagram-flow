@@ -8,17 +8,7 @@ import { DEFAULT_EDGE_DATA } from "../utils/edgeStyle";
 import { colorToName } from "./colors";
 import { iconToCode } from "../utils/genericIcons";
 import { DEFAULT_STYLE, styleLines } from "./style";
-
-const OPERATORS: Record<string, string> = {
-  "forward:false": ">",
-  "backward:false": "<",
-  "both:false": "<>",
-  "none:false": "-",
-  "forward:true": "-->",
-  "backward:true": "<--",
-  "both:true": "<-->",
-  "none:true": "--",
-};
+import { operatorFor } from "./arrows";
 
 const KEYWORD_START =
   /^(title|legend|direction|connectorstyle|colormode|stylemode|typeface|textsize|layout|wrap)\b/i;
@@ -31,7 +21,7 @@ export function quoteName(name: string) {
   return needsQuotes ? `"${name.replace(/"/g, "'")}"` : name;
 }
 
-const formatProps = (props: [string, string | undefined][]) => {
+export const formatProps = (props: [string, string | undefined][]) => {
   const set = props.filter(([, v]) => v);
   if (set.length === 0) return "";
   const body = set.map(([k, v]) =>
@@ -71,7 +61,7 @@ function contentProps(node: AppNode): [string, string | undefined][] {
 
 function edgeLine(edge: AppEdge, names: Map<string, string>) {
   const data: DiagramEdgeData = edge.data ?? DEFAULT_EDGE_DATA;
-  const op = OPERATORS[`${data.arrow}:${data.dashed}`];
+  const op = operatorFor(data);
   const ends = `${quoteName(names.get(edge.source)!)} ${op} ${quoteName(names.get(edge.target)!)}`;
   const props = formatProps([
     ["color", data.color && colorToName(data.color)],
