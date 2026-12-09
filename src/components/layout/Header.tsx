@@ -2,6 +2,7 @@ import { FaFile, FaQuestion, FaRedo, FaUndo } from "react-icons/fa";
 import { ModeSwitch } from "./ModeSwitch";
 import { ThemeToggle } from "./ThemeToggle";
 import { ExportMenu } from "./ExportMenu";
+import { AiMenu } from "./AiMenu";
 import { DiagramTypeSelect } from "./DiagramTypeSelect";
 import { DiagramMenu } from "./DiagramMenu";
 
@@ -64,6 +65,7 @@ export const Header = ({
           <FaQuestion size={12} />
         </button>
       </div>
+      <AiMenu />
       <ExportMenu />
     </div>
   </header>
