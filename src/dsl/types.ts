@@ -16,8 +16,10 @@ export type DslNode = {
   parent?: string;
   // Created by a connection before (or without) being declared.
   implicit: boolean;
-  // The rows of an ER table.
+  // The rows of an ER table, and the lines its block spans in the code.
   columns?: TableColumn[];
+  line?: number;
+  endLine?: number;
 };
 
 export type DslEdge = {
@@ -30,6 +32,8 @@ export type DslEdge = {
   // The columns an ER relationship joins, as in `users.team_id > teams.id`.
   fromColumn?: string;
   toColumn?: string;
+  // Where an ER relationship is written, so canvas edits can rewrite it.
+  line?: number;
 };
 
 export const LEGEND_POSITIONS = [

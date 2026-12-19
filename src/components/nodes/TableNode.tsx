@@ -6,6 +6,8 @@ import { useIsRough } from "../../hooks/useIsRough";
 import { HEADER_HEIGHT, ROW_HEIGHT, tableSize } from "../../dsl/er/size";
 import { zoneColors } from "../../utils/zoneColors";
 import { NodeHandles } from "./NodeHandles";
+import { InlineLabel } from "./InlineLabel";
+import { editTable, useIsErFreeform } from "../../hooks/useErEditing";
 import { RoughBox } from "./RoughBox";
 
 const KEY_STYLE = { pk: "text-amber-500", fk: "text-sky-500" } as const;
@@ -35,6 +37,7 @@ function Row({ column }: { column: TableColumn }) {
 export const TableNode = memo(
   ({ id, data, isConnectable }: NodeProps<TableNodeType>) => {
     const rough = useIsRough();
+    const editable = useIsErFreeform();
     const style = useDiagramStore((s) => s.style);
     const { width, height } = tableSize(data.label, data.columns);
     const header = data.color
@@ -55,7 +58,12 @@ export const TableNode = memo(
           className="flex items-center justify-center rounded-t-md text-xs font-semibold text-fg whitespace-nowrap"
           style={{ height: HEADER_HEIGHT, ...headerStyle }}
         >
-          {data.label}
+          <InlineLabel
+            value={data.label}
+            onCommit={(name) => editTable(id, { name })}
+            editable={editable}
+            inputClassName="text-xs font-semibold text-fg text-center"
+          />
         </div>
         {data.columns.map((column) => (
           <Row key={column.name} column={column} />

@@ -21,6 +21,7 @@ import { EDGE_LABEL_ATTR } from "../../utils/exportSelection";
 import { bendAxis, bendCenter, elbowOffset } from "../../utils/bend";
 import { BendHandle } from "./BendHandle";
 import { Cardinality } from "./Cardinality";
+import { editRelation } from "../../hooks/useErEditing";
 import { useDiagramStore } from "../../hooks/useDiagramStore";
 
 type PathParams = Parameters<typeof getSmoothStepPath>[0];
@@ -89,8 +90,7 @@ export const DiagramEdge = memo((props: EdgeProps<AppEdge>) => {
   const er = useDiagramStore((s) => s.diagramType === "er");
   const markerStart = er ? undefined : props.markerStart;
   const markerEnd = er ? undefined : props.markerEnd;
-  // Until ER edits write back to the code, they are read-only like code mode.
-  const codeMode = useIsCodeMode() || er;
+  const codeMode = useIsCodeMode();
   const update = useUpdateEdgeData(id);
   const [addingLabel, setAddingLabel] = useState(false);
 
@@ -172,7 +172,11 @@ export const DiagramEdge = memo((props: EdgeProps<AppEdge>) => {
               // Remount so a double-click on the line also edits an existing label.
               key={String(addingLabel)}
               value={label}
-              onCommit={(next) => update({ label: next })}
+              onCommit={(next) =>
+                er
+                  ? editRelation(id, { label: next || null })
+                  : update({ label: next })
+              }
               startEditing={addingLabel}
               editable={!codeMode}
               onClose={() => setAddingLabel(false)}

@@ -103,10 +103,12 @@ const currentFor = (step: Snapshot | undefined, state: DiagramState) =>
   step?.doc ? wholeSnapshot(state) : snapshotOf(state);
 
 // A new code structure makes canvas steps meaningless, but steps that
-// swapped the whole diagram still restore it in full.
+// swapped the whole diagram, or carry the code (ER and sequence steps do),
+// still restore it in full.
+const isComplete = (step: Snapshot) => step.doc || step.source !== undefined;
 const keepWhole = ({ past, future }: hist.History<Snapshot>) => ({
-  past: past.filter((s) => s.doc),
-  future: future.filter((s) => s.doc),
+  past: past.filter(isComplete),
+  future: future.filter(isComplete),
 });
 
 const initialNodes: AppNode[] = [];

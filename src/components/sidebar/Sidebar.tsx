@@ -12,6 +12,7 @@ import { PaletteFilters } from "./PaletteFilters";
 import { IconGrid } from "./IconGrid";
 import { ZoneCard } from "./ZoneCard";
 import { ShapeGrid } from "./ShapeGrid";
+import { TableCard } from "./TableCard";
 import { useDiagramStore } from "../../hooks/useDiagramStore";
 
 const WIDTH = "280px";
@@ -61,9 +62,13 @@ export const Sidebar = () => {
           {flowchart && <ShapeGrid />}
           {diagramType === "architecture" && <ShapeGrid only={["text"]} />}
           {diagramType === "er" ? (
-            <p className="text-xs text-fg-subtle">
-              Escreva as tabelas e relações no modo Código.
-            </p>
+            <>
+              <TableCard />
+              <p className="text-xs text-fg-subtle">
+                Ligue duas tabelas arrastando de uma alça, ou escreva tudo no
+                modo Código.
+              </p>
+            </>
           ) : (
             <>
               <hr className="border-line" />

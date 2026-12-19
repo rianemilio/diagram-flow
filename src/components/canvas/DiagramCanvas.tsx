@@ -22,6 +22,11 @@ import { PropertiesPanel } from "../panel/PropertiesPanel";
 import { ContextMenu, type ContextMenuState } from "./ContextMenu";
 import { DiagramAnnotations } from "../annotations/DiagramAnnotations";
 import type { DslLegend } from "../../dsl/types";
+import {
+  connectTables,
+  deleteFromCanvas,
+  useIsErFreeform,
+} from "../../hooks/useErEditing";
 
 type Props = {
   codeMode: boolean;
@@ -38,8 +43,12 @@ const nodeTypes = {
 const edgeTypes = { diagram: DiagramEdge };
 
 // In code mode the canvas only moves and resizes things: structure and
-// content come from the code.
+// content come from the code. An ER diagram in freeform is edited here
+// too, but each edit is written into its code.
 export function DiagramCanvas({ codeMode, annotations }: Props) {
+  const erFreeform = useIsErFreeform();
+  const er = useDiagramStore((s) => s.diagramType === "er");
+  const editable = !codeMode || erFreeform;
   const {
     nodes,
     edges,
@@ -78,7 +87,7 @@ export function DiagramCanvas({ codeMode, annotations }: Props) {
         edges={edges}
         onNodesChange={onNodesChange}
         onEdgesChange={onEdgesChange}
-        onConnect={onConnect}
+        onConnect={er ? connectTables : onConnect}
         nodeTypes={nodeTypes}
         edgeTypes={edgeTypes}
         connectionMode={ConnectionMode.Loose}
@@ -88,14 +97,22 @@ export function DiagramCanvas({ codeMode, annotations }: Props) {
         onSelectionDragStart={takeSnapshot}
         onNodeDragStop={codeMode ? undefined : onNodeDragStop}
         onBeforeDelete={async ({ nodes, edges }) => {
+          if (er) {
+            // The code redraws the canvas, so nothing is deleted here.
+            deleteFromCanvas(
+              nodes.map((n) => n.id),
+              edges.map((e) => e.id),
+            );
+            return false;
+          }
           if (nodes.length > 0 || edges.length > 0) takeSnapshot();
           return true;
         }}
-        deleteKeyCode={codeMode ? null : ["Backspace", "Delete"]}
-        nodesConnectable={!codeMode}
+        deleteKeyCode={editable ? ["Backspace", "Delete"] : null}
+        nodesConnectable={editable}
         onNodeContextMenu={(e, n) => {
           e.preventDefault();
-          if (!codeMode)
+          if (editable)
             setMenu({ x: e.clientX, y: e.clientY, type: "node", id: n.id });
         }}
         fitView
@@ -119,7 +136,7 @@ export function DiagramCanvas({ codeMode, annotations }: Props) {
         />
       </ReactFlow>
 
-      {!codeMode && <PropertiesPanel nodes={nodes} edges={edges} />}
+      {editable && <PropertiesPanel nodes={nodes} edges={edges} />}
 
       {menu && (
         <ContextMenu

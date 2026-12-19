@@ -42,3 +42,18 @@ describe("replaceDoc", () => {
     expect(store().nodes).toEqual([box]);
   });
 });
+
+describe("undo in an ER diagram", () => {
+  it("survives the layout that follows each edit", () => {
+    store().loadDoc({ ...emptyDoc(), diagramType: "er", source: "a { id }" });
+
+    // An edit from the canvas, then the layout of the new code, which
+    // brings a new structure and so resets the canvas-only history.
+    store().editSource("a { id }\nb { id }");
+    store().replaceFromCode({ nodes: [box], edges: [] }, true, {});
+    expect(store().source).toBe("a { id }\nb { id }");
+
+    store().undo();
+    expect(store().source).toBe("a { id }");
+  });
+});

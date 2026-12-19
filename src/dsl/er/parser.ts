@@ -7,7 +7,17 @@ import { createState, fail, type ParseState } from "../parseState";
 import { finish, statement } from "../parser";
 import { parseColumn, splitColumns } from "./columns";
 
-type OpenTable = { name: string; columns: TableColumn[]; line: number };
+type OpenTable = {
+  name: string;
+  columns: TableColumn[];
+  line: number;
+};
+
+// The block ended on this line: the table spans from where it began.
+function endTable(state: ParseState, table: OpenTable) {
+  const node = state.nodes.get(table.name);
+  if (node?.columns === table.columns) node.endLine = state.line;
+}
 
 function readColumns(state: ParseState, table: OpenTable, text: string) {
   for (const part of splitColumns(text)) {
@@ -36,6 +46,7 @@ function declareTable(state: ParseState, head: string): OpenTable {
     isGroup: false,
     implicit: false,
     columns,
+    line: state.line,
   });
   return { name, columns, line: state.line };
 }
@@ -75,7 +86,10 @@ export function parseEr(source: string): ParseResult {
     if (open) {
       const closes = text.endsWith("}");
       readColumns(state, open, closes ? text.slice(0, -1) : text);
-      if (closes) open = undefined;
+      if (closes) {
+        endTable(state, open);
+        open = undefined;
+      }
       return;
     }
     const brace =
@@ -85,15 +99,18 @@ export function parseEr(source: string): ParseResult {
     if (brace === -1) {
       const before = state.edges.length;
       statement(state, text);
-      for (let i = before; i < state.edges.length; i++)
+      for (let i = before; i < state.edges.length; i++) {
         edgeLines.push(state.line);
+        state.edges[i].line = state.line;
+      }
       return;
     }
     const table = declareTable(state, text.slice(0, brace));
     const body = text.slice(brace + 1).trim();
     const closes = body.endsWith("}");
     readColumns(state, table, closes ? body.slice(0, -1) : body);
-    if (!closes) open = table;
+    if (closes) endTable(state, table);
+    else open = table;
   });
   if (open)
     state.errors.push({
