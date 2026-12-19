@@ -45,6 +45,17 @@ export function directive(state: ParseState, keyword: string, value: string) {
   }
 }
 
+// "users.team_id" -> the table "users" and its column "team_id".
+function splitColumn<T extends { name: string }>(end: T, enabled = false) {
+  const dot = enabled ? end.name.lastIndexOf(".") : -1;
+  if (dot === -1) return { ...end, column: undefined };
+  return {
+    ...end,
+    name: end.name.slice(0, dot),
+    column: end.name.slice(dot + 1) || undefined,
+  };
+}
+
 // `A, B > C: label [props]`: every name on one side connects to every
 // name on the next.
 export function connection(
@@ -54,7 +65,9 @@ export function connection(
   labelPart?: string,
 ) {
   const ends = segments.map((segment) =>
-    splitTopLevel(segment, ",").map(parseNameAndProps),
+    splitTopLevel(segment, ",")
+      .map(parseNameAndProps)
+      .map((end) => splitColumn(end, state.columnRefs)),
   );
   if (ends.some((list) => list.some((end) => !end.name)))
     return fail(state, "A connection is missing a name on one side");
@@ -76,9 +89,15 @@ export function connection(
           ...ARROWS[op],
           label,
           props: edgeProps,
+          ...columnsOf(from, to),
         });
   });
 }
+
+const columnsOf = (from: { column?: string }, to: { column?: string }) => ({
+  ...(from.column && { fromColumn: from.column }),
+  ...(to.column && { toColumn: to.column }),
+});
 
 // A line inside an open legend block.
 export function legendStatement(state: ParseState, text: string) {

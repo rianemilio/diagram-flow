@@ -17,6 +17,8 @@ export type ParseState = {
   legend?: DslLegend;
   // Line of the legend block being read, if one is open.
   legendLine?: number;
+  // ER diagrams name connection ends as `table.column`.
+  columnRefs?: boolean;
   // The line being read, for error messages.
   line: number;
 };

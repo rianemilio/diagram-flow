@@ -18,6 +18,13 @@ export type ShapeNodeData = {
   color?: string;
 };
 
+// One row of an ER table. Eraser writes it `id string pk`.
+export type TableColumn = {
+  name: string;
+  type?: string;
+  key?: "pk" | "fk";
+};
+
 export type ZoneNodeType = Node<ZoneNodeData, "zone">;
 export type ServiceNodeType = Node<ServiceNodeData, "service">;
 export type ShapeNodeType = Node<ShapeNodeData, "shape">;

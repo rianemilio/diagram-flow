@@ -12,7 +12,7 @@ import {
 } from "./parseStatements";
 
 // Sends one line to the reader for its kind of statement.
-function statement(state: ParseState, text: string) {
+export function statement(state: ParseState, text: string) {
   if (state.legendLine !== undefined) return legendStatement(state, text);
   const opened = parseLegendStart(text);
   if (opened) return openLegend(state, opened);
@@ -51,16 +51,9 @@ function unclosed(state: ParseState) {
     });
 }
 
-// Reads Eraser-style architecture and flowchart code.
-export function parse(source: string): ParseResult {
-  const state = createState();
-  source.split("\n").forEach((raw, index) => {
-    state.line = index + 1;
-    const text = stripComment(raw).trim();
-    if (text) statement(state, text);
-  });
+// Closes the reading: reports what was left open, then hands over the result.
+export function finish(state: ParseState): ParseResult {
   unclosed(state);
-
   const { title, legend, style, direction, nodes, edges, errors } = state;
   return {
     diagram: {
@@ -73,4 +66,15 @@ export function parse(source: string): ParseResult {
     },
     errors,
   };
+}
+
+// Reads Eraser-style architecture and flowchart code.
+export function parse(source: string): ParseResult {
+  const state = createState();
+  source.split("\n").forEach((raw, index) => {
+    state.line = index + 1;
+    const text = stripComment(raw).trim();
+    if (text) statement(state, text);
+  });
+  return finish(state);
 }

@@ -1,4 +1,8 @@
-import type { ArrowDirection, DiagramStyle } from "../types/diagram";
+import type {
+  ArrowDirection,
+  DiagramStyle,
+  TableColumn,
+} from "../types/diagram";
 import type { ConnectionStyle } from "./arrows";
 
 export type Direction = "right" | "down" | "left" | "up";
@@ -12,6 +16,8 @@ export type DslNode = {
   parent?: string;
   // Created by a connection before (or without) being declared.
   implicit: boolean;
+  // The rows of an ER table.
+  columns?: TableColumn[];
 };
 
 export type DslEdge = {
@@ -21,6 +27,9 @@ export type DslEdge = {
   dashed: boolean;
   label?: string;
   props: DslProps;
+  // The columns an ER relationship joins, as in `users.team_id > teams.id`.
+  fromColumn?: string;
+  toColumn?: string;
 };
 
 export const LEGEND_POSITIONS = [
