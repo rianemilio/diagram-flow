@@ -2,8 +2,8 @@
 
 **English** | [Português](README.pt-BR.md)
 
-A browser app for drawing architecture diagrams, flowcharts and sequence
-diagrams, either on a canvas or as code. The code syntax follows
+A browser app for drawing architecture diagrams, flowcharts, sequence
+diagrams and entity relationship (ER) diagrams, either on a canvas or as code. The code syntax follows
 [Eraser](https://www.eraser.io/)'s diagram-as-code.
 
 Live at <https://rianemilio.github.io/diagram-flow/>. Diagrams are saved in
@@ -13,20 +13,22 @@ the browser; nothing is sent to a server.
 
 ## Features
 
-- **Three diagram types**, chosen per diagram:
+- **Four diagram types**, chosen per diagram:
   - **Architecture**: cloud services with AWS, Azure, GCP and technology
     icons, nested groups and labeled connections.
   - **Flowchart**: steps drawn as shapes (diamond, cylinder, document…).
   - **Sequence**: actors, messages, activations and `loop` / `alt` / `opt` /
     `par` / `break` blocks.
+  - **ER**: tables with typed columns, `pk` / `fk` keys and one-to-many,
+    many-to-many… relationships drawn with crow's feet.
 - **Two modes**:
   - **Freeform**: draw on the canvas, with a palette, properties panel,
     undo/redo, copy/paste and grid snapping.
   - **Code**: write the diagram; it is laid out automatically (ELK for
-    architecture and flowcharts, rows and columns for sequences). Nodes can
-    still be moved by hand, and "Reset layout" undoes that.
-  - Sequence diagrams can also be edited on the canvas; each edit rewrites
-    their code.
+    architecture, flowcharts and ER, rows and columns for sequences). Nodes
+    can still be moved by hand, and "Reset layout" undoes that.
+  - Sequence and ER diagrams can also be edited on the canvas; each edit
+    rewrites their code.
 - **Styles**: light and dark themes, plus Eraser's `colorMode`, `styleMode`
   and `typeface`, including a hand-drawn look (`typeface rough`).
 - **Several diagrams**, kept in the browser, with import of code files and
@@ -73,6 +75,17 @@ alt [label: valid] {
   API --> User: 401
 }
 deactivate API
+```
+
+```
+// ER: the operator is the cardinality (> many to one, < one to many,
+// - one to one, <> many to many)
+users [color: blue] {
+  id string pk
+  team_id string fk
+}
+teams { id string pk, name string }
+users.team_id > teams.id: member of
 ```
 
 Connections use `>`, `<`, `<>` and `-`, or `-->`, `<--`, `<-->` and `--`
@@ -154,8 +167,8 @@ With Docker, `docker compose up` runs the dev server on port 5173.
 
 ### Layout
 
-- `src/dsl/` – parsers, serializer and layout for the code (`sequence/` for
-  sequence diagrams)
+- `src/dsl/` – parsers, serializer and layout for the code (`sequence/` and
+  `er/` for those diagram types)
 - `src/components/` – canvas, nodes, edges, panels, sidebar and header
 - `src/hooks/` – stores (diagram, library, settings) and editor behavior
 - `src/llm/` – the prompt for LLM chats, `llms.txt` and the icons they list

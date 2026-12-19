@@ -2,8 +2,9 @@
 
 [English](README.md) | **Português**
 
-Um app no navegador para desenhar diagramas de arquitetura, fluxogramas e
-diagramas de sequência, no canvas ou como código. A sintaxe do código segue
+Um app no navegador para desenhar diagramas de arquitetura, fluxogramas,
+diagramas de sequência e de entidade-relacionamento (ER), no canvas ou como
+código. A sintaxe do código segue
 o diagram-as-code do [Eraser](https://www.eraser.io/).
 
 Disponível em <https://rianemilio.github.io/diagram-flow/>. Os diagramas
@@ -13,21 +14,23 @@ ficam salvos no navegador; nada é enviado a um servidor.
 
 ## Funcionalidades
 
-- **Três tipos de diagrama**, escolhidos por diagrama:
+- **Quatro tipos de diagrama**, escolhidos por diagrama:
   - **Arquitetura**: serviços de nuvem com ícones de AWS, Azure, GCP e
     tecnologias, grupos aninhados e conexões com rótulo.
   - **Fluxograma**: etapas desenhadas como formas (losango, cilindro,
     documento…).
   - **Sequência**: atores, mensagens, ativações e blocos `loop` / `alt` /
     `opt` / `par` / `break`.
+  - **ER**: tabelas com colunas tipadas, chaves `pk` / `fk` e relações um
+    para muitos, muitos para muitos… desenhadas com pé de galinha.
 - **Dois modos**:
   - **Livre**: desenhe no canvas, com paleta, painel de propriedades,
     desfazer/refazer, copiar/colar e alinhamento à grade.
   - **Código**: escreva o diagrama; ele é posicionado automaticamente (ELK
-    para arquitetura e fluxogramas, linhas e colunas para sequências). Os
-    nós ainda podem ser movidos à mão, e "Reset layout" desfaz isso.
-  - Diagramas de sequência também podem ser editados no canvas; cada edição
-    reescreve o código.
+    para arquitetura, fluxogramas e ER, linhas e colunas para sequências).
+    Os nós ainda podem ser movidos à mão, e "Reset layout" desfaz isso.
+  - Diagramas de sequência e ER também podem ser editados no canvas; cada
+    edição reescreve o código.
 - **Estilos**: temas claro e escuro, além de `colorMode`, `styleMode` e
   `typeface` do Eraser, incluindo um visual desenhado à mão
   (`typeface rough`).
@@ -75,6 +78,17 @@ alt [label: valid] {
   API --> User: 401
 }
 deactivate API
+```
+
+```
+// ER: o operador é a cardinalidade (> muitos para um, < um para muitos,
+// - um para um, <> muitos para muitos)
+users [color: blue] {
+  id string pk
+  team_id string fk
+}
+teams { id string pk, name string }
+users.team_id > teams.id: member of
 ```
 
 As conexões usam `>`, `<`, `<>` e `-`, ou `-->`, `<--`, `<-->` e `--` para
@@ -158,8 +172,8 @@ Com Docker, `docker compose up` sobe o servidor de dev na porta 5173.
 
 ### Estrutura
 
-- `src/dsl/` – parsers, serializer e layout do código (`sequence/` para
-  diagramas de sequência)
+- `src/dsl/` – parsers, serializer e layout do código (`sequence/` e `er/`
+  para esses tipos de diagrama)
 - `src/components/` – canvas, nós, conexões, painéis, barra lateral e
   cabeçalho
 - `src/hooks/` – stores (diagrama, biblioteca, configurações) e
