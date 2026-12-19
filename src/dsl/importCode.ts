@@ -9,22 +9,17 @@ import { isCodeDrawn } from "../utils/diagramType";
 // Statements only sequence diagrams have, at the start of a line.
 const SEQUENCE =
   /^\s*((activate|deactivate|autonumber)\b|(loop|alt|opt|par|break)\s*(\[.*\])?\s*\{)/im;
-// A column is told by its key, or by a type it is given: `id pk`,
-// `{ id uuid`, `  name string`.
-const SQL_TYPES =
-  "string|int|integer|bigint|smallint|uuid|text|varchar|char|boolean|bool|date|datetime|timestamp|time|float|double|decimal|numeric|json|jsonb|blob";
-const ER = new RegExp(
-  `(?:^|[\\s{,])(?:pk|fk)\\s*(?:[,}]|$)|(?:^\\s+|\\{\\s*|,\\s*)\\w+\\s+(?:${SQL_TYPES})\\b`,
-  "im",
-);
+// A column marked as a key: `id string pk`, `{ id uuid pk, user_id fk }`.
+// Types alone say nothing: `Parse json` is as good a node name as any.
+const ER = /(?:^|[\s{,])(?:pk|fk)\s*(?:[,}]|$)/im;
 // `shape: text` is a note, which architecture diagrams have too.
 const SHAPE = /\[[^\]]*\bshape\s*:(?!\s*text\b)/i;
 
 // Code carries no type of its own, so it is told by what it uses.
 export function guessType(code: string): DiagramType {
   if (SEQUENCE.test(code)) return "sequence";
-  if (ER.test(code)) return "er";
   if (SHAPE.test(code)) return "flowchart";
+  if (ER.test(code)) return "er";
   return "architecture";
 }
 

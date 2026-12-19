@@ -1,4 +1,4 @@
-import type { AppEdge, ArrowDirection } from "../../types/diagram";
+import type { AppEdge, ArrowDirection, TableColumn } from "../../types/diagram";
 import { useDiagramStore } from "../../hooks/useDiagramStore";
 import { colorToName } from "../../dsl/colors";
 import { editRelation } from "../../hooks/useErEditing";
@@ -18,6 +18,8 @@ const CARDINALITIES: {
 ];
 
 const WHOLE_TABLE = "";
+// One instance: a selector returning a new array each call never settles.
+const NO_COLUMNS: TableColumn[] = [];
 
 type EndProps = {
   title: string;
@@ -30,7 +32,7 @@ type EndProps = {
 function ColumnSelect({ title, tableId, value, onChange }: EndProps) {
   const columns = useDiagramStore((s) => {
     const table = s.nodes.find((n) => n.id === tableId);
-    return table?.type === "table" ? table.data.columns : [];
+    return table?.type === "table" ? table.data.columns : NO_COLUMNS;
   });
   const names = columns.map((c) => c.name);
   // A column the table no longer has stays selectable until changed.

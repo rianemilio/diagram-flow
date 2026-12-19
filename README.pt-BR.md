@@ -21,8 +21,9 @@ ficam salvos no navegador; nada é enviado a um servidor.
     documento…).
   - **Sequência**: atores, mensagens, ativações e blocos `loop` / `alt` /
     `opt` / `par` / `break`.
-  - **ER**: tabelas com colunas tipadas, chaves `pk` / `fk` e relações um
-    para muitos, muitos para muitos… desenhadas com pé de galinha.
+  - **ER**: tabelas com colunas tipadas, chaves `pk` / `fk` (que também
+    avisam ao app que o código é ER) e relações um para muitos, muitos para
+    muitos… desenhadas com pé de galinha.
 - **Dois modos**:
   - **Livre**: desenhe no canvas, com paleta, painel de propriedades,
     desfazer/refazer, copiar/colar e alinhamento à grade.

@@ -40,6 +40,14 @@ describe("ER layout", () => {
   });
 });
 
+describe("ER layout of undeclared tables", () => {
+  it("draws a table that is only named in a relationship as an empty table", async () => {
+    const { nodes } = await layoutDiagram(parseEr("a > b").diagram);
+    expect(nodes.map((n) => n.type)).toEqual(["table", "table"]);
+    expect(nodes[0].data).toMatchObject({ label: "a", columns: [] });
+  });
+});
+
 describe("tableSize", () => {
   it("is as tall as its header and rows, with room for an empty table", () => {
     expect(tableSize("t", [{ name: "a" }, { name: "b" }]).height).toBe(

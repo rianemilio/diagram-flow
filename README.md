@@ -19,8 +19,9 @@ the browser; nothing is sent to a server.
   - **Flowchart**: steps drawn as shapes (diamond, cylinder, document…).
   - **Sequence**: actors, messages, activations and `loop` / `alt` / `opt` /
     `par` / `break` blocks.
-  - **ER**: tables with typed columns, `pk` / `fk` keys and one-to-many,
-    many-to-many… relationships drawn with crow's feet.
+  - **ER**: tables with typed columns, `pk` / `fk` keys (which also tell
+    the app that a code is ER) and one-to-many, many-to-many…
+    relationships drawn with crow's feet.
 - **Two modes**:
   - **Freeform**: draw on the canvas, with a palette, properties panel,
     undo/redo, copy/paste and grid snapping.
@@ -126,13 +127,13 @@ not checked before the link opens: the app shows any errors in the editor.
 
 `mcp/` is a local MCP server that gives Claude the app's own tooling:
 
-| Tool | What it does |
-| --- | --- |
-| `diagram_syntax` | The syntax of a diagram type and the popular icons |
-| `search_icons` | Searches all ~1,200 icons by name, category or slug |
-| `validate_diagram` | Syntax errors and unknown icons, by line |
+| Tool                  | What it does                                               |
+| --------------------- | ---------------------------------------------------------- |
+| `diagram_syntax`      | The syntax of a diagram type and the popular icons         |
+| `search_icons`        | Searches all ~1,200 icons by name, category or slug        |
+| `validate_diagram`    | Syntax errors and unknown icons, by line                   |
 | `create_diagram_link` | Validates code and returns a link that opens it in the app |
-| `read_diagram_link` | Returns the code behind a share link, to edit it |
+| `read_diagram_link`   | Returns the code behind a share link, to edit it           |
 
 It works through share links, so the app needs no changes and diagrams
 stay in the browser. To use it:

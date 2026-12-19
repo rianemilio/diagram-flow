@@ -14,12 +14,20 @@ describe("guessType", () => {
     expect(guessType("Looping [icon: x]")).toBe("architecture");
   });
 
-  it("spots ER tables by their keys or column types", () => {
+  it("spots ER tables by their pk and fk keys", () => {
     expect(guessType("users {\n  id string pk\n}")).toBe("er");
     expect(guessType("posts { id int, user_id int fk }")).toBe("er");
-    expect(guessType("users {\n  name varchar(40)\n}")).toBe("er");
+  });
+
+  it("does not take architecture or flowchart names for columns", () => {
+    expect(guessType("AWS {\n  Raw JSON [icon: aws-s3]\n}")).toBe(
+      "architecture",
+    );
+    expect(guessType("Steps {\n  Check date [shape: diamond]\n}")).toBe(
+      "flowchart",
+    );
+    expect(guessType("Pipeline {\n  Parse json\n}")).toBe("architecture");
     expect(guessType("users {\n  email\n}")).toBe("architecture");
-    expect(guessType("VPC {\n  Web Server\n}")).toBe("architecture");
   });
 
   it("keeps a text note from turning architecture into a flowchart", () => {

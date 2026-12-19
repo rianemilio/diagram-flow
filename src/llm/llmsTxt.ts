@@ -24,8 +24,8 @@ export function buildLlmsTxt(appUrl: string) {
       "The link opens the code as a new diagram, laid out automatically, " +
       "where the user can keep editing it. The app tells the type from " +
       "the code: sequence statements make a sequence diagram, a [shape: " +
-      "...] property a flowchart, tables with pk/fk keys or typed columns " +
-      "an entity relationship diagram, anything else an architecture " +
+      "...] property a flowchart, columns marked pk or fk an entity " +
+      "relationship diagram, anything else an architecture " +
       "diagram. " +
       "Give the diagram a title.",
     ...TYPES.map(([type, heading]) => syntaxSection(type, heading)),

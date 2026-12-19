@@ -118,6 +118,8 @@ export function parseEr(source: string): ParseResult {
       message: `Table "${open.name}" is never closed`,
     });
   checkColumns(state, edgeLines);
+  // A table only named in a relationship is still a table, an empty one.
+  for (const node of state.nodes.values()) node.columns ??= [];
 
   return finish(state);
 }
