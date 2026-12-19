@@ -10,7 +10,7 @@ import { dslSupport } from "./dslLanguage";
 import { editorTheme } from "./editorTheme";
 import { unknownIcons } from "./iconCheck";
 
-const EXAMPLE = `// Exemplo
+const EXAMPLE = `// Example
 direction right
 
 User [icon: user]

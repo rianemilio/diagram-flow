@@ -38,4 +38,18 @@ describe("DiagramMenu", () => {
     expect(screen.getByTitle("Meus diagramas").textContent).toBe("Diagrama 2");
     expect(editorSource()).toBe("");
   });
+
+  it("creates a diagram from a template, in code mode", () => {
+    toggle();
+    fireEvent.click(screen.getByText("Novo a partir de template"));
+    fireEvent.click(screen.getByText("Fluxo de login"));
+    expect(screen.getByTitle("Meus diagramas").textContent).toBe(
+      "Fluxo de login",
+    );
+    expect(useDiagramStore.getState()).toMatchObject({
+      mode: "code",
+      diagramType: "flowchart",
+    });
+    expect(editorSource()).toContain("Valid?");
+  });
 });

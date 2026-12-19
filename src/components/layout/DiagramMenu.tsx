@@ -3,6 +3,7 @@ import {
   FaChevronDown,
   FaPen,
   FaPlus,
+  FaRegClone,
   FaRegFileAlt,
   FaTrash,
   FaUpload,
@@ -12,6 +13,7 @@ import { useLibrary, type LibraryEntry } from "../../hooks/useLibrary";
 import { FIELD } from "../ui/fieldStyle";
 import { InlineLabel } from "../nodes/InlineLabel";
 import { docFromCode, nameFromFile } from "../../dsl/importCode";
+import { TEMPLATES } from "../../dsl/templates";
 
 const ITEM =
   "w-full flex items-center gap-2 px-3 py-1.5 text-left text-sm text-fg hover:bg-card-hover";
@@ -79,8 +81,12 @@ async function importFile(file: File) {
 export function DiagramMenu() {
   const { entries, activeId, create, open } = useLibrary();
   const [isOpen, setOpen] = useState(false);
+  const [showTemplates, setShowTemplates] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
-  const close = useCallback(() => setOpen(false), []);
+  const close = useCallback(() => {
+    setOpen(false);
+    setShowTemplates(false);
+  }, []);
   useClickOutside(ref, isOpen, close);
   const active = entries.find((e) => e.id === activeId);
   const run = (action: () => void) => () => {
@@ -115,6 +121,22 @@ export function DiagramMenu() {
           <button className={ITEM} onClick={run(() => create())}>
             <FaPlus size={11} /> Novo diagrama
           </button>
+          <button
+            className={ITEM}
+            onClick={() => setShowTemplates(!showTemplates)}
+          >
+            <FaRegClone size={11} /> Novo a partir de template
+          </button>
+          {showTemplates &&
+            TEMPLATES.map(({ name, code }) => (
+              <button
+                key={name}
+                className={`${ITEM} pl-8`}
+                onClick={run(() => create(name, docFromCode(code)))}
+              >
+                {name}
+              </button>
+            ))}
           <label className={`${ITEM} cursor-pointer`}>
             <FaUpload size={11} /> Importar código…
             <input

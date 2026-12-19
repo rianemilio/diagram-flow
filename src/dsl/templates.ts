@@ -1,0 +1,105 @@
+import type { DiagramType } from "../types/diagram";
+
+export type Template = {
+  name: string;
+  type: DiagramType;
+  code: string;
+};
+
+// Starting points offered by "Novo a partir de template". Each one is plain
+// code so it can be edited like anything the user writes.
+export const TEMPLATES: Template[] = [
+  {
+    name: "App web em 3 camadas",
+    type: "architecture",
+    code: `title Web app, three tiers
+direction right
+
+User [icon: user]
+AWS [color: orange] {
+  CDN [icon: aws-cloudfront]
+  Web [icon: aws-ec2]
+  API [icon: aws-api-gateway]
+  DB [icon: aws-rds]
+}
+
+User > CDN: HTTPS
+CDN > Web
+Web > API: REST
+API > DB: SQL`,
+  },
+  {
+    name: "API serverless",
+    type: "architecture",
+    code: `title Serverless API
+direction right
+
+Client [icon: user]
+AWS [color: orange] {
+  Gateway [icon: aws-api-gateway]
+  Handler [icon: aws-lambda]
+  Table [icon: aws-dynamodb]
+  Queue [icon: aws-sqs]
+  Worker [icon: aws-lambda]
+}
+
+Client > Gateway: HTTPS
+Gateway > Handler
+Handler > Table
+Handler > Queue
+Queue > Worker`,
+  },
+  {
+    name: "Pipeline de CI/CD",
+    type: "flowchart",
+    code: `title CI/CD pipeline
+direction right
+
+Push [shape: oval]
+Build
+Tests pass? [shape: diamond, color: yellow]
+Deploy [color: green]
+Notify author [shape: document, color: red]
+
+Push > Build > Tests pass?
+Tests pass? > Deploy: yes
+Tests pass? > Notify author: no`,
+  },
+  {
+    name: "Fluxo de login",
+    type: "flowchart",
+    code: `title Login flow
+
+Start [shape: oval]
+Enter credentials [shape: parallelogram]
+Valid? [shape: diamond, color: yellow]
+Home [color: green]
+Show error [color: red]
+
+Start > Enter credentials > Valid?
+Valid? > Home: yes
+Valid? > Show error: no
+Show error > Enter credentials`,
+  },
+  {
+    name: "Login com token",
+    type: "sequence",
+    code: `title Token login
+autoNumber on
+
+User [icon: user]
+API [icon: aws-api-gateway, color: blue]
+DB [icon: aws-rds]
+
+User > API: POST /login
+activate API
+API > DB: find user
+DB --> API: user
+alt [label: valid password, color: green] {
+  API --> User: token
+} else [label: invalid password, color: red] {
+  API --> User: 401
+}
+deactivate API`,
+  },
+];
