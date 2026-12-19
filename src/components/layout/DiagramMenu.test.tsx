@@ -43,6 +43,7 @@ describe("DiagramMenu", () => {
     toggle();
     fireEvent.click(screen.getByText("Novo a partir de template"));
     fireEvent.click(screen.getByText("Fluxo de login"));
+    expect(screen.queryByRole("dialog")).toBeNull();
     expect(screen.getByTitle("Meus diagramas").textContent).toBe(
       "Fluxo de login",
     );

@@ -2,6 +2,8 @@ import type { DiagramType } from "../types/diagram";
 
 export type Template = {
   name: string;
+  // One line on what the diagram shows, for the picker.
+  description: string;
   type: DiagramType;
   code: string;
 };
@@ -11,6 +13,8 @@ export type Template = {
 export const TEMPLATES: Template[] = [
   {
     name: "App web em 3 camadas",
+    description:
+      "CDN, servidor web, API e banco de dados dentro de uma conta AWS.",
     type: "architecture",
     code: `title Web app, three tiers
 direction right
@@ -30,6 +34,8 @@ API > DB: SQL`,
   },
   {
     name: "API serverless",
+    description:
+      "API Gateway chamando Lambda, com DynamoDB e uma fila SQS para o trabalho em segundo plano.",
     type: "architecture",
     code: `title Serverless API
 direction right
@@ -51,6 +57,8 @@ Queue > Worker`,
   },
   {
     name: "Pipeline de CI/CD",
+    description:
+      "Do push ao deploy, com uma decisão no meio: os testes passaram?",
     type: "flowchart",
     code: `title CI/CD pipeline
 direction right
@@ -67,6 +75,8 @@ Tests pass? > Notify author: no`,
   },
   {
     name: "Fluxo de login",
+    description:
+      "Credenciais, validação e o caminho de erro que volta ao formulário.",
     type: "flowchart",
     code: `title Login flow
 
@@ -83,6 +93,8 @@ Show error > Enter credentials`,
   },
   {
     name: "Loja online (ER)",
+    description:
+      "Clientes, pedidos, itens e produtos, com chaves e relações um para muitos.",
     type: "er",
     code: `title Online store
 direction right
@@ -114,6 +126,8 @@ products.id < order_items.product_id`,
   },
   {
     name: "Login com token",
+    description:
+      "Usuário, API e banco, com ativação e um bloco alt para senha válida ou inválida.",
     type: "sequence",
     code: `title Token login
 autoNumber on

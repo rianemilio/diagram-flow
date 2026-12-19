@@ -136,3 +136,10 @@ export async function layoutDiagram(diagram: DslDiagram): Promise<FlowGraph> {
   const laidOut = await (await loadElk()).layout(buildElkGraph(diagram));
   return toFlow(diagram, laidOut);
 }
+
+// Where ELK puts every node, absolute and by node id: all a drawing of the
+// diagram needs when it does not make canvas nodes.
+export async function layoutRects(diagram: DslDiagram) {
+  const laidOut = await (await loadElk()).layout(buildElkGraph(diagram));
+  return positionsById(laidOut).rects;
+}

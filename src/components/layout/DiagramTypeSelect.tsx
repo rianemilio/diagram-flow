@@ -1,13 +1,12 @@
 import { useDiagramStore } from "../../hooks/useDiagramStore";
 import type { DiagramType } from "../../types/diagram";
+import { TYPE_LABELS } from "../../utils/diagramType";
 import { Select } from "../ui/Select";
 
-const TYPES: { value: DiagramType; label: string }[] = [
-  { value: "architecture", label: "Arquitetura" },
-  { value: "flowchart", label: "Fluxograma" },
-  { value: "sequence", label: "Sequência" },
-  { value: "er", label: "ER" },
-];
+const TYPES = (Object.keys(TYPE_LABELS) as DiagramType[]).map((value) => ({
+  value,
+  label: TYPE_LABELS[value],
+}));
 
 export function DiagramTypeSelect() {
   const diagramType = useDiagramStore((s) => s.diagramType);
