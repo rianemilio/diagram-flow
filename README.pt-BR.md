@@ -32,7 +32,10 @@ ficam salvos no navegador; nada é enviado a um servidor.
   `typeface` do Eraser, incluindo um visual desenhado à mão
   (`typeface rough`).
 - **Vários diagramas**, guardados no navegador, com importação de arquivos
-  de código.
+  de código e **templates** prontos para começar. Notas entram na tela como
+  `[shape: text]`.
+- **Instalável e offline**: depois de uma visita o app pode ser instalado e
+  abre sem rede.
 - **Exportação** para PNG ou SVG (tudo ou a seleção), cópia como PNG,
   download do código ou cópia de um **link de compartilhamento** que leva o
   diagrama inteiro no fragmento da URL.

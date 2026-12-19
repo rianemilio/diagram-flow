@@ -29,7 +29,11 @@ the browser; nothing is sent to a server.
     their code.
 - **Styles**: light and dark themes, plus Eraser's `colorMode`, `styleMode`
   and `typeface`, including a hand-drawn look (`typeface rough`).
-- **Several diagrams**, kept in the browser, with import of code files.
+- **Several diagrams**, kept in the browser, with import of code files and
+  ready-made **templates** to start from. Notes go on the canvas as
+  `[shape: text]`.
+- **Installable and offline**: after one visit the app can be installed and
+  opens without a network.
 - **Export** to PNG or SVG (all or the selection), copy as PNG, download the
   code, or copy a **share link** that carries the whole diagram in the URL
   fragment.
