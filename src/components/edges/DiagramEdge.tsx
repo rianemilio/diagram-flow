@@ -20,6 +20,8 @@ import { roughPath, seedOf } from "../../utils/rough";
 import { EDGE_LABEL_ATTR } from "../../utils/exportSelection";
 import { bendAxis, bendCenter, elbowOffset } from "../../utils/bend";
 import { BendHandle } from "./BendHandle";
+import { Cardinality } from "./Cardinality";
+import { useDiagramStore } from "../../hooks/useDiagramStore";
 
 type PathParams = Parameters<typeof getSmoothStepPath>[0];
 
@@ -82,9 +84,14 @@ function elbowBend(p: PathParams, bend = 0.5) {
 }
 
 export const DiagramEdge = memo((props: EdgeProps<AppEdge>) => {
-  const { id, data, selected, markerStart, markerEnd } = props;
+  const { id, data, selected } = props;
+  // ER relationships end in "one" or "many" marks instead of arrowheads.
+  const er = useDiagramStore((s) => s.diagramType === "er");
+  const markerStart = er ? undefined : props.markerStart;
+  const markerEnd = er ? undefined : props.markerEnd;
+  // Until ER edits write back to the code, they are read-only like code mode.
+  const codeMode = useIsCodeMode() || er;
   const update = useUpdateEdgeData(id);
-  const codeMode = useIsCodeMode();
   const [addingLabel, setAddingLabel] = useState(false);
 
   const rough = useIsRough();
@@ -122,6 +129,24 @@ export const DiagramEdge = memo((props: EdgeProps<AppEdge>) => {
           }}
         />
       </g>
+      {er && (
+        <>
+          <Cardinality
+            x={props.sourceX}
+            y={props.sourceY}
+            side={props.sourcePosition}
+            many={data?.arrow === "forward" || data?.arrow === "both"}
+            color={color}
+          />
+          <Cardinality
+            x={props.targetX}
+            y={props.targetY}
+            side={props.targetPosition}
+            many={data?.arrow === "backward" || data?.arrow === "both"}
+            color={color}
+          />
+        </>
+      )}
       {selected && bend && (
         <BendHandle
           edgeId={id}

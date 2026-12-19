@@ -32,6 +32,9 @@ export const ModeSwitch = ({
   const switchMode = useDiagramStore((s) => s.switchMode);
   // A sequence is laid out from its code: no layout to reset.
   const sequence = useDiagramStore((s) => s.diagramType === "sequence");
+  // An ER diagram is laid out from its code in both modes, so positions
+  // can be reset in both.
+  const er = useDiagramStore((s) => s.diagramType === "er");
 
   return (
     <div className="flex items-center gap-2">
@@ -47,7 +50,7 @@ export const ModeSwitch = ({
           </button>
         ))}
       </div>
-      {sequence && mode === "code" ? null : mode === "code" ? (
+      {sequence && mode === "code" ? null : mode === "code" || er ? (
         <button
           onClick={onResetLayout}
           title="Descartar posições ajustadas à mão e refazer o layout automático"
@@ -55,9 +58,8 @@ export const ModeSwitch = ({
         >
           <FaSyncAlt size={10} /> Reset layout
         </button>
-      ) : (
-        <TypefaceSelect />
-      )}
+      ) : null}
+      {mode === "freeform" && <TypefaceSelect />}
     </div>
   );
 };

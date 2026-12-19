@@ -58,6 +58,10 @@ function contentProps(node: AppNode): [string, string | undefined][] {
         ["shape", node.data.shape],
         ["color", node.data.color && colorToName(node.data.color)],
       ];
+    // Tables only exist in ER diagrams, which are written as code from
+    // the start and never go through this serializer.
+    case "table":
+      return [["color", node.data.color && colorToName(node.data.color)]];
   }
 }
 

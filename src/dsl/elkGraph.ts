@@ -2,6 +2,7 @@ import type { ElkExtendedEdge, ElkNode } from "elkjs/lib/elk-api";
 import type { Direction, DslDiagram, DslNode } from "./types";
 import { isShape, shapeSize, type Shape } from "../utils/shapes";
 import type { Rect } from "../utils/geometry";
+import { tableSize } from "./er/size";
 
 export const nodeId = (name: string) => `dsl:${name}`;
 
@@ -19,6 +20,7 @@ export const shapeOf = (node: DslNode): Shape | undefined => {
 
 export function nodeSize(node: DslNode) {
   const label = labelOf(node);
+  if (node.columns) return tableSize(label, node.columns);
   const shape = shapeOf(node);
   if (shape) return shapeSize(shape, label);
   if (node.props.icon)

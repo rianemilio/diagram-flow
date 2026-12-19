@@ -55,20 +55,30 @@ export const Sidebar = () => {
           <h2 className="text-fg-muted text-xs font-bold uppercase tracking-widest">
             Componentes
           </h2>
-          {!codeMode && diagramType !== "sequence" && <ZoneCard />}
+          {!codeMode && diagramType !== "sequence" && diagramType !== "er" && (
+            <ZoneCard />
+          )}
           {flowchart && <ShapeGrid />}
           {diagramType === "architecture" && <ShapeGrid only={["text"]} />}
-          <hr className="border-line" />
-          <PaletteFilters
-            tab={tab}
-            onTab={selectTab}
-            term={term}
-            onTerm={setTerm}
-            category={category}
-            categories={categories}
-            onCategory={setCategory}
-          />
-          <IconGrid icons={icons} />
+          {diagramType === "er" ? (
+            <p className="text-xs text-fg-subtle">
+              Escreva as tabelas e relações no modo Código.
+            </p>
+          ) : (
+            <>
+              <hr className="border-line" />
+              <PaletteFilters
+                tab={tab}
+                onTab={selectTab}
+                term={term}
+                onTerm={setTerm}
+                category={category}
+                categories={categories}
+                onCategory={setCategory}
+              />
+              <IconGrid icons={icons} />
+            </>
+          )}
         </div>
       </aside>
 

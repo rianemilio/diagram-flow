@@ -55,6 +55,16 @@ export function toFlow(diagram: DslDiagram, laidOut: ElkNode): FlowGraph {
       expandParent: n.parent ? true : undefined,
     };
     const shape = shapeOf(n);
+    if (!n.isGroup && n.columns)
+      return {
+        ...base,
+        type: "table",
+        data: {
+          label: labelOf(n),
+          columns: n.columns,
+          color: n.props.color ? colorToHex(n.props.color) : undefined,
+        },
+      };
     if (!n.isGroup && shape)
       return {
         ...base,
@@ -113,6 +123,8 @@ export function toFlow(diagram: DslDiagram, laidOut: ElkNode): FlowGraph {
         color: e.props.color ? colorToHex(e.props.color) : undefined,
         path: path && PATHS.has(path) ? path : "elbow",
         offset: loop?.offset,
+        sourceColumn: e.fromColumn,
+        targetColumn: e.toColumn,
       },
     );
   });

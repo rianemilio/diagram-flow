@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useDiagramStore } from "./useDiagramStore";
 import { parse } from "../dsl/parser";
+import { parseEr } from "../dsl/er/parser";
 import { layoutDiagram } from "../dsl/layout";
 import { withTypeDefaults } from "../dsl/defaults";
 import {
@@ -15,15 +16,23 @@ const DEBOUNCE_MS = 300;
 
 // In code mode, keeps the canvas in step with the diagram code.
 export function useCodeSync() {
-  // Sequence diagrams have their own pipeline (useSequence).
+  // Sequence diagrams have their own pipeline (useSequence); ER diagrams
+  // are laid out from their code in freeform too.
   const mode = useDiagramStore((s) =>
-    s.diagramType === "sequence" ? "freeform" : s.mode,
+    s.diagramType === "sequence"
+      ? "freeform"
+      : s.diagramType === "er"
+        ? "code"
+        : s.mode,
   );
   const source = useDiagramStore((s) => s.source);
   const diagramType = useDiagramStore((s) => s.diagramType);
   const replaceFromCode = useDiagramStore((s) => s.replaceFromCode);
   const setStyle = useDiagramStore((s) => s.setStyle);
-  const parsed = useMemo(() => parse(source), [source]);
+  const parsed = useMemo(
+    () => (diagramType === "er" ? parseEr(source) : parse(source)),
+    [source, diagramType],
+  );
   const [resets, setResets] = useState(0);
   const lastResets = useRef(resets);
   const latestRun = useRef(0);

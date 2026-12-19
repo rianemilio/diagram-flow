@@ -25,11 +25,21 @@ export type TableColumn = {
   key?: "pk" | "fk";
 };
 
+// An ER table: a name over its columns.
+export type TableNodeData = {
+  label: string;
+  color?: string;
+  columns: TableColumn[];
+};
+
 export type ZoneNodeType = Node<ZoneNodeData, "zone">;
 export type ServiceNodeType = Node<ServiceNodeData, "service">;
 export type ShapeNodeType = Node<ShapeNodeData, "shape">;
 
-export type AppNode = ZoneNodeType | ServiceNodeType | ShapeNodeType;
+export type TableNodeType = Node<TableNodeData, "table">;
+
+export type AppNode =
+  ZoneNodeType | ServiceNodeType | ShapeNodeType | TableNodeType;
 
 export type DragPayload =
   | { nodeType: "zone"; label: string; color: string }
@@ -46,6 +56,9 @@ export type DiagramEdgeData = {
   dashed: boolean;
   label?: string;
   color?: string;
+  // The columns an ER relationship joins, written `table.column` in code.
+  sourceColumn?: string;
+  targetColumn?: string;
   // How far an elbow path first runs out of its node, set by the code
   // layout so connections going back clear the nodes beside them.
   offset?: number;
@@ -57,7 +70,7 @@ export type DiagramEdgeData = {
 export type AppEdge = Edge<DiagramEdgeData, "diagram">;
 
 // What kind of diagram this is; it sets defaults and the palette.
-export type DiagramType = "architecture" | "flowchart" | "sequence";
+export type DiagramType = "architecture" | "flowchart" | "sequence" | "er";
 
 // Freeform: the canvas is the source of truth. Code: the diagram code is,
 // and the canvas only adds placement on top of the automatic layout.

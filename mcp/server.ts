@@ -31,7 +31,7 @@ server.registerTool(
       "one diagram type, with the most used icon slugs. Read it before " +
       "writing a diagram.",
     inputSchema: {
-      diagramType: z.enum(["architecture", "flowchart", "sequence"]),
+      diagramType: z.enum(["architecture", "flowchart", "sequence", "er"]),
     },
   },
   ({ diagramType }) => text(syntaxGuide(diagramType)),

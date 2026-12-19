@@ -60,6 +60,20 @@ export const SYNTAX: Record<DiagramType, SyntaxTopic[]> = {
     { ...CONNECTIONS, title: "Conexões, como na arquitetura" },
     STYLE,
   ],
+  er: [
+    {
+      title: "Tabelas: colunas com tipo e chave (pk, fk)",
+      code: "users [color: blue] {\n  id string pk\n  name string\n  team_id string fk\n}\nteams { id string pk, name string }",
+    },
+    {
+      title: "Relações: > muitos→um, < um→muitos, - um→um, <> muitos↔muitos",
+      code: "users.team_id > teams.id\nusers.id < posts.user_id: escreve\nprofiles.id - users.id",
+    },
+    {
+      title: "Direção e estilo",
+      code: "direction down\ntitle Loja\ncolorMode bold\ntypeface rough",
+    },
+  ],
   sequence: [
     {
       title: "Atores: colunas na ordem em que aparecem",

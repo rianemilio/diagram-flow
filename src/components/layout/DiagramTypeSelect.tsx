@@ -6,6 +6,7 @@ const TYPES: { value: DiagramType; label: string }[] = [
   { value: "architecture", label: "Arquitetura" },
   { value: "flowchart", label: "Fluxograma" },
   { value: "sequence", label: "Sequência" },
+  { value: "er", label: "ER" },
 ];
 
 export function DiagramTypeSelect() {

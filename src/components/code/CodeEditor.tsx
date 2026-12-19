@@ -5,6 +5,7 @@ import { EditorState } from "@codemirror/state";
 import { linter, lintGutter, type Diagnostic } from "@codemirror/lint";
 import { parse } from "../../dsl/parser";
 import { parseSequence } from "../../dsl/sequence/parser";
+import { parseEr } from "../../dsl/er/parser";
 import { useDiagramStore } from "../../hooks/useDiagramStore";
 import { dslSupport } from "./dslLanguage";
 import { editorTheme } from "./editorTheme";
@@ -26,10 +27,14 @@ API > Fn > DB`;
 const diagnostics = linter(
   (view): Diagnostic[] => {
     const doc = view.state.doc;
-    const sequence = useDiagramStore.getState().diagramType === "sequence";
-    const errors = (sequence ? parseSequence : parse)(
-      doc.toString(),
-    ).errors.map((e) => ({
+    const { diagramType } = useDiagramStore.getState();
+    const parser =
+      diagramType === "sequence"
+        ? parseSequence
+        : diagramType === "er"
+          ? parseEr
+          : parse;
+    const errors = parser(doc.toString()).errors.map((e) => ({
       ...e,
       severity: "error" as const,
     }));

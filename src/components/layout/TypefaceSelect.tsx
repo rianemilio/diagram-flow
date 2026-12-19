@@ -2,6 +2,7 @@ import { useDiagramStore } from "../../hooks/useDiagramStore";
 import type { Typeface } from "../../types/diagram";
 import { Select } from "../ui/Select";
 import { setStatement } from "../../dsl/sequence/edit";
+import { isCodeDrawn } from "../../utils/diagramType";
 
 const TYPEFACES: { value: Typeface; label: string }[] = [
   { value: "clean", label: "Limpo" },
@@ -18,9 +19,9 @@ export function TypefaceSelect() {
       value={style.typeface}
       options={TYPEFACES}
       onChange={(typeface) => {
-        // A sequence takes its style from its code, so write it there.
+        // Diagrams drawn from code take their style from it: write it there.
         const { diagramType, source, editSource } = useDiagramStore.getState();
-        if (diagramType === "sequence")
+        if (isCodeDrawn(diagramType))
           editSource(setStatement(source, "typeface", typeface));
         else setStyle({ ...style, typeface });
       }}

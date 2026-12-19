@@ -8,6 +8,7 @@ import { goToLine } from "./goToLine";
 const HINTS = {
   architecture: "Nome [icon: aws-lambda] · Grupo { } · A > B: rótulo",
   flowchart: "Passo [shape: diamond] · Grupo { } · A > B: rótulo",
+  er: "tabela { id string pk } · a.col > b.id: rótulo",
   sequence: "A > B: mensagem · activate A · loop [label: x] { }",
 };
 

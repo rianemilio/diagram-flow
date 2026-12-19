@@ -10,6 +10,7 @@ const TYPE_NAMES = {
   architecture: "arquitetura",
   flowchart: "fluxograma",
   sequence: "sequência",
+  er: "entidade-relacionamento",
 };
 
 function Syntax() {

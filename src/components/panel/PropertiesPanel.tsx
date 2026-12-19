@@ -8,6 +8,7 @@ const TITLES = {
   zone: "Zona",
   service: "Serviço",
   shape: "Forma",
+  table: "Tabela",
   diagram: "Conexão",
 };
 

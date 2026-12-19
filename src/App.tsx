@@ -11,6 +11,7 @@ import { useSequence } from "./hooks/useSequence";
 import { useLibrary } from "./hooks/useLibrary";
 import { useOpenSharedLink } from "./hooks/useSharedLink";
 import { HelpDialog } from "./components/help/HelpDialog";
+import { isCodeDrawn } from "./utils/diagramType";
 import { SequenceCanvas } from "./components/sequence/SequenceCanvas";
 
 // CodeMirror is only needed in code mode, so it loads on first use.
@@ -24,6 +25,7 @@ function FlowEditor() {
   const codeSync = useCodeSync();
   const sequence = useSequence();
   const isSequence = diagramType === "sequence";
+  const codeDrawn = isCodeDrawn(diagramType);
   const codeMode = mode === "code";
 
   const [helpOpen, setHelpOpen] = useState(false);
@@ -41,8 +43,8 @@ function FlowEditor() {
       "mod+y": redo,
       "mod+a": clipboard.selectAll,
       // New nodes come from the code, not from pasting, in code mode and
-      // in sequence diagrams.
-      ...(codeMode || isSequence
+      // in diagrams drawn from their code.
+      ...(codeMode || codeDrawn
         ? {}
         : {
             "mod+c": clipboard.copy,
@@ -50,7 +52,7 @@ function FlowEditor() {
             "mod+d": clipboard.duplicate,
           }),
     }),
-    [undo, redo, clipboard, codeMode, isSequence, openHelp],
+    [undo, redo, clipboard, codeMode, codeDrawn, openHelp],
   );
   useKeyboardShortcuts(shortcuts);
 
@@ -87,9 +89,9 @@ function FlowEditor() {
           />
         ) : (
           <DiagramCanvas
-            codeMode={codeMode}
+            codeMode={codeMode || codeDrawn}
             annotations={
-              codeMode
+              codeMode || codeDrawn
                 ? { title: codeSync.title, legend: codeSync.legend }
                 : undefined
             }

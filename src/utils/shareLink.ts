@@ -10,7 +10,12 @@ const CODE_PREFIX = "#code=";
 
 export type SharedDiagram = { name: string; doc: DiagramDoc };
 
-const TYPES = new Set<DiagramType>(["architecture", "flowchart", "sequence"]);
+const TYPES = new Set<DiagramType>([
+  "architecture",
+  "flowchart",
+  "sequence",
+  "er",
+]);
 const MODES = new Set<EditorMode>(["freeform", "code"]);
 
 async function pipe(bytes: Uint8Array, stream: GenericTransformStream) {

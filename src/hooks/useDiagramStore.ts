@@ -25,8 +25,10 @@ import { toDsl } from "../dsl/serializer";
 import type { LayoutMemo } from "../dsl/structure";
 import { DEFAULT_STYLE } from "../dsl/style";
 import { docOf, type DiagramDoc } from "../types/doc";
+import { isCodeDrawn } from "../utils/diagramType";
 
-// A sequence is edited through its code, so its undo steps carry it. A
+// A sequence or ER diagram is edited through its code, so its undo steps
+// carry it. A
 // step that swapped the whole diagram carries all of it.
 type Snapshot = {
   nodes: AppNode[];
@@ -85,7 +87,7 @@ const snapshotOf = ({
   source,
   diagramType,
 }: Pick<DiagramState, "nodes" | "edges" | "source" | "diagramType">) =>
-  diagramType === "sequence" ? { nodes, edges, source } : { nodes, edges };
+  isCodeDrawn(diagramType) ? { nodes, edges, source } : { nodes, edges };
 
 const wholeSnapshot = (state: DiagramDoc): Snapshot => ({
   nodes: state.nodes,
@@ -162,9 +164,10 @@ export const useDiagramStore = create<DiagramState>()(
       setDiagramType: (diagramType) => {
         const { nodes, edges, style, mode, source } = get();
         const before = get().diagramType;
-        // A sequence is drawn from its code alone: entering one carries the
-        // canvas over as code, and leaving one keeps working from the code.
-        if (diagramType === "sequence" && before !== "sequence")
+        // Sequence and ER diagrams are drawn from their code alone: entering
+        // one carries the canvas over as code, and leaving one keeps
+        // working from the code.
+        if (isCodeDrawn(diagramType) && !isCodeDrawn(before))
           return set({
             diagramType,
             source:
@@ -172,7 +175,7 @@ export const useDiagramStore = create<DiagramState>()(
                 ? toDsl(nodes, edges, style)
                 : source,
           });
-        if (before === "sequence" && diagramType !== "sequence")
+        if (isCodeDrawn(before) && !isCodeDrawn(diagramType))
           return set({ diagramType, mode: "code", layoutMemo: {} });
         set({ diagramType });
       },
@@ -186,7 +189,7 @@ export const useDiagramStore = create<DiagramState>()(
       },
       switchMode: (mode) => {
         const { nodes, edges, source, style, diagramType } = get();
-        if (diagramType === "sequence") return set({ mode });
+        if (isCodeDrawn(diagramType)) return set({ mode });
         if (mode === "code")
           return set({
             mode,
