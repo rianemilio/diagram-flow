@@ -11,6 +11,11 @@ export function syntaxSection(diagramType: DiagramType, heading = "Syntax") {
   return [`## ${heading}`, "Comments start with //.", ...topics].join("\n\n");
 }
 
+// Flowcharts are drawn with shapes and ER diagrams with tables: icons
+// would only add noise.
+export const usesIcons = (diagramType: DiagramType) =>
+  diagramType !== "flowchart" && diagramType !== "er";
+
 export function iconSection() {
   const groups = Object.entries(POPULAR_ICONS).map(
     ([provider, slugs]) => `- ${provider}: ${slugs.join(", ")}`,
@@ -41,8 +46,7 @@ export function buildPrompt(code: string, diagramType: DiagramType) {
       "block. Use only the syntax described below and keep what the " +
       "request does not ask to change.",
     syntaxSection(diagramType),
-    // Flowcharts are drawn with shapes; icons would only add noise.
-    ...(diagramType === "flowchart" ? [] : [iconSection()]),
+    ...(usesIcons(diagramType) ? [iconSection()] : []),
     currentSection(code),
     "## Request\n\n",
   ];

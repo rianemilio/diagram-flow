@@ -11,6 +11,7 @@ describe("buildLlmsTxt", () => {
     expect(text).toContain("## Architecture syntax");
     expect(text).toContain("## Flowchart syntax");
     expect(text).toContain("## Sequence syntax");
+    expect(text).toContain("## Entity relationship syntax");
     expect(text).toContain("aws-lambda");
   });
 

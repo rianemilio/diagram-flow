@@ -11,7 +11,7 @@ import {
 } from "../src/components/sidebar/paletteFilter";
 import { getIconList } from "../src/utils/iconRegistry";
 import { GENERIC_ICONS } from "../src/utils/genericIcons";
-import { iconSection, syntaxSection } from "../src/llm/prompt";
+import { iconSection, syntaxSection, usesIcons } from "../src/llm/prompt";
 import { decodeShared, encodeShared } from "../src/utils/shareLink";
 import type { DiagramType } from "../src/types/diagram";
 
@@ -21,7 +21,7 @@ const ALL_ICONS = [...GENERIC_ICONS, ...getIconList()];
 // icons; search_icons finds the rest.
 export function syntaxGuide(diagramType: DiagramType) {
   const sections = [syntaxSection(diagramType)];
-  if (diagramType !== "flowchart")
+  if (usesIcons(diagramType))
     sections.push(iconSection(), "Use search_icons to find any other icon.");
   return sections.join("\n\n");
 }

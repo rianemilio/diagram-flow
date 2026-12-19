@@ -82,6 +82,37 @@ Valid? > Show error: no
 Show error > Enter credentials`,
   },
   {
+    name: "Loja online (ER)",
+    type: "er",
+    code: `title Online store
+direction right
+
+customers [color: blue] {
+  id uuid pk
+  name string
+  email string
+}
+orders [color: green] {
+  id uuid pk
+  customer_id uuid fk
+  placed_at timestamp
+}
+order_items {
+  order_id uuid fk
+  product_id uuid fk
+  quantity int
+}
+products [color: orange] {
+  id uuid pk
+  name string
+  price decimal(10,2)
+}
+
+customers.id < orders.customer_id: places
+orders.id < order_items.order_id
+products.id < order_items.product_id`,
+  },
+  {
     name: "Login com token",
     type: "sequence",
     code: `title Token login

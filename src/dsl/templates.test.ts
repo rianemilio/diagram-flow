@@ -19,6 +19,6 @@ describe.each(TEMPLATES)("template $name", ({ type, code }) => {
 
 it("offers every diagram type", () => {
   expect(new Set(TEMPLATES.map((t) => t.type))).toEqual(
-    new Set(["architecture", "flowchart", "sequence"]),
+    new Set(["architecture", "flowchart", "sequence", "er"]),
   );
 });

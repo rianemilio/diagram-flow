@@ -46,3 +46,13 @@ describe("extractCode", () => {
     expect(extractCode("  A > B\n")).toBe("A > B");
   });
 });
+
+describe("buildPrompt for an ER diagram", () => {
+  const prompt = buildPrompt("", "er");
+
+  it("teaches tables and relationships, without icons", () => {
+    expect(prompt).toContain("id string pk");
+    expect(prompt).toContain("users.team_id > teams.id");
+    expect(prompt).not.toContain("## Icons");
+  });
+});
