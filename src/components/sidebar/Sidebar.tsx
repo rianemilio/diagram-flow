@@ -57,6 +57,7 @@ export const Sidebar = () => {
           </h2>
           {!codeMode && diagramType !== "sequence" && <ZoneCard />}
           {flowchart && <ShapeGrid />}
+          {diagramType === "architecture" && <ShapeGrid only={["text"]} />}
           <hr className="border-line" />
           <PaletteFilters
             tab={tab}

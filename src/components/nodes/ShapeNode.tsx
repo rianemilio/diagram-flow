@@ -30,12 +30,18 @@ export const ShapeNode = memo(
       [rough, outline, details, id],
     );
 
-    const fill = data.color
-      ? zoneColors(data.color, style).fill
-      : "var(--color-card)";
+    // Text is only a label: its box shows up just while selected.
+    const bare = data.shape === "text";
+    const fill = bare
+      ? "none"
+      : data.color
+        ? zoneColors(data.color, style).fill
+        : "var(--color-card)";
     const stroke = selected
       ? SELECTED_COLOR
-      : (data.color ?? "var(--color-line-strong)");
+      : bare
+        ? "none"
+        : (data.color ?? "var(--color-line-strong)");
     // Inline styles, not attributes: image export copies computed styles,
     // and only these resolve the theme's CSS variables.
     const strokeStyle = { fill: "none", stroke, strokeWidth: 1.5 };

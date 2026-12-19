@@ -7,7 +7,8 @@ import { parseSequence } from "./sequence/parser";
 // Statements only sequence diagrams have, at the start of a line.
 const SEQUENCE =
   /^\s*((activate|deactivate|autonumber)\b|(loop|alt|opt|par|break)\s*(\[.*\])?\s*\{)/im;
-const SHAPE = /\[[^\]]*\bshape\s*:/i;
+// `shape: text` is a note, which architecture diagrams have too.
+const SHAPE = /\[[^\]]*\bshape\s*:(?!\s*text\b)/i;
 
 // Code carries no type of its own, so it is told by what it uses.
 export function guessType(code: string): DiagramType {

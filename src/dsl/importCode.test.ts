@@ -13,6 +13,15 @@ describe("guessType", () => {
     expect(guessType("API [icon: aws-lambda]\nVPC {\n}")).toBe("architecture");
     expect(guessType("Looping [icon: x]")).toBe("architecture");
   });
+
+  it("keeps a text note from turning architecture into a flowchart", () => {
+    expect(guessType("API [icon: aws-lambda]\nNote [shape: text]")).toBe(
+      "architecture",
+    );
+    expect(guessType("Note [shape: text]\nOk? [shape: diamond]")).toBe(
+      "flowchart",
+    );
+  });
 });
 
 describe("docFromCode", () => {

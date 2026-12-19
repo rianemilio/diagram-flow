@@ -11,6 +11,8 @@ export const SHAPES = {
   trapezoid: "Trapézio",
   triangle: "Triângulo",
   star: "Estrela",
+  // Only the label: a free note, with no outline or fill.
+  text: "Texto",
 } as const;
 
 export type Shape = keyof typeof SHAPES;
@@ -33,6 +35,7 @@ const BASE: Record<Shape, { width: number; height: number; inset: number }> = {
   trapezoid: { width: 130, height: 52, inset: 64 },
   triangle: { width: 120, height: 90, inset: 100 },
   star: { width: 110, height: 104, inset: 80 },
+  text: { width: 80, height: 32, inset: 16 },
 };
 
 // Rough width of a 12px label; React Flow measures the real node later.
@@ -63,6 +66,7 @@ function starPoints(w: number, h: number) {
 export function shapePaths(shape: Shape, w: number, h: number): string[] {
   switch (shape) {
     case "rectangle":
+    case "text":
       return [roundedRect(w, h, 6)];
     case "oval":
       return [roundedRect(w, h, h / 2)];

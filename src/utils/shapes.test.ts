@@ -16,6 +16,15 @@ describe("shapeSize", () => {
   });
 });
 
+describe("text shape", () => {
+  it("is a known shape that keeps short labels compact", () => {
+    expect(isShape("text")).toBe(true);
+    expect(shapeSize("text", "Note").height).toBeLessThan(
+      shapeSize("rectangle", "Note").height,
+    );
+  });
+});
+
 describe("shapePaths", () => {
   it("draws a closed outline for every shape", () => {
     for (const shape of all) {

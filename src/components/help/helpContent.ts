@@ -51,7 +51,7 @@ export const SYNTAX: Record<DiagramType, SyntaxTopic[]> = {
     },
     {
       title: "Formas",
-      code: "rectangle, oval, ellipse, diamond, cylinder, document,\nhexagon, parallelogram, trapezoid, triangle, star",
+      code: "rectangle, oval, ellipse, diamond, cylinder, document,\nhexagon, parallelogram, trapezoid, triangle, star,\ntext (só o rótulo, como uma nota)",
     },
     {
       title: "Decisões e laços",
